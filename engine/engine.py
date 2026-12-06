@@ -19,7 +19,9 @@ footnote.
 """
 
 import math
+import random
 
+from . import contract
 from . import ledger as ledger_module
 from .ledger import Ledger
 
@@ -345,6 +347,75 @@ class Engine:
         drift = self.drift()
         part = max(self.CONSERVED, key=lambda k: abs(drift[k]))
         return part, drift[part]
+
+    # -- checking an approximation against its own declared limit ---------
+
+    def sample_error(self, sample_size=32, seed=0):
+        """Check every approximating plugin against its own declared reference,
+        on a random sample of parcels, at a cost the caller chooses rather than
+        a full N^2 sweep.
+
+        [D-0005](../decisions/D-0005.md) rule 1 requires every speed-up to name
+        a parameter and a reference limit. This is how a run checks itself
+        against that limit **while it runs**, rather than trusting a value
+        chosen once, offline, on a differently-sized cloud -- which is what
+        `analysis/tree_accuracy.py` necessarily does, since it has no run to
+        measure. The reference is read from the plugin's own manifest
+        (`approximation["reference"]`), so this works for any future
+        approximating plugin and not only the tree.
+
+        Cost: about `sample_size` times the number of parcels, for the direct
+        summation that checks the sample, plus one ordinary call to the
+        approximating plugin restricted to that sample (for the tree, one tree
+        build and a walk for `sample_size` parcels, not for all of them). Both
+        are charged to `self.work` and `self.visits`, because the cost of
+        measuring belongs in the measurement.
+
+        Returns a list of reports, one per plugin that declares an
+        `approximation`, each a dict with `plugin`, `sample_size`, `rms` and
+        `worst` (the largest single relative error) and `worst_parcel` (which
+        parcel that was). Returns an empty list if no plugin approximates --
+        there is then nothing this method can check.
+
+        **This is what caught a real bug.** Built on 2026-12-06 to let a long
+        run watch its own error, it disagreed with the engine's own full
+        recompute on the first cloud it was tried against, which is what led to
+        the fix recorded in T-0004: a group walk given part of a group was
+        silently less accurate than the same group walk given all of it.
+        """
+        n = len(self.state)
+        if n == 0 or sample_size <= 0:
+            return []
+        rng = random.Random(seed)
+        sample = sorted(rng.sample(range(n), min(int(sample_size), n)))
+        reports = []
+        for plugin in self.plugins:
+            approximation = plugin.manifest.get("approximation")
+            if approximation is None or "acceleration" not in plugin.contributes:
+                continue
+            reference = contract.load(approximation["reference"])
+            shared = set(reference.parameters) & set(plugin.parameters)
+            reference.set_parameters({k: plugin.parameters[k] for k in shared})
+            approx = plugin.contribute(self.state, sample)
+            exact = reference.contribute(self.state, sample)
+            self.work += approx.work + exact.work
+            self.visits += approx.visits + exact.visits
+            errors = []
+            worst = 0.0
+            worst_parcel = None
+            for i in sample:
+                ex = tuple(c[i] for c in exact.acceleration)
+                ap = tuple(c[i] for c in approx.acceleration)
+                size = math.sqrt(math.fsum(c * c for c in ex))
+                diff = math.sqrt(math.fsum((a - b) ** 2 for a, b in zip(ap, ex)))
+                relative = diff / size if size > 0.0 else diff
+                errors.append(relative)
+                if relative > worst:
+                    worst, worst_parcel = relative, i
+            rms = math.sqrt(math.fsum(e * e for e in errors) / len(errors))
+            reports.append({"plugin": plugin.name, "sample_size": len(sample),
+                            "rms": rms, "worst": worst, "worst_parcel": worst_parcel})
+        return reports
 
     # -- what a run says about itself -------------------------------------
 

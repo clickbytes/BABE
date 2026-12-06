@@ -2,6 +2,7 @@
 
     python -m engine engine/scenarios/two_body.json --ticks 628
     python -m engine engine/scenarios/plummer.json --ticks 4 --ledger
+    python -m engine engine/scenarios/plummer.json --ticks 4 --check-error
 """
 
 import argparse
@@ -18,6 +19,14 @@ def main(argv=None):
     parser.add_argument("--ticks", type=int, default=1, help="how many ticks to run")
     parser.add_argument("--ledger", action="store_true",
                         help="print every part of the ledger, first and last")
+    parser.add_argument("--check-error", action="store_true",
+                        help="after the run, check every approximating plugin "
+                             "against its own declared reference on a random "
+                             "sample (engine.sample_error)")
+    parser.add_argument("--check-sample", type=int, default=32,
+                        help="how many parcels --check-error samples (default 32)")
+    parser.add_argument("--check-seed", type=int, default=0,
+                        help="the seed --check-error samples with (default 0)")
     args = parser.parse_args(argv)
 
     scenario = read(args.scenario)
@@ -36,6 +45,16 @@ def main(argv=None):
 
     print(engine.describe())
     print("wall seconds            %.3f" % seconds)
+    if args.check_error:
+        reports = engine.sample_error(args.check_sample, args.check_seed)
+        if not reports:
+            print("self-check              no plugin here approximates; "
+                  "nothing to check")
+        for report in reports:
+            print("self-check              %s: rms %.3e, worst %.3e on parcel %s, "
+                  "over %d parcels"
+                  % (report["plugin"], report["rms"], report["worst"],
+                     report["worst_parcel"], report["sample_size"]))
     if args.ledger:
         print()
         print("The ledger now")
