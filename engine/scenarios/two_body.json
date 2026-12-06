@@ -1,0 +1,20 @@
+{
+  "name": "two_body",
+  "description": "Two equal masses in a circular orbit about their common centre. The one configuration in this project with an exact answer, so it is what the engine is tested against. In units where G, the total mass and the separation are one: each parcel sits half a unit from the centre and moves at half a unit of speed, the period is 2 pi, the energy is -0.125 and the angular momentum is 0.25. Softening is zero, so the law is unsoftened and the orbit is exact.",
+  "state_version": 2,
+  "cell_size": 0.25,
+  "tick_duration": 0.01,
+  "plugins": [
+    {
+      "module": "engine.plugins.gravity_newton",
+      "version": "1",
+      "parameters": {"G": 1.0, "softening": 0.0}
+    }
+  ],
+  "parcels": [
+    {"position": [0.5, 0.0, 0.0], "velocity": [0.0, 0.5, 0.0], "mass": 0.5, "level": 0,
+     "composition": [[0, 1.0]]},
+    {"position": [-0.5, 0.0, 0.0], "velocity": [0.0, -0.5, 0.0], "mass": 0.5, "level": 0,
+     "composition": [[0, 1.0]]}
+  ]
+}
