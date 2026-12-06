@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.svg" alt="BABE: Beyond Atoms, Before Everything"></p>
+
 # BABE — Beyond Atoms, Before Everything
 
 This is a research compendium. What the project knows is held in records, one file each: claims with their evidence and status, open questions with what would close them, decisions, sources with how far each was read, and outstanding work. Evidence is append-only; a claim changes status and is never reworded to earn one; a wrong claim stays, marked as refuted. Every statement below the title is either a fixed description of this form or computed from those records.
