@@ -1,0 +1,6 @@
+# The sections of the paper, in reading order, one file per line.
+# A section that is not listed here reaches no reader, and the validator refuses it.
+00-front.md
+01-hypothesis.md
+02-evidence.md
+03-open.md

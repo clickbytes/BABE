@@ -1,0 +1,18 @@
+[project]
+name = "babe"
+version = "0.1.0"
+description = "A research compendium: hypothesis, records of claims and questions, and the code that checks them."
+readme = "README.md"
+requires-python = ">=3.10"
+# The framework itself (tools/, build.py, research.py, init.py) runs on the standard
+# library and needs nothing installed. Add here what the analyses need, and pin it:
+# `uv lock`, then `uv sync --locked`.
+dependencies = []
+
+[dependency-groups]
+# pytest is optional: the tests are plain unittest and `python build.py --test` runs them without it.
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

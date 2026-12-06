@@ -1,0 +1,75 @@
+# BABE — Beyond Atoms, Before Everything: the hypothesis
+
+**Version:** 0.1.0
+
+**Status:** a research programme, not a confirmed theory. Unpublished and not peer reviewed.
+
+This file holds the current formulation and nothing else: no number that a record holds, no history. A change to the statement below is a decision (`decisions/`) with `formulation: changed`; the version that introduced it shows it in [VERSIONS.md](VERSIONS.md). A new result that leaves the statement unchanged is recorded without that field.
+
+## Statement
+
+BABE has two parts. Both are proposed for author review and neither is adopted.
+
+**The instrument.** BABE investigates whether local, conservation-constrained transformations of weighted matter populations can describe the evolution of matter across elementary, nuclear, atomic, chemical, thermodynamic, stellar and gravitational regimes, with observables that converge under numerical refinement.
+
+**The idea it is built to test.** The author proposes a primordial field holding only subatomic matter, with no atoms, out of which matter formed as it cooled ([C-0011](claims/C-0011.md)). The field was large enough that matter gathered at many places independently, and the first stars that formed there seeded the galaxies ([C-0007](claims/C-0007.md), [C-0008](claims/C-0008.md)), with matter cycling through more than one generation of centres ([C-0013](claims/C-0013.md)).
+
+The mechanism first offered for the seed is already refuted. [C-0009](claims/C-0009.md) said the seed was the remnant of one first-generation star; a calculation on 2026-12-06 ([C-0017](claims/C-0017.md)) showed it falls short by a factor of at least about 250 for the earliest observed quasars, and [C-0018](claims/C-0018.md) now carries the restricted form, a single object of about 10^4 solar masses. That object is what the standard account already proposes, so on the seed the two accounts have converged, and this part of the idea no longer distinguishes them.
+
+The shared premise is not itself a departure from the standard account, which also has no atoms in the early state. What departs from it are the variants on how many centres there were, whether the field had a beginning, and what the observed expansion is. Those are recorded as separate claims, each with what would end it, and the wider ones stay **outside** this statement until [Q-0007](questions/Q-0007.md) says whether each can state a prediction: [C-0010](claims/C-0010.md), [C-0012](claims/C-0012.md), [C-0014](claims/C-0014.md), [C-0015](claims/C-0015.md), [C-0016](claims/C-0016.md). Which variants the project carries is the author's choice ([T-0007](tasks/T-0007.md)).
+
+No part has evidence yet.
+
+## What is assumed
+
+No assumption has been adopted as a claim record. When the formulation is adopted (Q-0001), these candidates become claims of type `assumption`, and every result names the ones it rests on:
+
+1. The simulated region is a local cloud in flat space that does not expand.
+2. Gravity is Newtonian and acts at once at any distance.
+3. Each regime is described by an effective law with a stated range of validity. No single law from quarks to gravity is assumed.
+4. A parcel is a population of matter, not a particle.
+5. Space expands, as the standard account has it, and the primordial field of the idea is matter within an expanding space rather than a replacement for it. Carrying [C-0015](claims/C-0015.md) or [C-0016](claims/C-0016.md) would withdraw this assumption, and then the burden of [Q-0007](questions/Q-0007.md) falls on the formulation itself.
+6. The hot early phase of the standard account took place, and the field is the matter it left.
+
+## What would refute it
+
+Each claim carries its own test, under "What would end it" in its record. In short:
+
+| Claim | It ends if |
+| --- | --- |
+| C-0001, one engine across regimes | state cannot pass a boundary between regimes, or the drift of the ledger does not fall under refinement |
+| C-0002, convergence | the observables named before the runs do not converge |
+| C-0003, no scheduled event | a stage appears only when a number is set to make it appear |
+| C-0004, traced origin | the traced origin differs from a tagged reference |
+| C-0005, similarity between scales | it is no more than a null model gives |
+| C-0006, cost | the cost at a fixed error is not lower |
+| C-0007, many first stars | the number of centres stays at one, or follows the resolution and not the size of the field |
+| C-0008, one supernova, one galaxy | a supernova does not trigger a collapse, or the counts cannot be matched one to one |
+| ~~C-0009, the remnant as seed~~ | **refuted on 2026-12-06**: it cannot grow fast enough, by a factor of at least about 250 |
+| C-0017, an ordinary remnant is too light | a first star of about 10^4 solar masses, or growth above the Eddington limit |
+| C-0018, the seed was one heavy object | no observable tells one heavy seed from many merged remnants |
+| C-0011, only subatomic matter at first | nothing expected: it is the standard sequence, and it separates this idea from nothing |
+| C-0013, matter cycles through centres | a cycle that appears only when a number is set to make it appear |
+| **Outside the statement**, until Q-0007 | |
+| C-0010, one region among many | no deciding observation is named yet |
+| C-0012, a field with no beginning | it cannot say how the microwave background and the light elements arise without a beginning |
+| C-0014, the Big Bang as a local event | it cannot give a background that is the same in every direction from a position away from its centre |
+| C-0015, expansion as local motion | the recession measured in many directions, and the background being the same in every direction to about one part in 100 000 |
+| C-0016, redshift from another cause | the thermal spectrum of the background, and distant supernovae seen to rise and fall more slowly |
+
+A missing observation is not automatically a refutation. No simulation alone establishes a cosmological history. A claim for which no deciding observation can be named is untestable, and that is not support.
+
+What the simulator can reach: C-0001 to C-0007, C-0013, and the mechanism of C-0008. What it cannot: everything about the whole Universe, because it models a local cloud in flat space with no expansion and no light that has a direction.
+
+## What is meant by the words
+
+8D + F denotes eight descriptive domains and a hierarchical or fractal analysis, not eight independent spatial dimensions; space has three dimensions and time one. A weighted parcel represents a population, not an elementary particle. GENESIS is the earlier experimental software, distinct from BABE research versions. A local cloud is not a cosmological spacetime. The engine is the part of the simulator that holds the state, the time stepping and the ledger of conserved quantities; a plugin is one physical law for one regime, with a version; a scenario is a file of initial conditions that names the versions it runs on and cannot change a law (D-0002). A first-generation star is a star formed from gas that no earlier star has enriched. A seed is what a galaxy gathers around. The primordial field is the author's "pond": the early state of matter, before atoms. A centre is a place where matter gathers and ignites.
+
+## What remains
+
+1. Q-0001: adopt or change this formulation. Which variants of the family are carried is the author's choice ([T-0007](tasks/T-0007.md)). Adoption is a decision record, with the assumptions above recorded as claims. The adoption should take account of the refutation of C-0009: one mechanism of the idea has already been removed by arithmetic, before the simulator exists.
+2. Q-0007: for each variant outside the statement, whether it can state a prediction for the recession of galaxies, the microwave background, the light elements and the early galaxy counts. It needs reading, not the simulator.
+3. Audit and reproduce the historical GENESIS material before accepting its results (T-0002).
+4. Specify the engine and the plugin contract (T-0004; the draft is in [docs/ENGINE.md](docs/ENGINE.md)). The GPU backend is measured (T-0005).
+5. Establish reference models, conservation tests and convergence experiments before testing any scenario of the family: the number of collapse centres (Q-0002), the effect of a supernova on the gas around it (Q-0003), similarity between levels (Q-0006).
+6. By reading, beside the simulator: whether the remnant of a first star can seed a galaxy (Q-0004) and which observation would tell the idea from the standard account (Q-0005), with the sources they need (T-0006).

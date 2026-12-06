@@ -1,0 +1,50 @@
+# Tells the clickbytes index that this project changed, so that its README is compiled again.
+#
+# The index (github.com/clickbytes/clickbytes) reads the findings itself, with `python tools/findings.py` on a
+# fresh clone. This job checks that the command runs on what was pushed, then sends the signal. Without the secret
+# CLICKBYTES_DISPATCH_TOKEN (a fine-grained token with "Contents: read and write" on the index repository) the
+# signal is skipped, and the index picks the change up on its daily run. Nothing here fails the push.
+name: findings
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # A project without records has no tools/findings.py; the index summarises it instead.
+      - name: The findings are computed from these records
+        run: |
+          if [ -f tools/findings.py ]; then
+            python tools/findings.py --out "$RUNNER_TEMP/findings.json"
+          else
+            echo "no tools/findings.py: the index summarises this repository"
+          fi
+
+      - name: Tell the index
+        env:
+          TOKEN: ${{ secrets.CLICKBYTES_DISPATCH_TOKEN }}
+          INDEX: ${{ vars.CLICKBYTES_INDEX || 'clickbytes/clickbytes' }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "no CLICKBYTES_DISPATCH_TOKEN: the index picks this change up on its daily run"
+            exit 0
+          fi
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$INDEX/dispatches" \
+            -d "{\"event_type\":\"project-updated\",\"client_payload\":{\"repository\":\"$GITHUB_REPOSITORY\",\"sha\":\"$GITHUB_SHA\"}}"
