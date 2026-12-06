@@ -82,19 +82,34 @@ class View:
 
 
 class Contribution:
-    """What one plugin contributed on one call.
+    """What one plugin contributed on one call, and what it cost.
 
-    `work` is the number of pair interactions the plugin performed. It is the
-    cost in [D-0005](../decisions/D-0005.md) rule 2, and it is counted rather
-        than timed because a count is the same on every machine and a time is not.
+    Cost has **two** counters, and one is not enough. That was learned by
+    measurement, not designed: see [T-0004](../tasks/T-0004.md) for the run that
+    forced the second one.
+
+    - `work`: pair interactions, which is arithmetic.
+    - `visits`: nodes examined while deciding what to interact with, which is
+      pointer-chasing and branching.
+
+    A plugin can trade one against the other, and some of the most valuable
+    changes to a plugin raise `work` slightly while cutting `visits` by a large
+    factor. Counting only interactions would score such a change as a loss, when
+    on hardware that punishes irregular memory access it is a large gain.
+
+    Both are counted and not timed, because a count is the same on every machine
+    and a time is not. Neither is a wall time, and neither pretends to be: the
+    weight between them belongs to the machine, and this is the reference
+    implementation.
     """
 
     def __init__(self, acceleration=None, potential_energy=0.0,
-                 internal_energy_rate=None, work=0):
+                 internal_energy_rate=None, work=0, visits=0):
         self.acceleration = acceleration
         self.potential_energy = float(potential_energy)
         self.internal_energy_rate = internal_energy_rate
         self.work = int(work)
+        self.visits = int(visits)
 
 
 class Plugin:

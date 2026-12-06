@@ -55,6 +55,10 @@ MANIFEST = {
         # fixed error it allows a wider angle and fewer nodes. Which of those
         # wins is measured in analysis/tree_accuracy.py, not assumed.
         "order": 2,
+        # 0 walks the tree once per parcel. A positive value walks it once for a
+        # group of up to that many nearby parcels, which examines far fewer nodes
+        # at the price of opening a few more of them. See _groups below.
+        "group_size": 0,
         # How many parcels a leaf may hold before it is split. This trades the
         # depth of the tree against the length of the direct lists in the leaves,
         # and it does not affect the answer, only the cost.
@@ -216,6 +220,64 @@ def _sum_leaf(node, indices, positions, mass):
     node.qyz = math.fsum(terms["yz"])
 
 
+def _groups(root, size):
+    """Cut the tree where a node holds no more than `size` parcels.
+
+    Each piece becomes a group that the tree is walked once for. Cutting the tree
+    rather than chunking an array means a group is a compact region of space,
+    which is the whole point: a group whose members are scattered would have to
+    open every node and save nothing.
+    """
+    out = []
+    stack = [root] if root is not None else []
+    while stack:
+        node = stack.pop()
+        if node.children is None:
+            out.append(node.bodies)
+        elif _count(node) <= size:
+            out.append(_bodies_under(node))
+        else:
+            stack.extend(node.children)
+    return out
+
+
+def _count(node):
+    if node.children is None:
+        return len(node.bodies)
+    return sum(_count(c) for c in node.children)
+
+
+def _bodies_under(node):
+    if node.children is None:
+        return list(node.bodies)
+    out = []
+    for child in node.children:
+        out.extend(_bodies_under(child))
+    return out
+
+
+def _extent(members, positions):
+    """A group's centre and the radius that covers every member.
+
+    The radius is what makes a group walk safe. A node is summarised for the
+    whole group only if it is far enough from the *nearest* member, and the
+    nearest member is at least (distance to centre - radius) away. So the
+    criterion is applied conservatively and the group's answer is never less
+    accurate than a per-parcel walk would have been. It can be more accurate,
+    because a node one member needed opened is opened for all of them.
+    """
+    xs = [positions[i][0] for i in members]
+    ys = [positions[i][1] for i in members]
+    zs = [positions[i][2] for i in members]
+    cx = 0.5 * (min(xs) + max(xs))
+    cy = 0.5 * (min(ys) + max(ys))
+    cz = 0.5 * (min(zs) + max(zs))
+    radius = max(math.sqrt((positions[i][0] - cx) ** 2
+                           + (positions[i][1] - cy) ** 2
+                           + (positions[i][2] - cz) ** 2) for i in members)
+    return cx, cy, cz, radius
+
+
 def contribute(view, parameters, active=None):
     n = len(view)
     g = float(parameters["G"])
@@ -231,6 +293,10 @@ def contribute(view, parameters, active=None):
         raise ValueError("order is 1 for the monopole alone or 2 with the quadrupole, "
                          "not %r" % (parameters["order"],))
     order = int(order)
+    group_size = int(parameters["group_size"])
+    if group_size < 0:
+        raise ValueError("group_size is 0 for a walk per parcel, or a positive "
+                         "number of parcels, not %r" % (parameters["group_size"],))
 
     positions = [view.position(i) for i in range(n)]
     mass = view.mass
@@ -240,13 +306,19 @@ def contribute(view, parameters, active=None):
     ay = [0.0] * n
     az = [0.0] * n
     phi = [0.0] * n
-    work = 0
+    work = visits = 0
 
     wanted = range(n) if active is None else active
-    for i in wanted:
-        sx, sy, sz, sphi, did = _walk(root, i, positions, mass, g, e2, theta, order)
-        ax[i], ay[i], az[i], phi[i] = sx, sy, sz, sphi
-        work += did
+    if group_size > 0:
+        work, visits = _group_walks(root, wanted, positions, mass, g, e2, theta,
+                                    order, group_size, ax, ay, az, phi)
+    else:
+        for i in wanted:
+            sx, sy, sz, sphi, did, saw = _walk(root, i, positions, mass, g, e2,
+                                               theta, order)
+            ax[i], ay[i], az[i], phi[i] = sx, sy, sz, sphi
+            work += did
+            visits += saw
 
     # The potential of the whole state, from the same walk, so that the figure in
     # the ledger and the force the parcels felt come from one approximation and
@@ -257,25 +329,134 @@ def contribute(view, parameters, active=None):
         terms = []
         for i in range(n):
             if phi[i] == 0.0 and i not in set(wanted):
-                _, _, _, p, did = _walk(root, i, positions, mass, g, e2, theta, order)
+                _, _, _, p, did, saw = _walk(root, i, positions, mass, g, e2,
+                                             theta, order)
                 work += did
+                visits += saw
                 terms.append(mass[i] * p)
             else:
                 terms.append(mass[i] * phi[i])
         potential = 0.5 * math.fsum(terms)
 
     return Contribution(acceleration=(ax, ay, az), potential_energy=potential,
-                        work=work)
+                        work=work, visits=visits)
 
 
-def _walk(root, i, positions, mass, g, e2, theta, order=2):
-    """The force and potential on parcel i, and how many interactions it took."""
-    xi, yi, zi = positions[i]
-    sx = sy = sz = sphi = 0.0
-    work = 0
+def _group_walks(root, wanted, positions, mass, g, e2, theta, order, group_size,
+                 ax, ay, az, phi):
+    """Walk the tree once for each group, then apply the list to every member.
+
+    The traversal is paid once for the group instead of once for each parcel,
+    which is the saving. The list is a little longer, because a node is opened
+    when the nearest member of the group needs it opened rather than when the
+    one parcel being worked on does. Both effects are counted and returned.
+    """
+    asked = set(wanted)
+    work = visits = 0
+    for members in _groups(root, group_size):
+        members = [i for i in members if i in asked]
+        if not members:
+            continue
+        cx, cy, cz, radius = _extent(members, positions)
+        nodes, bodies, saw = _interaction_list(root, cx, cy, cz, radius, theta)
+        visits += saw
+        for i in members:
+            xi, yi, zi = positions[i]
+            sx = sy = sz = sphi = 0.0
+            for node in nodes:
+                dx = node.mx - xi
+                dy = node.my - yi
+                dz = node.mz - zi
+                fx, fy, fz, p = _multipole(node, dx, dy, dz, g, e2, order)
+                sx += fx
+                sy += fy
+                sz += fz
+                sphi += p
+            for j in bodies:
+                if j == i:
+                    continue
+                xj, yj, zj = positions[j]
+                ddx, ddy, ddz = xj - xi, yj - yi, zj - zi
+                rr = ddx * ddx + ddy * ddy + ddz * ddz + e2
+                if rr == 0.0:
+                    raise ZeroDivisionError(
+                        "parcels %d and %d are at the same point and softening is "
+                        "zero; the law has no value there" % (i, j))
+                inv = 1.0 / math.sqrt(rr)
+                f = g * mass[j] * inv * inv * inv
+                sx += f * ddx
+                sy += f * ddy
+                sz += f * ddz
+                sphi -= g * mass[j] * inv
+            work += len(nodes) + len(bodies) - 1
+            ax[i], ay[i], az[i], phi[i] = sx, sy, sz, sphi
+    return work, visits
+
+
+def _interaction_list(root, cx, cy, cz, radius, theta):
+    """The nodes to summarise and the bodies to sum directly, for one group.
+
+    The distance used in the opening criterion is to the nearest possible member
+    of the group, not to its centre. That is what makes the list valid for every
+    member at once.
+    """
+    nodes, bodies = [], []
+    visits = 0
     stack = [root] if root is not None else []
     while stack:
         node = stack.pop()
+        visits += 1
+        if node.mass == 0.0:
+            continue
+        dx = node.mx - cx
+        dy = node.my - cy
+        dz = node.mz - cz
+        d = math.sqrt(dx * dx + dy * dy + dz * dz)
+        nearest = d - radius
+        side = 2.0 * node.half
+        if (node.children is not None and theta > 0.0 and nearest > 0.0
+                and side < theta * nearest):
+            nodes.append(node)
+        elif node.children is None:
+            bodies.extend(node.bodies)
+        else:
+            stack.extend(node.children)
+    return nodes, bodies, visits
+
+
+def _multipole(node, dx, dy, dz, g, e2, order):
+    """A summarised node's contribution to one parcel. Shared by both walks."""
+    r2 = dx * dx + dy * dy + dz * dz
+    rr = r2 + e2
+    inv = 1.0 / math.sqrt(rr)
+    inv3 = inv * inv * inv
+    f = g * node.mass * inv3
+    fx, fy, fz = f * dx, f * dy, f * dz
+    p = -g * node.mass * inv
+    if order >= 2:
+        qdx = node.qxx * dx + node.qxy * dy + node.qxz * dz
+        qdy = node.qxy * dx + node.qyy * dy + node.qyz * dz
+        qdz = node.qxz * dx + node.qyz * dy + node.qzz * dz
+        s = qdx * dx + qdy * dy + qdz * dz
+        inv5 = inv3 * inv * inv
+        inv7 = inv5 * inv * inv
+        fx += g * (-qdx * inv5 + 2.5 * s * dx * inv7)
+        fy += g * (-qdy * inv5 + 2.5 * s * dy * inv7)
+        fz += g * (-qdz * inv5 + 2.5 * s * dz * inv7)
+        p -= 0.5 * g * s * inv5
+    return fx, fy, fz, p
+
+
+def _walk(root, i, positions, mass, g, e2, theta, order=2):
+    """The force and potential on parcel i, what it cost in interactions, and
+    how many nodes had to be examined to decide them."""
+    xi, yi, zi = positions[i]
+    sx = sy = sz = sphi = 0.0
+    work = visits = 0
+    stack = [root] if root is not None else []
+    while stack:
+        node = stack.pop()
+        visits += 1
         if node.mass == 0.0:
             continue
         dx = node.mx - xi
@@ -309,30 +490,15 @@ def _walk(root, i, positions, mass, g, e2, theta, order=2):
         # centre of mass. theta = 0 opens everything, which is the reference limit.
         side = 2.0 * node.half
         if r2 > 0.0 and theta > 0.0 and (side * side) < theta * theta * r2:
-            rr = r2 + e2
-            inv = 1.0 / math.sqrt(rr)
-            inv3 = inv * inv * inv
-            f = g * node.mass * inv3
-            sx += f * dx
-            sy += f * dy
-            sz += f * dz
-            sphi -= g * node.mass * inv
-            if order >= 2:
-                # The quadrupole, with d the vector from the parcel to the node's
-                # centre of mass. The sign convention was checked against the
-                # exact expansion for two masses on an axis, where the correction
-                # must make the force stronger by 3 a^2 / R^2.
-                qdx = node.qxx * dx + node.qxy * dy + node.qxz * dz
-                qdy = node.qxy * dx + node.qyy * dy + node.qyz * dz
-                qdz = node.qxz * dx + node.qyz * dy + node.qzz * dz
-                s = qdx * dx + qdy * dy + qdz * dz
-                inv5 = inv3 * inv * inv
-                inv7 = inv5 * inv * inv
-                sx += g * (-qdx * inv5 + 2.5 * s * dx * inv7)
-                sy += g * (-qdy * inv5 + 2.5 * s * dy * inv7)
-                sz += g * (-qdz * inv5 + 2.5 * s * dz * inv7)
-                sphi -= 0.5 * g * s * inv5
+            # The sign convention of the quadrupole was checked against the exact
+            # expansion for two masses on an axis, where the correction must make
+            # the force stronger by 3 a^2 / R^2.
+            fx, fy, fz, p = _multipole(node, dx, dy, dz, g, e2, order)
+            sx += fx
+            sy += fy
+            sz += fz
+            sphi += p
             work += 1
         else:
             stack.extend(node.children)
-    return sx, sy, sz, sphi, work
+    return sx, sy, sz, sphi, work, visits
