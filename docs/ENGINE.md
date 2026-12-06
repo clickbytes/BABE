@@ -154,6 +154,7 @@ Measured on the development machine (D-0003): 8 GB of video memory, about 5.9 GB
 - Resolution goes where structure forms: parcels split where matter collapses and merge where it is thin.
 - Distant gravity is grouped, near gravity is not. Each parcel against every other is not possible: a million parcels make a million million pairs a step, which the spike measured at about 31 s.
 - The grouping carries an opening angle, and the exact law is kept beside it as the reference that angle is measured against ([D-0005](../decisions/D-0005.md) rule 1).
+- The grouping also carries a multipole order: the monopole alone, or the quadrupole as well. The error falls as the cube of the angle with the monopole and as the fourth power with the quadrupole, because the expansion about a centre of mass makes the dipole vanish. Measured, at a fixed error, the quadrupole is worth 1.15 times fewer interactions at 512 parcels and 1.67 at 4 096 ([T-0004](../tasks/T-0004.md)). Above a wide enough angle it stops helping, so the angle is chosen from the error and never from the cost.
 - Parcels are held in spatial order, by interleaving the bits of the cell index, so that neighbours in space are neighbours in memory.
 - No single kernel launch runs much longer than a second while the display is on the same card, so the operating system's watchdog does not end a run.
 - Reactions are computed on the GPU: each parcel is independent of its neighbours.

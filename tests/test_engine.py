@@ -38,6 +38,17 @@ from engine.state import parcel_bytes, hot_bytes            # noqa: E402
 SCENARIOS = os.path.join(ROOT, "engine", "scenarios")
 
 
+def params_for(module, **overrides):
+    """A plugin's own defaults with overrides on top, as the engine does it.
+
+    Calling a plugin with a hand-written dict would make a test fail whenever a
+    plugin gained a parameter, which is a test breaking for the wrong reason.
+    """
+    params = dict(module.MANIFEST["parameters"])
+    params.update(overrides)
+    return params
+
+
 def build(name):
     scenario = read(os.path.join(SCENARIOS, name))
     state = scenario.state()
@@ -288,17 +299,23 @@ class TheReferenceLimit(unittest.TestCase):
             "plugins": [{"module": "engine.plugins.gravity_newton"}],
             "generate": {"kind": "plummer", "count": 64, "seed": 20261206},
         }).state()
-        params = {"G": 1.0, "softening": 0.05}
         direct = gravity_newton.contribute(
-            View(state, gravity_newton.MANIFEST["reads"], "direct"), params, None)
-        tree = gravity_tree.contribute(
-            View(state, gravity_tree.MANIFEST["reads"], "tree"),
-            dict(params, theta=0.0, leaf_size=8), None)
-        for a, b in zip(direct.acceleration, tree.acceleration):
-            for one, other in zip(a, b):
-                self.assertAlmostEqual(one, other, places=12)
-        self.assertAlmostEqual(direct.potential_energy, tree.potential_energy,
-                               places=12)
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            params_for(gravity_newton, G=1.0, softening=0.05), None)
+        # Both orders must reach the same limit: at theta = 0 nothing is ever
+        # summarised, so the multipole order cannot matter. If it did, the
+        # quadrupole would be leaking into leaves.
+        for order in (1, 2):
+            with self.subTest(order=order):
+                tree = gravity_tree.contribute(
+                    View(state, gravity_tree.MANIFEST["reads"], "tree"),
+                    params_for(gravity_tree, G=1.0, softening=0.05, theta=0.0,
+                               leaf_size=8, order=order), None)
+                for a, b in zip(direct.acceleration, tree.acceleration):
+                    for got, wanted in zip(a, b):
+                        self.assertAlmostEqual(got, wanted, places=12)
+                self.assertAlmostEqual(direct.potential_energy,
+                                       tree.potential_energy, places=12)
 
     def test_a_larger_angle_is_faster_and_worse(self):
         state = Scenario({
@@ -306,14 +323,60 @@ class TheReferenceLimit(unittest.TestCase):
             "plugins": [{"module": "engine.plugins.gravity_newton"}],
             "generate": {"kind": "plummer", "count": 128, "seed": 20261206},
         }).state()
-        params = {"G": 1.0, "softening": 0.05, "leaf_size": 8}
         view = View(state, gravity_tree.MANIFEST["reads"], "tree")
         work = {}
         for theta in (1.0, 0.5, 0.25):
             work[theta] = gravity_tree.contribute(
-                view, dict(params, theta=theta), None).work
+                view, params_for(gravity_tree, G=1.0, softening=0.05,
+                                 leaf_size=8, theta=theta), None).work
         self.assertLess(work[1.0], work[0.5])
         self.assertLess(work[0.5], work[0.25])
+
+    def test_the_quadrupole_is_more_accurate_than_the_monopole_at_the_same_angle(self):
+        """The whole reason for carrying six more numbers a node.
+
+        At the same opening angle the quadrupole must be more accurate, and it
+        must cost the same number of interactions, because it summarises exactly
+        the same nodes. A quadrupole that changed the interaction count would mean
+        it is changing which nodes are opened, which it must not.
+        """
+        state = Scenario({
+            "name": "orders", "cell_size": 0.5,
+            "plugins": [{"module": "engine.plugins.gravity_newton"}],
+            "generate": {"kind": "plummer", "count": 128, "seed": 20261206},
+        }).state()
+        exact = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            params_for(gravity_newton, G=1.0, softening=0.05), None)
+        view = View(state, gravity_tree.MANIFEST["reads"], "tree")
+        errors, costs = {}, {}
+        for order in (1, 2):
+            got = gravity_tree.contribute(
+                view, params_for(gravity_tree, G=1.0, softening=0.05, theta=0.7,
+                                 leaf_size=8, order=order), None)
+            worst = 0.0
+            for i in range(len(state)):
+                size = math.sqrt(sum(c[i] ** 2 for c in exact.acceleration))
+                diff = math.sqrt(sum((g[i] - e[i]) ** 2 for g, e
+                                     in zip(got.acceleration, exact.acceleration)))
+                worst = max(worst, diff / size if size else diff)
+            errors[order], costs[order] = worst, got.work
+        self.assertLess(errors[2], errors[1],
+                        "the quadrupole was not more accurate: %.3e against %.3e"
+                        % (errors[2], errors[1]))
+        self.assertEqual(costs[1], costs[2],
+                         "the quadrupole changed which nodes are opened")
+
+    def test_an_order_the_plugin_does_not_have_is_an_error(self):
+        state = Scenario({
+            "name": "bad_order", "cell_size": 0.5,
+            "plugins": [{"module": "engine.plugins.gravity_newton"}],
+            "generate": {"kind": "plummer", "count": 16, "seed": 20261206},
+        }).state()
+        view = View(state, gravity_tree.MANIFEST["reads"], "tree")
+        for bad in (0, 3, 2.5):
+            with self.assertRaises(ValueError):
+                gravity_tree.contribute(view, params_for(gravity_tree, order=bad), None)
 
 
 class TheLayout(unittest.TestCase):
