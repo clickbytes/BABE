@@ -31,8 +31,9 @@ No claim is recorded yet.
 
 | Needs | Open |
 | --- | --- |
+| data (the project can do these unaided) | T-0004 Specify the engine-plugin contract and the scenario file format<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
 | access | T-0002 Import and checksum the historical GENESIS source, checkpoints and reports |
-| author | Q-0001 What is the hypothesis, stated so that an observation could refute it?<br>T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
+| author | Q-0001 What is the hypothesis, stated so that an observation could refute it?<br>T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration<br>T-0003 Choose the variant of the multi-centre hypothesis |
 
 ## Recent versions
 

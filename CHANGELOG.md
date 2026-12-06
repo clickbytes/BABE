@@ -10,3 +10,5 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 - [neutral] The repository starts from the research boilerplate: records, one validator, generated views (D-0001). `main` is an index and each iteration is one branch `version/0.Y`; the README is compiled from the records and `VERSIONS.md` lists the released versions.
 
 - [neutral] Prepare the BABE research scope, draft prediction and historical GENESIS audit plan. No scientific result or formulation has been adopted.
+
+- [neutral] The simulation is fixed as one engine with versioned physics plugins, and a scenario cannot change a law (D-0002). The GPU is the main backend and counts only after parity with the reference implementation (D-0003). No scientific result; the formulation is unchanged.
