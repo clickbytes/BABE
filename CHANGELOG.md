@@ -6,6 +6,8 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+- [neutral] Two live parameters replace what `sample_error` could previously only measure. `Engine.tune_parameter` tries a caller-ordered ladder of candidate values against the run's own state and keeps the cheapest one that holds a stated error, checked to agree with an exhaustive comparison on the same cloud; it reports honestly, rather than silently, when nothing offered meets the target. `Engine.update_levels` is D-0005 rule 1's single resolution parameter: one value, `eta`, sets every parcel's step level from its own measured acceleration, guarded to run only when the engine is `synchronized` so it is never set from a stale force. A scenario can name either once (a `"tune"` or `"adaptive"` entry) and the engine keeps re-deriving the answer itself as the run goes on. No scenario keys change a law; they only say where to point these two methods (D-0002 unaffected). No scientific result; the formulation is unchanged.
+
 ## 0.1.0 (2026-12-06)
 
 

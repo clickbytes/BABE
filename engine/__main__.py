@@ -31,8 +31,18 @@ def main(argv=None):
 
     scenario = read(args.scenario)
     state = scenario.state()
+    adaptive = scenario.adaptive() or {}
     engine = Engine(state, scenario.load_plugins(), scenario.tick_duration,
-                    scenario_name=scenario.name)
+                    scenario_name=scenario.name, **adaptive)
+
+    tuning = scenario.tuning()
+    if tuning is not None:
+        result = engine.tune_parameter(**tuning)
+        print("tuned                    %s.%s = %s (rms %.3e, %s, %d tried)"
+              % (tuning["plugin_name"], tuning["parameter"], result["parameter_value"],
+                 result["rms"], "met" if result["met"] else "NOT MET",
+                 result["tried"]))
+        print()
 
     if args.ledger:
         print("The ledger as the run began")
