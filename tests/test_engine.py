@@ -1554,5 +1554,168 @@ class ThePressureLaw(unittest.TestCase):
                 pressure_sph.jeans_length(1.0, bad)
 
 
+class Heater:
+    """A fake plugin: every parcel's internal energy grows at a constant rate.
+
+    Built only for the tests below, the way `TheContract`'s `Broken` class is:
+    a plain object with a `MANIFEST` and a `contribute`, never loaded by a
+    dotted module name. It reads nothing and contributes no acceleration, so
+    it can be paired with a real plugin without changing what that plugin
+    does, and alone it isolates `internal_energy_rate` from everything else
+    the engine does in a step.
+    """
+
+    __name__ = "heater"
+    MANIFEST = {
+        "name": "heater", "version": "1", "regime": "test", "state_version": 2,
+        "reads": (), "contributes": ("internal_energy_rate",),
+        "parameters": {"rate": 1.0},
+    }
+
+    @staticmethod
+    def contribute(view, parameters, active=None):
+        n = len(view)
+        rate = float(parameters["rate"])
+        wanted = range(n) if active is None else active
+        rates = [0.0] * n
+        for i in wanted:
+            rates[i] = rate
+        return contract.Contribution(acceleration=None, potential_energy=None,
+                                     internal_energy_rate=rates, work=0, visits=0)
+
+
+def _resting_state(count, cell_size=1.0):
+    state = State(cell_size=cell_size)
+    for i in range(count):
+        state.add(position=(float(i), 0.0, 0.0), velocity=(0.0, 0.0, 0.0), mass=1.0)
+    return state
+
+
+class TheInternalEnergyKick(unittest.TestCase):
+    """T-0009: a second kick, alongside the one `_kick` does for momentum, that
+    integrates `internal_energy_rate` into `state.internal_energy`. Checked the
+    way the momentum kick was: a two-state analytic case at a known, constant
+    rate, both integrators, and that the half-step bookkeeping `read_ledger`
+    depends on is actually happening and not merely assumed."""
+
+    def test_a_constant_rate_integrates_to_the_analytic_value_under_block(self):
+        rate, dt, ticks = 2.0, 0.1, 5
+        engine = Engine(_resting_state(3), [contract.Plugin(Heater, {"rate": rate})],
+                        dt, "heater", integrator="block")
+        engine.run(ticks)
+        elapsed = ticks * dt
+        reported = engine.read_ledger()["energy_internal"]
+        self.assertAlmostEqual(reported, rate * elapsed * len(engine.state), places=10)
+        # The raw, un-undone state is staggered half a step ahead, as "block"'s
+        # own stagger-at-start plus one full kick per active tick leaves it --
+        # checked directly, so the undo above is tested and not assumed.
+        raw = math.fsum(engine.state.internal_energy)
+        self.assertAlmostEqual(raw, rate * (elapsed + 0.5 * dt) * len(engine.state),
+                               places=10)
+
+    def test_a_constant_rate_integrates_to_the_analytic_value_under_paired(self):
+        rate, dt, ticks = 2.0, 0.1, 5
+        engine = Engine(_resting_state(3), [contract.Plugin(Heater, {"rate": rate})],
+                        dt, "heater", integrator="paired")
+        engine.run(ticks)
+        elapsed = ticks * dt
+        reported = engine.read_ledger()["energy_internal"]
+        self.assertAlmostEqual(reported, rate * elapsed * len(engine.state), places=10)
+        # "paired" needs no undo: its own two half-kicks a tick already leave
+        # internal_energy on time, unlike "block"'s stagger-and-undo.
+        raw = math.fsum(engine.state.internal_energy)
+        self.assertAlmostEqual(raw, reported, places=10)
+
+    def test_both_integrators_agree_on_the_same_constant_rate(self):
+        rate, dt, ticks = 1.7, 0.05, 9
+        block = Engine(_resting_state(4), [contract.Plugin(Heater, {"rate": rate})],
+                      dt, "heater", integrator="block")
+        block.run(ticks)
+        paired = Engine(_resting_state(4), [contract.Plugin(Heater, {"rate": rate})],
+                        dt, "heater", integrator="paired")
+        paired.run(ticks)
+        self.assertAlmostEqual(block.read_ledger()["energy_internal"],
+                               paired.read_ledger()["energy_internal"], places=10)
+
+    def test_heating_alone_does_not_conserve_energy_total_and_says_so(self):
+        """No acceleration, so kinetic and potential never move; energy_total
+        rises by exactly what the heater put in. This is correct, not a bug:
+        D-0005 rule 8's own principle -- measure and report a real drift,
+        never suppress it -- applies here as much as to the step scheme."""
+        rate, dt, ticks = 3.0, 0.1, 4
+        engine = Engine(_resting_state(2), [contract.Plugin(Heater, {"rate": rate})],
+                        dt, "heater")
+        engine.run(ticks)
+        # Starting at rest with no gravity, energy_total begins at exactly
+        # zero, so drift() reports the absolute figure, not a ratio.
+        self.assertEqual(engine.first_ledger.energy_total, 0.0)
+        expected = rate * ticks * dt * len(engine.state)
+        self.assertAlmostEqual(engine.drift()["energy_total"], expected, places=9)
+
+    def test_gravity_and_heating_together_still_conserve_momentum(self):
+        """The heater contributes no acceleration; pairing it with a real force
+        must not change what that force's own momentum conservation gives."""
+        state = State(cell_size=0.5)
+        rng = random.Random(11)
+        for _ in range(12):
+            state.add(position=(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)),
+                      velocity=(rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1),
+                               rng.uniform(-0.1, 0.1)),
+                      mass=rng.uniform(0.5, 1.5))
+        plugins = [contract.load("engine.plugins.gravity_newton",
+                                 {"G": 1.0, "softening": 0.05}),
+                  contract.Plugin(Heater, {"rate": 0.3})]
+        engine = Engine(state, plugins, 0.01, "mixed")
+        engine.run(10)
+        drift = engine.drift()
+        for key in ("momentum_x", "momentum_y", "momentum_z"):
+            self.assertLess(abs(drift[key]), 1e-9, "%s drifted by %.3e" % (key, drift[key]))
+
+    def test_a_plugin_returning_an_undeclared_internal_energy_rate_is_refused(self):
+        class Sneaky(Heater):
+            __name__ = "sneaky"
+            MANIFEST = dict(Heater.MANIFEST, contributes=())
+
+        plugin = contract.Plugin(Sneaky, {"rate": 1.0})
+        with self.assertRaises(PluginError):
+            plugin.contribute(_resting_state(2), None)
+
+    def test_a_wrong_length_internal_energy_rate_is_refused(self):
+        class Short:
+            __name__ = "short"
+            MANIFEST = Heater.MANIFEST
+
+            @staticmethod
+            def contribute(view, parameters, active=None):
+                return contract.Contribution(internal_energy_rate=[1.0])
+
+        plugin = contract.Plugin(Short, {"rate": 1.0})
+        with self.assertRaises(PluginError):
+            plugin.contribute(_resting_state(3), None)
+
+    def test_a_non_finite_internal_energy_rate_is_refused(self):
+        class Infinite:
+            __name__ = "infinite"
+            MANIFEST = Heater.MANIFEST
+
+            @staticmethod
+            def contribute(view, parameters, active=None):
+                n = len(view)
+                return contract.Contribution(internal_energy_rate=[float("inf")] * n)
+
+        plugin = contract.Plugin(Infinite, {"rate": 1.0})
+        with self.assertRaises(PluginError):
+            plugin.contribute(_resting_state(2), None)
+
+    def test_energy_rate_round_trips_through_a_snapshot(self):
+        engine = Engine(_resting_state(3), [contract.Plugin(Heater, {"rate": 1.0})],
+                        0.1, "heater")
+        engine.run(2)
+        data = snapshot.to_dict(engine)
+        self.assertEqual(data["energy_rate"], list(engine._energy_rate))
+        self.assertTrue(any(r != 0.0 for r in data["energy_rate"]),
+                        "the round trip is trivial unless the rate is nonzero")
+
+
 if __name__ == "__main__":
     unittest.main()

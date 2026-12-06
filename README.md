@@ -76,7 +76,7 @@ No claim is derived yet.
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded<br>T-0009 Teach the engine to integrate internal_energy_rate, so a non-isothermal pressure law can be built |
+| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
 | access | T-0002 Import and checksum the historical GENESIS source, checkpoints and reports |
 | author | T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
 

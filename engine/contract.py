@@ -214,6 +214,21 @@ class Plugin:
                             "plugin %s returned an acceleration that is not finite; a "
                             "law that returns infinity has left its range of validity"
                             % self.name)
+        if (result.internal_energy_rate is not None
+                and "internal_energy_rate" not in self.contributes):
+            raise PluginError("plugin %s returned an internal_energy_rate and does "
+                              "not declare it" % self.name)
+        if result.internal_energy_rate is not None:
+            rate = result.internal_energy_rate
+            if len(rate) != len(state):
+                raise PluginError("plugin %s returned %d internal_energy_rate values "
+                                  "for %d parcels" % (self.name, len(rate), len(state)))
+            for value in rate:
+                if not math.isfinite(value):
+                    raise PluginError(
+                        "plugin %s returned an internal_energy_rate that is not "
+                        "finite; a law that returns infinity has left its range of "
+                        "validity" % self.name)
         return result
 
     def describe(self):

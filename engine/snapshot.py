@@ -60,12 +60,14 @@ def to_dict(engine):
         "work": engine.work,
         "visits": engine.visits,
         "first_ledger": dict(engine.first_ledger.values),
-        # The per-parcel acceleration each one was last kicked with, and the
-        # potential energy figure on hand. Not derivable by recomputing: for a
-        # parcel not at a step boundary this is deliberately stale, and
-        # read_ledger's backward half-kick must undo exactly the kick that was
-        # actually applied, not a fresher force from the state as it now sits.
+        # The per-parcel acceleration and internal-energy rate each one was
+        # last kicked with, and the potential energy figure on hand. Not
+        # derivable by recomputing: for a parcel not at a step boundary this
+        # is deliberately stale, and read_ledger's backward half-kick must
+        # undo exactly the kick that was actually applied, not a fresher
+        # force from the state as it now sits.
         "ax": list(engine._ax), "ay": list(engine._ay), "az": list(engine._az),
+        "energy_rate": list(engine._energy_rate),
         "potential": engine._potential,
         "state": state_data,
         "plugins": [{"module": plugin.module.__name__, "version": plugin.version,
@@ -100,7 +102,7 @@ def from_dict(data):
         if len(getattr(state, field)) != n:
             raise ValueError("the snapshot's %r has %d entries and mass has %d"
                              % (field, len(getattr(state, field)), n))
-    for field in ("ax", "ay", "az"):
+    for field in ("ax", "ay", "az", "energy_rate"):
         if len(data[field]) != n:
             raise ValueError("the snapshot's %r has %d entries and mass has %d"
                              % (field, len(data[field]), n))
@@ -123,6 +125,7 @@ def from_dict(data):
                          "visits": data["visits"],
                          "first_ledger": Ledger(data["first_ledger"]),
                          "ax": data["ax"], "ay": data["ay"], "az": data["az"],
+                         "energy_rate": data["energy_rate"],
                          "potential": data["potential"]})
 
 

@@ -103,6 +103,7 @@ class Engine:
             self._ax = list(_resume["ax"])
             self._ay = list(_resume["ay"])
             self._az = list(_resume["az"])
+            self._energy_rate = list(_resume["energy_rate"])
             self._potential = _resume["potential"]
             self.tick = _resume["tick"]
             self.work = _resume["work"]
@@ -112,6 +113,7 @@ class Engine:
         self._ax = [0.0] * len(state)
         self._ay = [0.0] * len(state)
         self._az = [0.0] * len(state)
+        self._energy_rate = [0.0] * len(state)
         self._potential = 0.0
         self._recompute()
         if self.adaptive_eta is not None:
@@ -122,8 +124,10 @@ class Engine:
             # Stagger the velocities, which is what leapfrog needs to start: each
             # parcel is given the opening half of its own first step. From here
             # on a boundary carries a full kick, being the close of one step and
-            # the open of the next.
+            # the open of the next. Internal energy is staggered the same way,
+            # for the same reason: read_ledger's undo below assumes it is.
             self._kick(range(len(state)), 0.5)
+            self._energy_kick(range(len(state)), 0.5)
         #: The ledger as the run began, which every later reading is measured against.
         self.first_ledger = self.read_ledger()
 
@@ -212,6 +216,7 @@ class Engine:
         ax = [0.0] * n
         ay = [0.0] * n
         az = [0.0] * n
+        energy_rate = [0.0] * n
         potentials = []
         for plugin in self.plugins:
             result = plugin.contribute(self.state, active)
@@ -223,13 +228,19 @@ class Engine:
                     ax[i] += px[i]
                     ay[i] += py[i]
                     az[i] += pz[i]
+            if result.internal_energy_rate is not None:
+                rate = result.internal_energy_rate
+                for i in rows:
+                    energy_rate[i] += rate[i]
             if result.potential_energy is not None:
                 potentials.append(result.potential_energy)
         if active is None:
             self._ax, self._ay, self._az = ax, ay, az
+            self._energy_rate = energy_rate
         else:
             for i in rows:
                 self._ax[i], self._ay[i], self._az[i] = ax[i], ay[i], az[i]
+                self._energy_rate[i] = energy_rate[i]
         if len(potentials) == len(self.plugins):
             self._potential = math.fsum(potentials)
         # Otherwise some plugin did not compute it, and the figure it had stands
@@ -252,6 +263,19 @@ class Engine:
             state.px[i] += self._ax[i] * weight
             state.py[i] += self._ay[i] * weight
             state.pz[i] += self._az[i] * weight
+
+    def _energy_kick(self, rows, steps):
+        """Add `steps` of each parcel's own step to its internal energy.
+
+        The second kick [T-0009](../tasks/T-0009.md) asked for, alongside the
+        one above: `internal_energy_rate` is a rate of the parcel's own total
+        internal energy, not a specific (per-unit-mass) rate, so unlike `_kick`
+        this carries no `mass[i]` factor -- the same distinction `potential_energy`
+        already makes against `acceleration`.
+        """
+        state = self.state
+        for i in rows:
+            state.internal_energy[i] += self._energy_rate[i] * steps * self.step_of(i)
 
     def _drift(self, dt):
         state = self.state
@@ -288,6 +312,7 @@ class Engine:
         if active:
             self._recompute(active)
             self._kick(active, 1.0)
+            self._energy_kick(active, 1.0)
 
     def _step_paired(self):
         """Advance one tick: kick, drift, recompute, kick."""
@@ -305,6 +330,7 @@ class Engine:
             state.px[i] += m * self._ax[i] * 0.5 * h
             state.py[i] += m * self._ay[i] * 0.5 * h
             state.pz[i] += m * self._az[i] * 0.5 * h
+            state.internal_energy[i] += self._energy_rate[i] * 0.5 * h
             # Drift. The position is reassembled and restored, so a parcel that
             # leaves its cell is given a new cell rather than a large offset.
             x, y, z = state.position(i)
@@ -321,6 +347,7 @@ class Engine:
             state.px[i] += m * self._ax[i] * 0.5 * h
             state.py[i] += m * self._ay[i] * 0.5 * h
             state.pz[i] += m * self._az[i] * 0.5 * h
+            state.internal_energy[i] += self._energy_rate[i] * 0.5 * h
 
         self.tick += 1
 
@@ -362,25 +389,29 @@ class Engine:
         return math.fsum(terms)
 
     def read_ledger(self):
-        """The ledger, with leapfrog's half-step velocity offset removed.
+        """The ledger, with leapfrog's half-step offset removed.
 
         Under the block integrator a parcel's stored momentum is half of its own
         step ahead of its position, because that is what leapfrog does between
         kicks. Reading the ledger off it would report a kinetic energy wrong by a
         fixed amount, and that error would be mistaken for drift. The
         acceleration each parcel was last kicked with is still stored, so the
-        offset comes off exactly rather than being estimated.
+        offset comes off exactly rather than being estimated. Internal energy is
+        staggered the same way, by the same kick structure (T-0009), and comes
+        off the same way.
         """
         self._potential = self._full_potential()
         if self.integrator != "block":
             return Ledger.of(self.state, self._potential)
         state = self.state
-        kept = (list(state.px), list(state.py), list(state.pz))
+        kept = (list(state.px), list(state.py), list(state.pz),
+               list(state.internal_energy))
         try:
             self._kick(range(len(state)), -0.5)
+            self._energy_kick(range(len(state)), -0.5)
             return Ledger.of(state, self._potential)
         finally:
-            state.px, state.py, state.pz = kept
+            state.px, state.py, state.pz, state.internal_energy = kept
 
     def drift(self):
         """How far the ledger has moved since the run began.
