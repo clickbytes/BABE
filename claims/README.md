@@ -20,8 +20,8 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 | [C-0012](../claims/C-0012.md) | The primordial field had no beginning: what look like beginnings are local events within it | conjecture | open | unknown | not compared |
 | [C-0013](../claims/C-0013.md) | Matter cycles in the field: centres ignite, return their matter, and later centres form from the enriched remains | conjecture | open | unknown | not compared |
 | [C-0014](../claims/C-0014.md) | What is called the Big Bang was a local event at a scale far above a stellar one, not a global one | conjecture | open | unknown | not compared |
-| [C-0015](../claims/C-0015.md) | The observed expansion is motion of matter away from a local centre, not expansion of space | conjecture | open | unknown | not compared |
-| [C-0016](../claims/C-0016.md) | The redshift of distant galaxies has a cause other than recession | conjecture | open | known | not compared |
+| [C-0015](../claims/C-0015.md) | The observed expansion is motion of matter away from a local centre, not expansion of space | conjecture | refuted | unknown | differs |
+| [C-0016](../claims/C-0016.md) | The redshift of distant galaxies has a cause other than recession | conjecture | refuted | known | differs |
 | [C-0017](../claims/C-0017.md) | The remnant of an ordinary first-generation star cannot be the seed of the earliest observed quasars | computation | computed | known | found in part |
 | [C-0018](../claims/C-0018.md) | The seed of a galaxy's central black hole was a single object far heavier than any first-generation star | conjecture | open | known | not compared |
 | [C-0019](../claims/C-0019.md) | The simulated region is a local cloud in flat space that does not expand | assumption | assumed | known | not compared |
