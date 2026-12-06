@@ -20,6 +20,7 @@ Standard library only; the continuous integration installs nothing.
 import json
 import math
 import os
+import random
 import sys
 import tempfile
 import unittest
@@ -225,6 +226,52 @@ class TheTwoIntegrators(unittest.TestCase):
                         "the ledger of a block run is only meaningful where every "
                         "parcel has just reached a boundary")
         return engine.worst_drift()[1]
+
+    def test_block_is_the_default_integrator(self):
+        """Measured on 2026-12-06: 'paired' realises none of the saving D-0005
+        rule 8 promises, because it must recompute every parcel's force every
+        tick to keep inactive parcels' stored acceleration from going stale
+        against the ones that did move. 'block' gets the saving and also
+        conserves better, so it is the one a scenario gets without asking."""
+        scenario = Scenario({
+            "name": "default", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_newton",
+                         "parameters": {"G": 1.0, "softening": 0.05}}],
+            "generate": {"kind": "plummer", "count": 8, "seed": 20261206},
+        })
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "default")
+        self.assertEqual(engine.integrator, "block")
+
+    def test_paired_realises_no_saving_from_graded_levels(self):
+        """The measurement behind making 'block' the default: force work under
+        'paired' over a fixed number of ticks does not fall when levels are
+        graded, because the recompute each tick is unconditional."""
+        def work_over(max_level, integrator, ticks=16, count=128):
+            scenario = Scenario({
+                "name": "g", "cell_size": 0.5, "tick_duration": 0.002,
+                "plugins": [{"module": "engine.plugins.gravity_tree",
+                             "parameters": {"theta": 0.5, "group_size": 16}}],
+                "generate": {"kind": "plummer", "count": count,
+                             "seed": 20261206, "max_level": max_level},
+            })
+            engine = Engine(scenario.state(), scenario.load_plugins(),
+                            scenario.tick_duration, "g", integrator=integrator)
+            before = engine.work
+            engine.run(ticks)
+            return engine.work - before
+
+        uniform_paired = work_over(0, "paired")
+        graded_paired = work_over(4, "paired")
+        self.assertAlmostEqual(graded_paired / uniform_paired, 1.0, places=1,
+                               msg="paired's force work changed with graded levels: "
+                                   "%d against %d" % (graded_paired, uniform_paired))
+
+        uniform_block = work_over(0, "block")
+        graded_block = work_over(4, "block")
+        self.assertLess(graded_block, uniform_block * 0.9,
+                        "block did not save force work from graded levels: "
+                        "%d against %d" % (graded_block, uniform_block))
 
     def test_the_two_agree_under_uniform_levels(self):
         """The check that matters most. A scheme for mixed levels that changed
@@ -578,6 +625,36 @@ class GroupWalks(unittest.TestCase):
             size = sum(abs(c[i]) for c in got.acceleration)
             self.assertGreater(size, 0.0, "parcel %d got no force" % i)
 
+    def test_asking_about_part_of_a_group_gives_the_same_answer_as_the_whole(self):
+        """A real bug, found on 2026-12-06 by a self-check that disagreed with
+        a full pass by about twice the rms error it should have had.
+
+        `_extent` was being computed from the parcels actually being asked
+        about, not from the group's full membership. A group's true extent does
+        not shrink because fewer of its members want an answer this call, and
+        using the smaller extent let the opening criterion through for a node
+        that was only safe for the members present -- silently breaking the
+        conservative guarantee the whole safety argument above rests on. This
+        affected every partial `active` set, which is to say every run of the
+        block integrator under individual time steps with a tree plugin and
+        group_size above zero: exactly the configuration T-0004 recommends.
+        """
+        state = self.cloud(256)
+        full = self.forces(state, theta=0.5, group_size=16)
+        rng = random.Random(1)
+        sample = sorted(rng.sample(range(len(state)), 20))
+        view = View(state, gravity_tree.MANIFEST["reads"], "tree")
+        partial = gravity_tree.contribute(
+            view, params_for(gravity_tree, G=1.0, softening=0.05, leaf_size=8,
+                             theta=0.5, group_size=16), sample)
+        for i in sample:
+            for axis, (fc, pc) in enumerate(zip(full.acceleration, partial.acceleration)):
+                self.assertEqual(fc[i], pc[i],
+                                 "parcel %d, axis %d: %.17e (full) against %.17e "
+                                 "(partial), asking for part of a group changed "
+                                 "the force on a member still in the request"
+                                 % (i, axis, fc[i], pc[i]))
+
     def momentum_drift(self, module, **params):
         scenario = Scenario({
             "name": "momentum", "cell_size": 0.5, "tick_duration": 0.002,
@@ -803,6 +880,105 @@ class TheClock(unittest.TestCase):
         for bad in (0.0, -0.01):
             with self.assertRaises(ValueError):
                 Engine(state, [contract.load("engine.plugins.gravity_newton")], bad)
+
+
+class ASelfCheck(unittest.TestCase):
+    """A run watching its own error against the reference its approximation
+    names, at a cost the caller chooses rather than a full sweep.
+
+    Built on 2026-12-06 to let a long run report a live error instead of
+    trusting an opening angle chosen offline on a differently-sized cloud, and
+    it found a real bug in the group walk on the first cloud it was tried
+    against: see T-0004 and the regression test in GroupWalks.
+    """
+
+    def cloud(self, count=256, group_size=16):
+        return Scenario({
+            "name": "selfcheck", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_tree",
+                         "parameters": {"G": 1.0, "softening": 0.05, "theta": 0.5,
+                                        "group_size": group_size}}],
+            "generate": {"kind": "plummer", "count": count, "seed": 20261206},
+        })
+
+    def test_a_plugin_with_no_approximation_has_nothing_to_check(self):
+        scenario = Scenario({
+            "name": "exact", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_newton",
+                         "parameters": {"G": 1.0, "softening": 0.05}}],
+            "generate": {"kind": "plummer", "count": 32, "seed": 20261206},
+        })
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "exact")
+        self.assertEqual(engine.sample_error(), [])
+
+    def test_the_sample_rms_tracks_the_full_rms(self):
+        """The check this feature rests on: a small sample must agree with an
+        exhaustive comparison over the whole cloud, or the sample is not
+        telling the run anything true about its own error. This is also the
+        test that caught the group-walk bug: before the fix, the sampled rms
+        was about twice the exhaustive one, consistently, not just noisy."""
+        scenario = self.cloud(2048)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "selfcheck")
+        tree = engine.plugins[0]
+        reference = contract.load("engine.plugins.gravity_newton")
+        reference.set_parameters({"G": 1.0, "softening": 0.05})
+        exhaustive_got = tree.contribute(engine.state, None)
+        exhaustive_exact = reference.contribute(engine.state, None)
+        total = 0.0
+        count = 0
+        for i in range(len(engine.state)):
+            ex = tuple(c[i] for c in exhaustive_exact.acceleration)
+            ap = tuple(c[i] for c in exhaustive_got.acceleration)
+            size = math.sqrt(sum(c * c for c in ex))
+            diff = math.sqrt(sum((a - b) ** 2 for a, b in zip(ap, ex)))
+            total += (diff / size) ** 2
+            count += 1
+        exhaustive_rms = math.sqrt(total / count)
+
+        for seed in range(5):
+            with self.subTest(seed=seed):
+                report = engine.sample_error(sample_size=64, seed=seed)[0]
+                self.assertLess(abs(report["rms"] - exhaustive_rms), exhaustive_rms,
+                                "sampled rms %.3e is not within a factor of 2 of "
+                                "the exhaustive %.3e" % (report["rms"], exhaustive_rms))
+
+    def test_the_sample_is_reproducible_from_its_seed(self):
+        scenario = self.cloud()
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "selfcheck")
+        first = engine.sample_error(sample_size=16, seed=7)
+        second = engine.sample_error(sample_size=16, seed=7)
+        self.assertEqual(first, second)
+
+    def test_the_reference_limit_holds_here_too(self):
+        """At theta = 0 the tree is the direct sum, so the self-check must
+        report zero error, exactly the reference limit D-0005 rule 1 asks for
+        and the same limit analysis/tree_accuracy.py checks offline."""
+        scenario = self.cloud(64, group_size=8)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "selfcheck")
+        engine.plugins[0].parameters["theta"] = 0.0
+        report = engine.sample_error(sample_size=32, seed=1)[0]
+        self.assertLess(report["worst"], 1e-12,
+                        "worst relative error %.3e at the reference limit"
+                        % report["worst"])
+
+    def test_the_cost_of_checking_is_charged(self):
+        scenario = self.cloud()
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "selfcheck")
+        before_work, before_visits = engine.work, engine.visits
+        engine.sample_error(sample_size=16, seed=0)
+        self.assertGreater(engine.work, before_work)
+
+    def test_an_empty_state_has_nothing_to_sample(self):
+        state = State(cell_size=1.0)
+        plugin = contract.load("engine.plugins.gravity_tree",
+                               {"G": 1.0, "softening": 0.05})
+        engine = Engine(state, [plugin], 0.01, "empty")
+        self.assertEqual(engine.sample_error(), [])
 
 
 class WhatTheLawRefusesToAnswer(unittest.TestCase):

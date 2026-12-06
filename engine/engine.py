@@ -19,7 +19,9 @@ footnote.
 """
 
 import math
+import random
 
+from . import contract
 from . import ledger as ledger_module
 from .ledger import Ledger
 
@@ -42,10 +44,24 @@ class Engine:
     #: for the parcels taking a step. The positions are then always at one
     #: common time, which removes that inconsistency, and the saving is kept
     #: because a drift is three multiplications and a force is the expensive part.
+    #:
+    #: **"block" is the default**, measured on 2026-12-06 to beat "paired" on
+    #: both axes at once, not traded against each other: conservation under
+    #: mixed levels about 104 times better, and the only one of the two that
+    #: realises any computational saving from individual steps at all.
+    #: "paired" must recompute every parcel's force every tick regardless of
+    #: how many are active, because an inactive parcel's stored acceleration
+    #: is what its own next kick will use, and letting it go stale against the
+    #: parcels that did move would make the inconsistency worse, not better.
+    #: Measured: force work over 16 ticks of a graded Plummer cloud was
+    #: identical under "paired" whether levels were uniform or graded (954534
+    #: against 954567), and fell to 683783, about 28% less, under "block" with
+    #: the same graded levels. So "paired" pays the full cost of D-0005 rule 8
+    #: and keeps none of its saving. It is kept for comparison, not for use.
     INTEGRATORS = ("paired", "block")
 
     def __init__(self, state, plugins, tick_duration, scenario_name="(none)",
-                 integrator="paired"):
+                 integrator="block"):
         if not tick_duration > 0.0:
             raise ValueError("a tick must have a positive duration")
         self.state = state
@@ -331,6 +347,75 @@ class Engine:
         drift = self.drift()
         part = max(self.CONSERVED, key=lambda k: abs(drift[k]))
         return part, drift[part]
+
+    # -- checking an approximation against its own declared limit ---------
+
+    def sample_error(self, sample_size=32, seed=0):
+        """Check every approximating plugin against its own declared reference,
+        on a random sample of parcels, at a cost the caller chooses rather than
+        a full N^2 sweep.
+
+        [D-0005](../decisions/D-0005.md) rule 1 requires every speed-up to name
+        a parameter and a reference limit. This is how a run checks itself
+        against that limit **while it runs**, rather than trusting a value
+        chosen once, offline, on a differently-sized cloud -- which is what
+        `analysis/tree_accuracy.py` necessarily does, since it has no run to
+        measure. The reference is read from the plugin's own manifest
+        (`approximation["reference"]`), so this works for any future
+        approximating plugin and not only the tree.
+
+        Cost: about `sample_size` times the number of parcels, for the direct
+        summation that checks the sample, plus one ordinary call to the
+        approximating plugin restricted to that sample (for the tree, one tree
+        build and a walk for `sample_size` parcels, not for all of them). Both
+        are charged to `self.work` and `self.visits`, because the cost of
+        measuring belongs in the measurement.
+
+        Returns a list of reports, one per plugin that declares an
+        `approximation`, each a dict with `plugin`, `sample_size`, `rms` and
+        `worst` (the largest single relative error) and `worst_parcel` (which
+        parcel that was). Returns an empty list if no plugin approximates --
+        there is then nothing this method can check.
+
+        **This is what caught a real bug.** Built on 2026-12-06 to let a long
+        run watch its own error, it disagreed with the engine's own full
+        recompute on the first cloud it was tried against, which is what led to
+        the fix recorded in T-0004: a group walk given part of a group was
+        silently less accurate than the same group walk given all of it.
+        """
+        n = len(self.state)
+        if n == 0 or sample_size <= 0:
+            return []
+        rng = random.Random(seed)
+        sample = sorted(rng.sample(range(n), min(int(sample_size), n)))
+        reports = []
+        for plugin in self.plugins:
+            approximation = plugin.manifest.get("approximation")
+            if approximation is None or "acceleration" not in plugin.contributes:
+                continue
+            reference = contract.load(approximation["reference"])
+            shared = set(reference.parameters) & set(plugin.parameters)
+            reference.set_parameters({k: plugin.parameters[k] for k in shared})
+            approx = plugin.contribute(self.state, sample)
+            exact = reference.contribute(self.state, sample)
+            self.work += approx.work + exact.work
+            self.visits += approx.visits + exact.visits
+            errors = []
+            worst = 0.0
+            worst_parcel = None
+            for i in sample:
+                ex = tuple(c[i] for c in exact.acceleration)
+                ap = tuple(c[i] for c in approx.acceleration)
+                size = math.sqrt(math.fsum(c * c for c in ex))
+                diff = math.sqrt(math.fsum((a - b) ** 2 for a, b in zip(ap, ex)))
+                relative = diff / size if size > 0.0 else diff
+                errors.append(relative)
+                if relative > worst:
+                    worst, worst_parcel = relative, i
+            rms = math.sqrt(math.fsum(e * e for e in errors) / len(errors))
+            reports.append({"plugin": plugin.name, "sample_size": len(sample),
+                            "rms": rms, "worst": worst, "worst_parcel": worst_parcel})
+        return reports
 
     # -- what a run says about itself -------------------------------------
 

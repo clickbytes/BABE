@@ -337,23 +337,34 @@ def contribute(view, parameters, active=None):
 
 def _group_walks(root, wanted, positions, mass, g, e2, theta, order, group_size,
                  ax, ay, az, phi):
-    """Walk the tree once for each group, then apply the list to every member.
+    """Walk the tree once for each group, then apply the list to every member
+    of the group that was actually asked about.
 
     The traversal is paid once for the group instead of once for each parcel,
     which is the saving. The list is a little longer, because a node is opened
     when the nearest member of the group needs it opened rather than when the
     one parcel being worked on does. Both effects are counted and returned.
+
+    **The extent is taken from the group's full membership, never from the
+    filtered subset that happens to be active this call.** A region a group
+    occupies does not shrink because fewer of its members want an answer right
+    now, and using the smaller extent of a filtered subset would let a node
+    through that is only safe for the members present, not for the group as a
+    whole -- silently breaking the conservative guarantee `_extent` exists to
+    give. This was found on 2026-12-06 by a self-measurement that disagreed
+    with the engine's own full pass by about twice the rms error it should
+    have had, which is what caught it: see T-0004.
     """
     asked = set(wanted)
     work = visits = 0
     for members in _groups(root, group_size):
-        members = [i for i in members if i in asked]
-        if not members:
+        active_members = [i for i in members if i in asked]
+        if not active_members:
             continue
         cx, cy, cz, radius = _extent(members, positions)
         nodes, bodies, saw = _interaction_list(root, cx, cy, cz, radius, theta)
         visits += saw
-        for i in members:
+        for i in active_members:
             xi, yi, zi = positions[i]
             sx = sy = sz = sphi = 0.0
             for node in nodes:
