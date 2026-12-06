@@ -2,19 +2,19 @@
 
 # Brief
 
-**Version 0.2.0** · a research programme, not peer reviewed
+**Version 0.3.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
 | | |
 | --- | --- |
-| Claims | 25: 6 assumed, 2 computed, 16 open, 1 refuted |
-| Questions | 6 open or proposed, of 7 |
+| Claims | 27: 8 assumed, 2 computed, 16 open, 1 refuted |
+| Questions | 5 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 2: 2 closed |
-| Sources | 4: 4 abstract |
+| Iterations | 3: 3 closed |
+| Sources | 6: 6 abstract |
 | Open tasks | 5, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 0 for, 18 neutral |
+| Changes, by the way each cut | 2 against, 0 for, 19 neutral |
 
 ## What has been overturned
 
@@ -46,6 +46,8 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 - [C-0023](../claims/C-0023.md) · assumption, assumed · Space itself expands, as the standard cosmological account has it, and the primordial field this project's idea proposes is matter distributed within that expanding space, not a static alternative to it. Carrying C-0015 or C-0016 would withdraw this assumptio…
 - [C-0024](../claims/C-0024.md) · assumption, assumed · The hot early phase described by the standard cosmological account -- the sequence from quarks through nucleosynthesis to recombination -- actually took place, and the primordial field this project's idea proposes is understood as the matter that phase left b…
 - [C-0025](../claims/C-0025.md) · computation, computed · A cold (zero initial velocity), uniform-density sphere, collapsing under Newtonian gravity alone to 0.8 of its own free-fall time, forms no reliably multi-centred structure: the number of friends-of-friends overdensities found (`analysis/collapse_centres.py`,…
+- [C-0026](../claims/C-0026.md) · assumption, assumed · C-0017's growth calculation assumes that once a first-generation star's remnant exists, it accretes without interruption at exactly the Eddington rate (`eddington_ratio=1.0`, `duty_cycle=1.0` in `analysis/eddington_growth.py`), from the earliest time such a r…
+- [C-0027](../claims/C-0027.md) · assumption, assumed · C-0017's headline shortfall uses a radiative efficiency of 0.1, "the value in common use" (`analysis/eddington_growth.py`), giving an e-folding time of 50.1 Myr. S-0004's own Soltan-argument measurement of 0.16 is also computed by the script (85.8 Myr) but is…
 
 ## Open questions
 
@@ -53,7 +55,6 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | --- | --- | --- | --- | --- |
 | [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | open | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
-| [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
 | [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | proposed | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
 | [Q-0007](../questions/Q-0007.md) | Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | proposed | data | For each variant, one of two outcomes, written per variant and not for the family as a whole: - the variant states what it predicts for each of the four measurements, with a number where the measurement has one, and the… |
@@ -69,9 +70,7 @@ None.
 
 ## Latest released changes
 
-**0.2.0 (2026-12-06)**
+**0.3.0 (2026-12-06)**
 
-- [against] **The first run of Q-0002, and it cuts against the multi-centre idea gaining support from the simplest test this project could run.** A cold, pressureless, uniform sphere, collapsed under gravity alone to 0.8 of its own free-fall time (the regime this integrator can hold to a pre-registered 1e-2 energy-drift rule), shows no stable size-dependent fragmentation: a size sweep's median centre count is 0 at every size tested, flat rather than growing (C-0025). The prediction, written before any run (I-0002), named this as the "artefact" branch and gave the reason in advance: the model has no pressure plugin, so it has no Jeans scale to select a fragment size from, and discreteness noise is all that is left to seed one. This does not refute C-0007 or C-0013, which are claims about the Universe and not about one toy initial condition under an admittedly incomplete model -- the standard account does not expect a pressureless gas to fragment either. T-0008 is raised: a minimal pressure or thermal plugin, without which Q-0002 cannot be asked as it is written (it names temperature, and nothing in the model has ever read one). Q-0002 moves from `proposed` to `open`.
-- [neutral] Two live parameters replace what `sample_error` could previously only measure. `Engine.tune_parameter` tries a caller-ordered ladder of candidate values against the run's own state and keeps the cheapest one that holds a stated error, checked to agree with an exhaustive comparison on the same cloud; it reports honestly, rather than silently, when nothing offered meets the target. `Engine.update_levels` is D-0005 rule 1's single resolution parameter: one value, `eta`, sets every parcel's step level from its own measured acceleration, guarded to run only when the engine is `synchronized` so it is never set from a stale force. A scenario can name either once (a `"tune"` or `"adaptive"` entry) and the engine keeps re-deriving the answer itself as the run goes on. No scenario keys change a law; they only say where to point these two methods (D-0002 unaffected). No scientific result; the formulation is unchanged.
-- [neutral] Softening is per-parcel. State version 2's `support` field -- each parcel's own physical extent, set by density -- now reaches both gravity plugins, combined in quadrature with the scenario-wide `softening` floor. `gravity_tree` carries a node's largest member support upward alongside its mass, so a summarised group is never softened less than its most spread-out member would need. At `support = 0` everywhere, which every existing scenario has, this is exactly the previous law; checked against the direct sum at theta = 0 on a cloud of varied support. No scientific result; the formulation is unchanged.
-- [neutral] A run can be stopped and resumed exactly (`engine/snapshot.py`, `--snapshot`/`--resume`). The first version resumed by recomputing each parcel's acceleration fresh, which matched a straight run's positions to the bit but not its ledger: a stale, not-at-a-step-boundary parcel's acceleration is exactly what the ledger's backward half-kick must undo, and a fresh recompute is not that. Fixed by saving the acceleration array itself and restoring it directly on resume, checked by requiring a split run's ledger to equal a straight run's exactly. No scientific result; the formulation is unchanged.
+- [neutral] **Q-0004 is answered: no, an ordinary first-generation star's remnant cannot seed an early quasar's black hole.** [I-0003](iterations/I-0003.md) closes the question [C-0017](claims/C-0017.md) left open for lack of reading: two sourced readings, [S-0005](sources/S-0005.md) on the upper end of the first-star mass function and [S-0006](sources/S-0006.md) on super-Eddington accretion, each discussed as a route that could have narrowed or closed the shortfall C-0017 found -- neither does. S-0005 finds a characteristic mass of a few hundred solar masses, higher than [S-0003](sources/S-0003.md)'s but nothing near the unsourced 1000-1600 figure the claim had used from memory; S-0006 confirms super-Eddington growth is discussed but gives no rate or duration to weigh against the e-foldings required. [C-0018](claims/C-0018.md)'s restriction to heavy seeds stands, now on sourced rather than remembered grounds. [C-0026](claims/C-0026.md) and [C-0027](claims/C-0027.md) record the growth calculation's own assumptions as claims, which Q-0004 had named as owed. Nothing overturned: the restriction already in place since 0.1.0 is given firmer ground, not changed.
+- [neutral] A second regime: `engine/plugins/pressure_sph.py` is a minimal, isothermal SPH gas-pressure law, built so a real Jeans scale exists where before there was none ([T-0008](tasks/T-0008.md), raised by [I-0002](iterations/I-0002.md)). It reuses `support` (state version 2's per-parcel smoothing length) for the standard symmetric SPH force, checked to conserve momentum to machine precision, both alone and together with gravity through the engine, and against a two-particle repulsion-sign check and a kernel-normalisation check by numerical integration. `jeans_length`/`jeans_mass` give the scale any future re-test of Q-0002 would need, computable from the plugin's own parameters. It is deliberately isothermal, not adiabatic: the engine has no mechanism yet to integrate a non-isothermal law's `internal_energy_rate` into the state, which [T-0009](tasks/T-0009.md) now raises as its own task. A first attempt at a dynamical demonstration (a sub- against a super-Jeans-mass cloud) did not come out clean, for a reason named honestly rather than hidden: a sharp-edged cloud is a known difficulty for an SPH kernel sum, and is left as unfinished work in [T-0004](tasks/T-0004.md)'s tenth entry rather than asserted as a result. No scientific claim recorded; no reader-facing record changed, so this took no version number.

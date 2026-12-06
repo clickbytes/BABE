@@ -16,12 +16,6 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 **What would close it.** Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities, seeds and resolutions; the tolerance is fixed before the runs. - A region is found where collapse comes sooner than in the control: the supernova triggers there. The answer is a map of that region against density. - Collapse is only delayed, or the difference is within the spread between seeds: the supernova does not trigger in this model. A mass of gas equal to a galaxy is not expected from one supernova. The question is about the trigger, not about the source of the mass.
 
-## Q-0004 · Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?
-
-**Status:** proposed · **Needs:** data · [record](questions/Q-0004.md)
-
-**What would close it.** A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as claims of type `assumption`. - The time is enough for a remnant of ordinary mass: the mechanism stands as stated. - It is not: the idea is restricted to heavy seeds, and says so.
-
 ## Q-0005 · Which observation would tell galaxies seeded by first stars apart from the standard account?
 
 **Status:** proposed · **Needs:** data · [record](questions/Q-0005.md)
@@ -43,3 +37,4 @@ Generated from the question records in `questions/`: where the thinking forks, w
 ## Settled
 
 - [Q-0001](questions/Q-0001.md) · What is the hypothesis, stated so that an observation could refute it? · answered by D-0006
+- [Q-0004](questions/Q-0004.md) · Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? · answered by C-0017
