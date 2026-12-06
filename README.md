@@ -23,17 +23,17 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.1.0**, released 2026-12-06.
+**Version 0.2.0**, released 2026-12-06.
 
 ## What is happening now
 
-- Last closed iteration: [I-0001](iterations/I-0001.md) Define the initial falsifiable BABE formulation
-  - Question: [Q-0001](questions/Q-0001.md) What is the hypothesis, stated so that an observation could refute it?
-  - Decision: D-0006: the author explicitly delegated the choice of T-0007 to this project's recommendation.
+- Last closed iteration: [I-0002](iterations/I-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+  - Question: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+  - Decision: No decision record: no part of HYPOTHESIS.md's formulation changes.
   - Direction of its changes: against
 - Recommended next: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
   - Needs: data
-  - To be worked on the branch `version/0.2`
+  - To be worked on the branch `version/0.3`
 
 ## What has been overturned
 
@@ -41,7 +41,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## What stands
 
-23 claims stand: 6 assumed, 1 computed, 16 open.
+24 claims stand: 6 assumed, 2 computed, 16 open.
 
 No claim is derived yet.
 
@@ -68,12 +68,13 @@ No claim is derived yet.
 - [C-0022](claims/C-0022.md) · assumption, assumed · A parcel in the engine's state (`engine/state.py`) represents a population of matter with a mass, a composition and kinematic state, not a single elementary particle; this is true regardless of how small a mass a scenario gives it.
 - [C-0023](claims/C-0023.md) · assumption, assumed · Space itself expands, as the standard cosmological account has it, and the primordial field this project's idea proposes is matter distributed within that expanding space, not a static alternative to it.
 - [C-0024](claims/C-0024.md) · assumption, assumed · The hot early phase described by the standard cosmological account -- the sequence from quarks through nucleosynthesis to recombination -- actually took place, and the primordial field this project's idea proposes is understood as the matt…
+- [C-0025](claims/C-0025.md) · computation, computed · A cold (zero initial velocity), uniform-density sphere, collapsing under Newtonian gravity alone to 0.8 of its own free-fall time, forms no reliably multi-centred structure: the number of friends-of-friends overdensities found (`analysis/c…
 
 ## What is open, and who has to move it
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0004 Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
+| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0004 Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded<br>T-0008 Give the model a minimal pressure or thermal plugin, so a Jeans scale exists to test fragmentation against |
 | access | T-0002 Import and checksum the historical GENESIS source, checkpoints and reports |
 | author | T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
 
@@ -81,6 +82,7 @@ No claim is derived yet.
 
 | Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.2.0 | 2026-12-06 | [I-0002](iterations/I-0002.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | No decision record: no part of HYPOTHESIS.md's formulation changes. | no | against | [v0.2.0](https://github.com/clickbytes/BABE/tree/v0.2.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.2.0) |
 | 0.1.0 | 2026-12-06 | [I-0001](iterations/I-0001.md) | Q-0001 What is the hypothesis, stated so that an observation could refute it? | D-0006: the author explicitly delegated the choice of T-0007 to this project's recommendation. | yes | against | [v0.1.0](https://github.com/clickbytes/BABE/tree/v0.1.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.1.0) |
 
 ## What to read

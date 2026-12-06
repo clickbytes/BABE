@@ -4,7 +4,7 @@
 
 clickbytes
 
-**Version 0.1.0** · a research programme, not peer reviewed
+**Version 0.2.0** · a research programme, not peer reviewed
 
 ## Abstract
 
@@ -59,6 +59,7 @@ Every claim of this paper is listed here with its type, its status, whether it w
 | [C-0022](../claims/C-0022.md) | A parcel is a population of matter, not a single elementary particle | assumption | assumed | known | not compared |
 | [C-0023](../claims/C-0023.md) | Space expands as the standard account has it, and the primordial field is matter within that expanding space, not a replacement for it | assumption | assumed | known | not compared |
 | [C-0024](../claims/C-0024.md) | The hot early phase of the standard account took place, and the primordial field is the matter it left | assumption | assumed | known | not compared |
+| [C-0025](../claims/C-0025.md) | A cold, pressureless, uniform sphere shows no stable size-dependent fragmentation under gravity alone | computation | computed | unknown | not compared |
 
 ## 3. What is open
 
@@ -66,7 +67,7 @@ The questions this work has not settled, each with what would close it and what 
 
 | Id | Question | Status | Needs | What would close it |
 | --- | --- | --- | --- | --- |
-| [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | proposed | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
+| [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | open | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |

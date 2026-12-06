@@ -28,7 +28,16 @@ from .state import State
 
 #: Keys a scenario may carry. Anything else is an error.
 KEYS = ("name", "description", "state_version", "cell_size", "tick_duration",
-        "plugins", "parcels", "generate")
+        "plugins", "parcels", "generate", "tune", "adaptive")
+
+#: Keys one "tune" entry may carry. See `Scenario.tuning` and
+#: `Engine.tune_parameter`.
+TUNE_KEYS = ("plugin", "parameter", "candidates", "target_rms",
+            "sample_size", "seed")
+
+#: Keys one "adaptive" entry may carry. See `Scenario.adaptive` and
+#: `Engine.update_levels`.
+ADAPTIVE_KEYS = ("eta", "max_level")
 
 #: Keys one parcel may carry.
 PARCEL_KEYS = ("position", "velocity", "mass", "support", "level",
@@ -61,6 +70,29 @@ class Scenario:
             raise ScenarioError(
                 "scenario %s must either list its parcels or say how to generate "
                 "them, and not both" % self.name)
+        self._tune = data.get("tune")
+        if self._tune is not None:
+            unknown = set(self._tune) - set(TUNE_KEYS)
+            if unknown:
+                raise ScenarioError(
+                    "scenario %s's tune entry carries %s, which it may not; it "
+                    "may carry %s"
+                    % (self.name, ", ".join(sorted(unknown)), ", ".join(TUNE_KEYS)))
+            for required in ("plugin", "parameter", "candidates", "target_rms"):
+                if required not in self._tune:
+                    raise ScenarioError(
+                        "scenario %s's tune entry has no %r" % (self.name, required))
+        self._adaptive = data.get("adaptive")
+        if self._adaptive is not None:
+            unknown = set(self._adaptive) - set(ADAPTIVE_KEYS)
+            if unknown:
+                raise ScenarioError(
+                    "scenario %s's adaptive entry carries %s, which it may not; "
+                    "it may carry %s"
+                    % (self.name, ", ".join(sorted(unknown)), ", ".join(ADAPTIVE_KEYS)))
+            if "eta" not in self._adaptive:
+                raise ScenarioError("scenario %s's adaptive entry has no 'eta'"
+                                    % self.name)
 
     # -- building what it describes ---------------------------------------
 
@@ -104,6 +136,40 @@ class Scenario:
                     "installed. A scenario does not choose a law's version silently."
                     % (self.name, wanted, plugin.name, plugin.version))
             out.append(plugin)
+        return out
+
+    def tuning(self):
+        """The `tune` entry, if the scenario has one, else None.
+
+        Applying it is `Engine.tune_parameter(**scenario.tuning())`, done once
+        after the engine is built and before it is run -- a scenario tunes an
+        approximation to the state it describes, not to time, so there is
+        nothing to re-tune mid-run that this method is responsible for.
+        """
+        if self._tune is None:
+            return None
+        return {
+            "plugin_name": self._tune["plugin"],
+            "parameter": self._tune["parameter"],
+            "candidates": list(self._tune["candidates"]),
+            "target_rms": float(self._tune["target_rms"]),
+            "sample_size": int(self._tune.get("sample_size", 32)),
+            "seed": int(self._tune.get("seed", 0)),
+        }
+
+    def adaptive(self):
+        """The `adaptive` entry, if the scenario has one, else None.
+
+        Passed as `Engine(..., **scenario.adaptive())` (merged with the
+        other constructor arguments) to have the engine set its own step
+        levels throughout the run. A scenario with no such entry keeps the
+        levels it was given, fixed for the run, as before.
+        """
+        if self._adaptive is None:
+            return None
+        out = {"adaptive_eta": float(self._adaptive["eta"])}
+        if "max_level" in self._adaptive:
+            out["adaptive_max_level"] = int(self._adaptive["max_level"])
         return out
 
 
@@ -203,4 +269,35 @@ def _on_sphere(rng, radius):
             radius * cos_theta)
 
 
-GENERATORS = {"plummer": _plummer}
+def _cold_sphere(state, spec):
+    """A cold, uniform-density sphere at rest: the simplest cloud with no
+    scale of its own, used to ask whether a model with no pressure invents a
+    fragmentation scale anyway (I-0002, Q-0002). Unlike `_plummer`, nothing
+    here is drawn from a profile already in equilibrium: every parcel starts
+    at rest, so the only thing to watch is what gravity alone does to a cloud
+    that begins with no structure beyond sampling noise.
+
+    `support` is set from the mean interparticle spacing at this count and
+    radius, `radius * (1/count)**(1/3)`, and is the only softening the cloud
+    carries: a run on this generator therefore has no scale that is not
+    derived from `count` and `radius` themselves.
+    """
+    count = int(spec.get("count", 1000))
+    total_mass = float(spec.get("total_mass", 1.0))
+    radius = float(spec.get("radius", 1.0))
+    rng = random.Random(int(spec["seed"]))
+    each = total_mass / count
+    support = radius * (1.0 / count) ** (1.0 / 3.0)
+    for _ in range(count):
+        while True:
+            x = rng.uniform(-radius, radius)
+            y = rng.uniform(-radius, radius)
+            z = rng.uniform(-radius, radius)
+            if x * x + y * y + z * z <= radius * radius:
+                break
+        state.add(position=(x, y, z), velocity=(0.0, 0.0, 0.0), mass=each,
+                  support=support)
+    return state
+
+
+GENERATORS = {"plummer": _plummer, "cold_sphere": _cold_sphere}

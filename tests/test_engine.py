@@ -30,7 +30,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from engine import Engine, State, read                      # noqa: E402
-from engine import contract                                 # noqa: E402
+from engine import contract, snapshot                        # noqa: E402
 from engine.contract import PluginError, View               # noqa: E402
 from engine.plugins import gravity_newton, gravity_tree     # noqa: E402
 from engine.scenario import Scenario, ScenarioError         # noqa: E402
@@ -538,6 +538,86 @@ class TheReferenceLimit(unittest.TestCase):
                 gravity_tree.contribute(view, params_for(gravity_tree, order=bad), None)
 
 
+class PerParcelSoftening(unittest.TestCase):
+    """`support`, state version 2's own field for "the size over which the
+    parcel is spread," now reaches the force law. Both gravity plugins combine
+    it with the scenario-wide floor in quadrature: e_ij^2 = softening^2 +
+    support_i^2 + support_j^2."""
+
+    def two_parcels(self, support_a, support_b, softening=0.0):
+        return Scenario({
+            "name": "soft", "cell_size": 4.0,
+            "plugins": [{"module": "engine.plugins.gravity_newton",
+                         "parameters": {"G": 1.0, "softening": softening}}],
+            "parcels": [
+                {"position": (0.0, 0.0, 0.0), "mass": 1.0, "support": support_a},
+                {"position": (1.0, 0.0, 0.0), "mass": 1.0, "support": support_b},
+            ],
+        }).state()
+
+    def test_the_combination_matches_the_formula_exactly(self):
+        state = self.two_parcels(support_a=0.3, support_b=0.4, softening=0.1)
+        got = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.1}, None)
+        e2 = 0.1 ** 2 + 0.3 ** 2 + 0.4 ** 2
+        expected = 1.0 / math.sqrt(1.0 + e2) ** 3
+        self.assertAlmostEqual(got.acceleration[0][0], expected, places=12)
+
+    def test_support_zero_everywhere_is_unchanged_from_before(self):
+        state = self.two_parcels(support_a=0.0, support_b=0.0, softening=0.05)
+        got = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.05}, None)
+        expected = 1.0 / math.sqrt(1.0 + 0.05 ** 2) ** 3
+        self.assertAlmostEqual(got.acceleration[0][0], expected, places=12)
+
+    def test_more_support_softens_the_force(self):
+        soft = self.two_parcels(support_a=0.5, support_b=0.0)
+        bare = self.two_parcels(support_a=0.0, support_b=0.0)
+        a_soft = gravity_newton.contribute(
+            View(soft, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.0}, None).acceleration[0][0]
+        a_bare = gravity_newton.contribute(
+            View(bare, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.0}, None).acceleration[0][0]
+        self.assertLess(a_soft, a_bare)
+
+    def test_the_tree_at_zero_angle_matches_direct_summation_with_support(self):
+        """The reference-limit test, repeated with nonzero support: the tree's
+        node-level support aggregate must not change the exact limit, at any
+        group size."""
+        rng = random.Random(20261206)
+        parcels = [{"position": (rng.uniform(-2, 2), rng.uniform(-2, 2),
+                                  rng.uniform(-2, 2)),
+                    "mass": rng.uniform(0.5, 1.5),
+                    "support": rng.uniform(0.0, 0.2)} for _ in range(48)]
+        state = Scenario({"name": "soft_tree", "cell_size": 5.0,
+                          "plugins": [{"module": "engine.plugins.gravity_newton"}],
+                          "parcels": parcels}).state()
+        direct = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.03}, None)
+        for group_size in (0, 4):
+            with self.subTest(group_size=group_size):
+                tree = gravity_tree.contribute(
+                    View(state, gravity_tree.MANIFEST["reads"], "tree"),
+                    {"G": 1.0, "softening": 0.03, "theta": 0.0, "order": 2,
+                     "leaf_size": 8, "group_size": group_size}, None)
+                for a, b in zip(direct.acceleration, tree.acceleration):
+                    for got, wanted in zip(a, b):
+                        self.assertAlmostEqual(got, wanted, places=10)
+
+    def test_a_node_carries_its_most_spread_out_members_support(self):
+        """Internal, but this is the property the docstrings above promise: a
+        node's support2 is the max over its own members, not a sum or mean."""
+        positions = [(0.0, 0.0, 0.0), (0.01, 0.0, 0.0), (0.02, 0.0, 0.0)]
+        mass = [1.0, 1.0, 1.0]
+        support2 = [0.01, 0.25, 0.04]
+        root = gravity_tree.build(positions, mass, support2, leaf_size=8)
+        self.assertEqual(root.support2, 0.25)
+
+
 class GroupWalks(unittest.TestCase):
     """Walking the tree once for a group of parcels rather than once for each.
 
@@ -979,6 +1059,355 @@ class ASelfCheck(unittest.TestCase):
                                {"G": 1.0, "softening": 0.05})
         engine = Engine(state, [plugin], 0.01, "empty")
         self.assertEqual(engine.sample_error(), [])
+
+
+class ClosingTheLoop(unittest.TestCase):
+    """`sample_error` measures; `tune_parameter` acts on the measurement, so a
+    scenario can name a target error instead of a theta read from an offline
+    table built for a differently-sized cloud."""
+
+    def engine(self, count=1024, theta=1.6, group_size=16):
+        scenario = Scenario({
+            "name": "tune", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_tree",
+                         "parameters": {"G": 1.0, "softening": 0.05, "theta": theta,
+                                        "group_size": group_size}}],
+            "generate": {"kind": "plummer", "count": count, "seed": 20261206},
+        })
+        return Engine(scenario.state(), scenario.load_plugins(),
+                      scenario.tick_duration, "tune")
+
+    def test_it_picks_the_cheapest_candidate_that_meets_the_target(self):
+        engine = self.engine()
+        result = engine.tune_parameter(
+            "gravity_tree", "theta",
+            candidates=[1.6, 1.4, 1.2, 1.0, 0.85, 0.7, 0.6, 0.5, 0.4, 0.3],
+            target_rms=1e-3, sample_size=32, seed=1)
+        self.assertTrue(result["met"])
+        self.assertLessEqual(result["rms"], 1e-3)
+        self.assertEqual(engine.plugins[0].parameters["theta"], result["parameter_value"])
+        # Cheaper (wider) candidates tried before it must have failed, or a
+        # narrower one would not have been needed.
+        self.assertGreater(result["tried"], 1)
+
+    def test_the_chosen_value_agrees_with_an_exhaustive_check(self):
+        """What the live sample picked must be an honest answer, checked here
+        against the same full-cloud comparison analysis/tree_accuracy.py uses
+        offline."""
+        from analysis.tree_accuracy import cloud, compare, SEED, SOFTENING
+        from engine.plugins import gravity_newton, gravity_tree
+
+        engine = self.engine()
+        result = engine.tune_parameter(
+            "gravity_tree", "theta",
+            candidates=[1.6, 1.4, 1.2, 1.0, 0.85, 0.7, 0.6, 0.5, 0.4, 0.3],
+            target_rms=1e-3, sample_size=32, seed=1)
+
+        state = cloud(1024, SEED)
+        reference = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "x"),
+            {"G": 1.0, "softening": SOFTENING}, None)
+        got = gravity_tree.contribute(
+            View(state, gravity_tree.MANIFEST["reads"], "x"),
+            {"G": 1.0, "softening": SOFTENING, "theta": result["parameter_value"],
+             "order": 2, "leaf_size": 8, "group_size": 16}, None)
+        rms, _ = compare(reference.acceleration, got.acceleration)
+        self.assertLess(rms, 1.5e-3, "exhaustive rms %.3e at the chosen theta" % rms)
+
+    def test_it_reports_honestly_when_no_candidate_meets_the_target(self):
+        """The failure case is not hidden: met is False and the strictest
+        candidate offered is kept, not silently accepted as a success."""
+        engine = self.engine(count=1024)
+        result = engine.tune_parameter(
+            "gravity_tree", "theta", candidates=[1.6, 1.4],
+            target_rms=1e-12, sample_size=16, seed=0)
+        self.assertFalse(result["met"])
+        self.assertEqual(result["parameter_value"], 1.4)
+        self.assertEqual(result["tried"], 2)
+
+    def test_an_unknown_plugin_name_is_refused(self):
+        engine = self.engine()
+        with self.assertRaises(ValueError):
+            engine.tune_parameter("not_a_plugin", "theta", [0.5], 1e-3)
+
+    def test_a_plugin_that_does_not_approximate_has_nothing_to_tune(self):
+        scenario = Scenario({
+            "name": "exact", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_newton",
+                         "parameters": {"G": 1.0, "softening": 0.05}}],
+            "generate": {"kind": "plummer", "count": 16, "seed": 20261206},
+        })
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "exact")
+        with self.assertRaises(ValueError):
+            engine.tune_parameter("gravity_newton", "softening", [0.05], 1e-3)
+
+    def test_an_unknown_parameter_is_refused(self):
+        engine = self.engine()
+        with self.assertRaises(ValueError):
+            engine.tune_parameter("gravity_tree", "not_a_parameter", [1.0], 1e-3)
+
+    def test_no_candidates_is_refused(self):
+        engine = self.engine()
+        with self.assertRaises(ValueError):
+            engine.tune_parameter("gravity_tree", "theta", [], 1e-3)
+
+    def test_a_scenario_can_carry_a_tune_entry(self):
+        scenario = Scenario({
+            "name": "tuned_scenario", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_tree",
+                         "parameters": {"G": 1.0, "softening": 0.05,
+                                        "theta": 1.6, "group_size": 16}}],
+            "generate": {"kind": "plummer", "count": 64, "seed": 20261206},
+            "tune": {"plugin": "gravity_tree", "parameter": "theta",
+                     "candidates": [1.6, 1.0, 0.6, 0.4], "target_rms": 1e-2,
+                     "sample_size": 16, "seed": 2},
+        })
+        spec = scenario.tuning()
+        self.assertEqual(spec["plugin_name"], "gravity_tree")
+        self.assertEqual(spec["sample_size"], 16)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, scenario.name)
+        result = engine.tune_parameter(**spec)
+        self.assertIn(result["parameter_value"], spec["candidates"])
+
+    def test_a_scenario_with_no_tune_entry_has_none(self):
+        with open(os.path.join(SCENARIOS, "two_body.json")) as handle:
+            data = json.load(handle)
+        self.assertIsNone(Scenario(data).tuning())
+
+    def test_an_unknown_tune_key_is_refused(self):
+        with self.assertRaises(ScenarioError):
+            Scenario({
+                "name": "bad", "cell_size": 0.5, "tick_duration": 0.002,
+                "plugins": [{"module": "engine.plugins.gravity_tree"}],
+                "generate": {"kind": "plummer", "count": 8, "seed": 1},
+                "tune": {"plugin": "gravity_tree", "parameter": "theta",
+                        "candidates": [1.0], "target_rms": 1e-2, "nonsense": 1},
+            })
+
+
+class TheEngineSetsItsOwnLevels(unittest.TestCase):
+    """`update_levels` is the counterpart to `tune_parameter` for a cost
+    parameter rather than an accuracy one: a scenario names eta, and the
+    engine decides each parcel's step from the force it already holds,
+    rather than a level set by hand or read off a different cloud's profile."""
+
+    def scenario(self, count=256, eta=None, max_level=None):
+        data = {
+            "name": "levels", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_tree",
+                        "parameters": {"G": 1.0, "softening": 0.05, "theta": 0.6,
+                                        "group_size": 16}}],
+            "generate": {"kind": "plummer", "count": count, "seed": 20261206},
+        }
+        if eta is not None:
+            adaptive = {"eta": eta}
+            if max_level is not None:
+                adaptive["max_level"] = max_level
+            data["adaptive"] = adaptive
+        return Scenario(data)
+
+    def test_a_denser_region_gets_a_finer_level(self):
+        """A Plummer sphere is densest at the centre, so the parcel closest to
+        it must end up at a level no coarser than one far out."""
+        scenario = self.scenario(count=512)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "levels")
+        engine.update_levels(eta=0.3)
+        radius = [math.sqrt(x * x + y * y + z * z)
+                 for x, y, z in (engine.state.position(i)
+                                 for i in range(len(engine.state)))]
+        closest = min(range(len(engine.state)), key=lambda i: radius[i])
+        farthest = max(range(len(engine.state)), key=lambda i: radius[i])
+        self.assertLessEqual(engine.state.level[closest], engine.state.level[farthest])
+
+    def test_it_refuses_to_run_off_a_stale_force(self):
+        """Mid-step, under individual time steps, not every parcel's stored
+        acceleration is current; update_levels must say so rather than use it."""
+        scenario = self.scenario(count=256)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "levels")
+        engine.update_levels(eta=0.3)  # spread the levels out first
+        engine.tick += 1  # off any boundary, for almost every level spread
+        if engine.synchronized:
+            self.skipTest("this cloud happened to synchronize at tick 1")
+        with self.assertRaises(RuntimeError):
+            engine.update_levels(eta=0.3)
+
+    def test_eta_must_be_positive(self):
+        scenario = self.scenario(count=32)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "levels")
+        with self.assertRaises(ValueError):
+            engine.update_levels(eta=0.0)
+
+    def test_constructing_with_adaptive_eta_sets_levels_before_the_first_kick(self):
+        scenario = self.scenario(count=256, eta=0.3)
+        spec = scenario.adaptive()
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "levels", **spec)
+        self.assertGreater(max(engine.state.level), 0,
+                           "a cloud this dense should not sit entirely at level 0")
+
+    def test_a_negative_adaptive_eta_is_refused_at_construction(self):
+        scenario = self.scenario(count=32)
+        with self.assertRaises(ValueError):
+            Engine(scenario.state(), scenario.load_plugins(),
+                  scenario.tick_duration, "levels", adaptive_eta=-1.0)
+
+    def test_run_keeps_adapting_the_levels_as_it_goes(self):
+        scenario = self.scenario(count=256, eta=0.3)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "levels", **scenario.adaptive())
+        before = list(engine.state.level)
+        engine.run(engine.longest_step)  # run to the next full synchronization
+        self.assertTrue(engine.synchronized)
+        # The levels were recomputed at least once; this does not have to change
+        # the values (the force may be nearly static over so short a run), but
+        # it must not have raised, and the ledger must still make sense.
+        self.assertEqual(len(engine.state.level), len(before))
+
+    def test_without_adaptive_eta_the_scenarios_own_levels_are_kept(self):
+        scenario = self.scenario(count=32)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "levels")
+        before = list(engine.state.level)
+        engine.run(4)
+        self.assertEqual(engine.state.level, before)
+
+    def test_an_unknown_adaptive_key_is_refused(self):
+        with self.assertRaises(ScenarioError):
+            Scenario({
+                "name": "bad", "cell_size": 0.5, "tick_duration": 0.002,
+                "plugins": [{"module": "engine.plugins.gravity_tree"}],
+                "generate": {"kind": "plummer", "count": 8, "seed": 1},
+                "adaptive": {"eta": 0.3, "nonsense": 1},
+            })
+
+    def test_a_scenario_with_no_adaptive_entry_has_none(self):
+        with open(os.path.join(SCENARIOS, "two_body.json")) as handle:
+            data = json.load(handle)
+        self.assertIsNone(Scenario(data).adaptive())
+
+
+class SnapshotAndResume(unittest.TestCase):
+    """A resumed run must continue as if it had never stopped: same ticks,
+    same cost counters, and -- the part that is easy to get wrong -- the same
+    ledger, because read_ledger's backward half-kick depends on the exact,
+    possibly-stale acceleration each parcel was last kicked with."""
+
+    def scenario(self, count=128, max_level=4):
+        return Scenario({
+            "name": "snap", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_tree",
+                        "parameters": {"G": 1.0, "softening": 0.05, "theta": 0.6,
+                                        "group_size": 8}}],
+            "generate": {"kind": "plummer", "count": count, "seed": 20261206,
+                        "max_level": max_level},
+        })
+
+    def path(self):
+        handle, path = tempfile.mkstemp(suffix=".json")
+        os.close(handle)
+        self.addCleanup(os.remove, path)
+        return path
+
+    def test_a_split_run_matches_a_straight_one_exactly(self):
+        scenario = self.scenario()
+        straight = Engine(scenario.state(), scenario.load_plugins(),
+                          scenario.tick_duration, "snap", adaptive_eta=0.3)
+        straight.run(40)
+
+        split = Engine(scenario.state(), scenario.load_plugins(),
+                       scenario.tick_duration, "snap", adaptive_eta=0.3)
+        split.run(20)
+        path = self.path()
+        snapshot.save(split, path)
+        resumed = snapshot.load(path)
+        resumed.run(20)
+
+        self.assertEqual(resumed.tick, straight.tick)
+        self.assertEqual(resumed.work, straight.work)
+        self.assertEqual(resumed.visits, straight.visits)
+        self.assertEqual(resumed.state.level, straight.state.level)
+        self.assertEqual(resumed.read_ledger().values, straight.read_ledger().values)
+
+    def test_this_also_holds_for_the_paired_integrator(self):
+        scenario = self.scenario(count=48, max_level=0)
+        straight = Engine(scenario.state(), scenario.load_plugins(),
+                          scenario.tick_duration, "snap", integrator="paired")
+        straight.run(12)
+
+        split = Engine(scenario.state(), scenario.load_plugins(),
+                       scenario.tick_duration, "snap", integrator="paired")
+        split.run(6)
+        path = self.path()
+        snapshot.save(split, path)
+        resumed = snapshot.load(path)
+        resumed.run(6)
+
+        self.assertEqual(resumed.read_ledger().values, straight.read_ledger().values)
+
+    def test_a_tuned_parameter_survives_the_round_trip(self):
+        scenario = self.scenario(count=96, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        engine.tune_parameter("gravity_tree", "theta",
+                              candidates=[0.6, 0.5, 0.4], target_rms=1e-2)
+        theta = engine.plugins[0].parameters["theta"]
+        path = self.path()
+        snapshot.save(engine, path)
+        resumed = snapshot.load(path)
+        self.assertEqual(resumed.plugins[0].parameters["theta"], theta)
+
+    def test_a_plugin_version_mismatch_is_refused(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        data = snapshot.to_dict(engine)
+        data["plugins"][0]["version"] = "999"
+        with self.assertRaises(ValueError):
+            snapshot.from_dict(data)
+
+    def test_a_state_version_mismatch_is_refused(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        data = snapshot.to_dict(engine)
+        data["state"]["version"] = 999
+        with self.assertRaises(ValueError):
+            snapshot.from_dict(data)
+
+    def test_an_unknown_snapshot_version_is_refused(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        data = snapshot.to_dict(engine)
+        data["snapshot_version"] = 2
+        with self.assertRaises(ValueError):
+            snapshot.from_dict(data)
+
+    def test_a_mismatched_array_length_is_refused(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        data = snapshot.to_dict(engine)
+        data["state"]["mass"].append(1.0)
+        with self.assertRaises(ValueError):
+            snapshot.from_dict(data)
+
+    def test_it_round_trips_through_an_actual_file(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        engine.run(3)
+        path = self.path()
+        snapshot.save(engine, path)
+        with open(path) as handle:
+            json.load(handle)  # must be valid JSON
+        resumed = snapshot.load(path)
+        self.assertEqual(resumed.tick, engine.tick)
 
 
 class WhatTheLawRefusesToAnswer(unittest.TestCase):
