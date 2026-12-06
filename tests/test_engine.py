@@ -20,6 +20,7 @@ Standard library only; the continuous integration installs nothing.
 import json
 import math
 import os
+import random
 import sys
 import tempfile
 import unittest
@@ -225,6 +226,52 @@ class TheTwoIntegrators(unittest.TestCase):
                         "the ledger of a block run is only meaningful where every "
                         "parcel has just reached a boundary")
         return engine.worst_drift()[1]
+
+    def test_block_is_the_default_integrator(self):
+        """Measured on 2026-12-06: 'paired' realises none of the saving D-0005
+        rule 8 promises, because it must recompute every parcel's force every
+        tick to keep inactive parcels' stored acceleration from going stale
+        against the ones that did move. 'block' gets the saving and also
+        conserves better, so it is the one a scenario gets without asking."""
+        scenario = Scenario({
+            "name": "default", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_newton",
+                         "parameters": {"G": 1.0, "softening": 0.05}}],
+            "generate": {"kind": "plummer", "count": 8, "seed": 20261206},
+        })
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "default")
+        self.assertEqual(engine.integrator, "block")
+
+    def test_paired_realises_no_saving_from_graded_levels(self):
+        """The measurement behind making 'block' the default: force work under
+        'paired' over a fixed number of ticks does not fall when levels are
+        graded, because the recompute each tick is unconditional."""
+        def work_over(max_level, integrator, ticks=16, count=128):
+            scenario = Scenario({
+                "name": "g", "cell_size": 0.5, "tick_duration": 0.002,
+                "plugins": [{"module": "engine.plugins.gravity_tree",
+                             "parameters": {"theta": 0.5, "group_size": 16}}],
+                "generate": {"kind": "plummer", "count": count,
+                             "seed": 20261206, "max_level": max_level},
+            })
+            engine = Engine(scenario.state(), scenario.load_plugins(),
+                            scenario.tick_duration, "g", integrator=integrator)
+            before = engine.work
+            engine.run(ticks)
+            return engine.work - before
+
+        uniform_paired = work_over(0, "paired")
+        graded_paired = work_over(4, "paired")
+        self.assertAlmostEqual(graded_paired / uniform_paired, 1.0, places=1,
+                               msg="paired's force work changed with graded levels: "
+                                   "%d against %d" % (graded_paired, uniform_paired))
+
+        uniform_block = work_over(0, "block")
+        graded_block = work_over(4, "block")
+        self.assertLess(graded_block, uniform_block * 0.9,
+                        "block did not save force work from graded levels: "
+                        "%d against %d" % (graded_block, uniform_block))
 
     def test_the_two_agree_under_uniform_levels(self):
         """The check that matters most. A scheme for mixed levels that changed
@@ -577,6 +624,36 @@ class GroupWalks(unittest.TestCase):
         for i in range(len(state)):
             size = sum(abs(c[i]) for c in got.acceleration)
             self.assertGreater(size, 0.0, "parcel %d got no force" % i)
+
+    def test_asking_about_part_of_a_group_gives_the_same_answer_as_the_whole(self):
+        """A real bug, found on 2026-12-06 by a self-check that disagreed with
+        a full pass by about twice the rms error it should have had.
+
+        `_extent` was being computed from the parcels actually being asked
+        about, not from the group's full membership. A group's true extent does
+        not shrink because fewer of its members want an answer this call, and
+        using the smaller extent let the opening criterion through for a node
+        that was only safe for the members present -- silently breaking the
+        conservative guarantee the whole safety argument above rests on. This
+        affected every partial `active` set, which is to say every run of the
+        block integrator under individual time steps with a tree plugin and
+        group_size above zero: exactly the configuration T-0004 recommends.
+        """
+        state = self.cloud(256)
+        full = self.forces(state, theta=0.5, group_size=16)
+        rng = random.Random(1)
+        sample = sorted(rng.sample(range(len(state)), 20))
+        view = View(state, gravity_tree.MANIFEST["reads"], "tree")
+        partial = gravity_tree.contribute(
+            view, params_for(gravity_tree, G=1.0, softening=0.05, leaf_size=8,
+                             theta=0.5, group_size=16), sample)
+        for i in sample:
+            for axis, (fc, pc) in enumerate(zip(full.acceleration, partial.acceleration)):
+                self.assertEqual(fc[i], pc[i],
+                                 "parcel %d, axis %d: %.17e (full) against %.17e "
+                                 "(partial), asking for part of a group changed "
+                                 "the force on a member still in the request"
+                                 % (i, axis, fc[i], pc[i]))
 
     def momentum_drift(self, module, **params):
         scenario = Scenario({

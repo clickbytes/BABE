@@ -42,10 +42,24 @@ class Engine:
     #: for the parcels taking a step. The positions are then always at one
     #: common time, which removes that inconsistency, and the saving is kept
     #: because a drift is three multiplications and a force is the expensive part.
+    #:
+    #: **"block" is the default**, measured on 2026-12-06 to beat "paired" on
+    #: both axes at once, not traded against each other: conservation under
+    #: mixed levels about 104 times better, and the only one of the two that
+    #: realises any computational saving from individual steps at all.
+    #: "paired" must recompute every parcel's force every tick regardless of
+    #: how many are active, because an inactive parcel's stored acceleration
+    #: is what its own next kick will use, and letting it go stale against the
+    #: parcels that did move would make the inconsistency worse, not better.
+    #: Measured: force work over 16 ticks of a graded Plummer cloud was
+    #: identical under "paired" whether levels were uniform or graded (954534
+    #: against 954567), and fell to 683783, about 28% less, under "block" with
+    #: the same graded levels. So "paired" pays the full cost of D-0005 rule 8
+    #: and keeps none of its saving. It is kept for comparison, not for use.
     INTEGRATORS = ("paired", "block")
 
     def __init__(self, state, plugins, tick_duration, scenario_name="(none)",
-                 integrator="paired"):
+                 integrator="block"):
         if not tick_duration > 0.0:
             raise ValueError("a tick must have a positive duration")
         self.state = state
