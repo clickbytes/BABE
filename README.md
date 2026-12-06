@@ -9,7 +9,9 @@ BABE has two parts. Both are proposed for author review and neither is adopted.
 
 **The instrument.** BABE investigates whether local, conservation-constrained transformations of weighted matter populations can describe the evolution of matter across elementary, nuclear, atomic, chemical, thermodynamic, stellar and gravitational regimes, with observables that converge under numerical refinement.
 
-**The idea it is built to test.** The author proposes a primordial field holding only subatomic matter, with no atoms, out of which matter formed as it cooled ([C-0011](claims/C-0011.md)). The field was large enough that matter gathered at many places independently, and the first stars that formed there seeded the galaxies ([C-0007](claims/C-0007.md), [C-0008](claims/C-0008.md), [C-0009](claims/C-0009.md)), with matter cycling through more than one generation of centres ([C-0013](claims/C-0013.md)).
+**The idea it is built to test.** The author proposes a primordial field holding only subatomic matter, with no atoms, out of which matter formed as it cooled ([C-0011](claims/C-0011.md)). The field was large enough that matter gathered at many places independently, and the first stars that formed there seeded the galaxies ([C-0007](claims/C-0007.md), [C-0008](claims/C-0008.md)), with matter cycling through more than one generation of centres ([C-0013](claims/C-0013.md)).
+
+The mechanism first offered for the seed is already refuted. [C-0009](claims/C-0009.md) said the seed was the remnant of one first-generation star; a calculation on 2026-12-06 ([C-0017](claims/C-0017.md)) showed it falls short by a factor of at least about 250 for the earliest observed quasars, and [C-0018](claims/C-0018.md) now carries the restricted form, a single object of about 10^4 solar masses. That object is what the standard account already proposes, so on the seed the two accounts have converged, and this part of the idea no longer distinguishes them.
 
 The shared premise is not itself a departure from the standard account, which also has no atoms in the early state. What departs from it are the variants on how many centres there were, whether the field had a beginning, and what the observed expansion is. Those are recorded as separate claims, each with what would end it, and the wider ones stay **outside** this statement until [Q-0007](questions/Q-0007.md) says whether each can state a prediction: [C-0010](claims/C-0010.md), [C-0012](claims/C-0012.md), [C-0014](claims/C-0014.md), [C-0015](claims/C-0015.md), [C-0016](claims/C-0016.md). Which variants the project carries is the author's choice ([T-0007](tasks/T-0007.md)).
 
@@ -31,11 +33,11 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## What has been overturned
 
-Nothing has been refuted yet.
+- [C-0009](claims/C-0009.md) · refuted · The central black hole of a galaxy grew from the remnant of one first-generation star
 
 ## What stands
 
-16 claims stand: 16 open.
+17 claims stand: 1 computed, 16 open.
 
 No claim is derived yet.
 
@@ -47,7 +49,6 @@ No claim is derived yet.
 - [C-0006](claims/C-0006.md) · conjecture, open · Hierarchical aggregation of parcels lowers the measured wall time and memory of a run at a fixed error in the named observables, against a baseline without it on the same machine.
 - [C-0007](claims/C-0007.md) · conjecture, open · A field of primordial gas whose extent is much larger than the smallest clump that can collapse under its own gravity forms many first-generation stars at separate places, and their number grows with the volume of the field.
 - [C-0008](claims/C-0008.md) · conjecture, open · Each supernova of a first-generation star leads to the formation of one galaxy.
-- [C-0009](claims/C-0009.md) · conjecture, open · The central black hole of a galaxy grew from the remnant of one first-generation star, and the galaxy gathered around it.
 - [C-0010](claims/C-0010.md) · conjecture, open · The region observed as the Universe is one of many comparable regions of a larger primordial field.
 - [C-0011](claims/C-0011.md) · conjecture, open · The early state of the region now observed held only subatomic constituents, with no atoms and no nuclei.
 - [C-0012](claims/C-0012.md) · conjecture, open · The primordial field had no beginning.
@@ -55,6 +56,8 @@ No claim is derived yet.
 - [C-0014](claims/C-0014.md) · conjecture, open · What is called the Big Bang was a local event at a scale far above a stellar one, of the same kind as the ignition or collapse of a centre, rather than an event involving all of space.
 - [C-0015](claims/C-0015.md) · conjecture, open · The observed recession of distant galaxies is the motion of matter away from a local centre, and space itself does not expand.
 - [C-0016](claims/C-0016.md) · conjecture, open · The redshift of light from distant galaxies has a cause other than recession, so a redshift is not evidence of expansion.
+- [C-0017](claims/C-0017.md) · computation, computed · The remnant of a first-generation star of ordinary mass cannot be the seed of the central black hole of either of the two earliest observed quasars, even accreting at the Eddington limit without interruption from the earliest time such a s…
+- [C-0018](claims/C-0018.md) · conjecture, open · The seed of a galaxy's central black hole was one object formed in the primordial field, but one far heavier than any first-generation star: at least about 10^4 solar masses.
 
 ## What is open, and who has to move it
 

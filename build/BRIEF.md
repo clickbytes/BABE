@@ -8,17 +8,17 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 | | |
 | --- | --- |
-| Claims | 16: 16 open |
+| Claims | 18: 1 computed, 16 open, 1 refuted |
 | Questions | 7 open or proposed, of 7 |
 | Decisions | 4 in force, 0 superseded |
 | Iterations | 1: 1 running |
-| Sources | 0: none |
+| Sources | 4: 4 abstract |
 | Open tasks | 6, of which 3 wait for a decision or for someone outside |
-| Changes, by the way each cut | 0 against, 0 for, 8 neutral |
+| Changes, by the way each cut | 1 against, 0 for, 8 neutral |
 
 ## What has been overturned
 
-Nothing yet.
+- [C-0009](../claims/C-0009.md) · refuted · The central black hole of a galaxy grew from the remnant of one first-generation star
 
 ## What stands
 
@@ -30,7 +30,6 @@ Nothing yet.
 - [C-0006](../claims/C-0006.md) · conjecture, open · Hierarchical aggregation of parcels lowers the measured wall time and memory of a run at a fixed error in the named observables, against a baseline without it on the same machine.
 - [C-0007](../claims/C-0007.md) · conjecture, open · A field of primordial gas whose extent is much larger than the smallest clump that can collapse under its own gravity forms many first-generation stars at separate places, and their number grows with the volume of the field.
 - [C-0008](../claims/C-0008.md) · conjecture, open · Each supernova of a first-generation star leads to the formation of one galaxy.
-- [C-0009](../claims/C-0009.md) · conjecture, open · The central black hole of a galaxy grew from the remnant of one first-generation star, and the galaxy gathered around it.
 - [C-0010](../claims/C-0010.md) · conjecture, open · The region observed as the Universe is one of many comparable regions of a larger primordial field.
 - [C-0011](../claims/C-0011.md) · conjecture, open · The early state of the region now observed held only subatomic constituents, with no atoms and no nuclei. Nuclei and then atoms formed later, as the matter cooled.
 - [C-0012](../claims/C-0012.md) · conjecture, open · The primordial field had no beginning. What appear as beginnings are local events within a field that was already there, so there is no single origin of all matter.
@@ -38,6 +37,8 @@ Nothing yet.
 - [C-0014](../claims/C-0014.md) · conjecture, open · What is called the Big Bang was a local event at a scale far above a stellar one, of the same kind as the ignition or collapse of a centre, rather than an event involving all of space.
 - [C-0015](../claims/C-0015.md) · conjecture, open · The observed recession of distant galaxies is the motion of matter away from a local centre, and space itself does not expand.
 - [C-0016](../claims/C-0016.md) · conjecture, open · The redshift of light from distant galaxies has a cause other than recession, so a redshift is not evidence of expansion.
+- [C-0017](../claims/C-0017.md) · computation, computed · The remnant of a first-generation star of ordinary mass cannot be the seed of the central black hole of either of the two earliest observed quasars, even accreting at the Eddington limit without interruption from the earliest time such a star could exist. The…
+- [C-0018](../claims/C-0018.md) · conjecture, open · The seed of a galaxy's central black hole was one object formed in the primordial field, but one far heavier than any first-generation star: at least about 10^4 solar masses. This is what survives of C-0009 after C-0017: the shape of the author's mechanism, o…
 
 ## Open questions
 

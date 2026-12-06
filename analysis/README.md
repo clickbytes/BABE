@@ -15,6 +15,12 @@ How a reader reproduces each number. Every calculation the records or the manusc
 
 One table row per calculation, with these columns: the claim, the script, its inputs, the command, and what a run verifies.
 
+| Claim | Script | Inputs | Command | What a run verifies |
+| --- | --- | --- | --- | --- |
+| [C-0017](../claims/C-0017.md), and the refutation of [C-0009](../claims/C-0009.md) | [`eddington_growth.py`](eddington_growth.py) | written in the script, each beside its source record: black hole masses and ages from [S-0001](../sources/S-0001.md) and [S-0002](../sources/S-0002.md), first-star masses from [S-0003](../sources/S-0003.md), radiative efficiency from [S-0004](../sources/S-0004.md). Four physical constants, written out. No file is read. | `python analysis/eddington_growth.py`, and `--self-test` for the checks. [`tests/test_eddington_growth.py`](../tests/test_eddington_growth.py) runs both under `python build.py --test`, so the continuous integration checks the calculation on four configurations. | that the e-folding time derived from the constants is 50.1 Myr at an efficiency of 0.1, and 45 Myr without the retention factor; that growing a seed and working back returns it; that no time gives no growth; that an efficiency outside (0, 1) raises an error; and that the heaviest first star in [S-0003](../sources/S-0003.md)'s range still falls short of both measured masses, which is the conclusion itself stated as a test |
+
+The calculation takes no seed and no random number, so it needs no seed value. It works backwards from the measured mass to the seed required, which is why it cannot be tuned to a wanted answer.
+
 
 ## Simulations
 
