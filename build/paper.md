@@ -26,6 +26,7 @@ The idea is then taken apart into pieces that can fail one at a time: whether a 
 | [D-0002](../decisions/D-0002.md) | The simulation is one fixed engine with versioned physics plugins, and a scenario never changes a law | 2026-12-06 |
 | [D-0003](../decisions/D-0003.md) | The main compute backend is the GPU with host memory as the larger store, and the reference implementation stays the authority | 2026-12-06 |
 | [D-0004](../decisions/D-0004.md) | The simulator is a Rust engine with CUDA kernels on NVIDIA hardware, a native window, a Python reference and eight plugin slots | 2026-12-06 |
+| [D-0005](../decisions/D-0005.md) | Speed is bought by algorithm and by data placement, and every speed-up carries a parameter and a reference | 2026-12-06 |
 
 ## 2. Claims and their evidence
 

@@ -1,0 +1,20 @@
+{
+  "name": "two_body_mixed_levels",
+  "description": "The same two bodies, with one parcel advanced half as often as the other. Physically this configuration is identical to two_body, so every difference in the result is the cost of individual time steps and nothing else. D-0005 rule 8 says that cost is measured and reported, and this scenario is how.",
+  "state_version": 2,
+  "cell_size": 0.25,
+  "tick_duration": 0.01,
+  "plugins": [
+    {
+      "module": "engine.plugins.gravity_newton",
+      "version": "1",
+      "parameters": {"G": 1.0, "softening": 0.0}
+    }
+  ],
+  "parcels": [
+    {"position": [0.5, 0.0, 0.0], "velocity": [0.0, 0.5, 0.0], "mass": 0.5, "level": 0,
+     "composition": [[0, 1.0]]},
+    {"position": [-0.5, 0.0, 0.0], "velocity": [0.0, -0.5, 0.0], "mass": 0.5, "level": 1,
+     "composition": [[0, 1.0]]}
+  ]
+}

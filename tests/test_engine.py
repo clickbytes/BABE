@@ -1,0 +1,462 @@
+"""The reference engine: the orbit it must reproduce, and the guards it must keep.
+
+Four groups, in the order they matter.
+
+1. **The analytic orbit.** Two equal masses in a circular orbit have an exact
+   answer, and it is the only configuration in this project that does. If the
+   engine cannot reproduce it, nothing else here is worth checking.
+2. **The ledger.** Conservation under a symplectic step, and the measured cost of
+   individual time steps, which D-0005 rule 8 says must be reported and not
+   suppressed. The test asserts the cost is there, not that it is absent.
+3. **The contract.** That a plugin cannot read an undeclared field and a scenario
+   cannot change a law. These are the guarantees D-0002 states, and a guarantee
+   nobody has seen fail is not a guarantee.
+4. **The layout.** That the byte figures quoted in D-0005 are what the state
+   actually occupies.
+
+Standard library only; the continuous integration installs nothing.
+"""
+
+import json
+import math
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from engine import Engine, State, read                      # noqa: E402
+from engine import contract                                 # noqa: E402
+from engine.contract import PluginError, View               # noqa: E402
+from engine.plugins import gravity_newton, gravity_tree     # noqa: E402
+from engine.scenario import Scenario, ScenarioError         # noqa: E402
+from engine.state import parcel_bytes, hot_bytes            # noqa: E402
+
+SCENARIOS = os.path.join(ROOT, "engine", "scenarios")
+
+
+def build(name):
+    scenario = read(os.path.join(SCENARIOS, name))
+    state = scenario.state()
+    return scenario, state, Engine(state, scenario.load_plugins(),
+                                   scenario.tick_duration, scenario.name)
+
+
+class TheAnalyticOrbit(unittest.TestCase):
+    """Two equal masses, G = 1, total mass 1, separation 1.
+
+    Each parcel sits half a unit from the centre and moves at half a unit of
+    speed. The period is 2 pi, the energy is -0.125 and the angular momentum
+    0.25. Every figure below is that arithmetic and not a recorded output.
+    """
+
+    def setUp(self):
+        self.scenario, self.state, self.engine = build("two_body.json")
+
+    def test_the_initial_ledger_is_the_analytic_one(self):
+        led = self.engine.first_ledger
+        self.assertAlmostEqual(led.energy_total, -0.125, places=14)
+        self.assertAlmostEqual(led["angular_momentum_z"], 0.25, places=14)
+        self.assertAlmostEqual(led["energy_kinetic"], 0.125, places=14)
+        self.assertAlmostEqual(led["energy_potential"], -0.25, places=14)
+        for axis in "xyz":
+            self.assertAlmostEqual(led["momentum_" + axis], 0.0, places=15)
+
+    def test_the_orbit_closes_after_one_period(self):
+        """After one period a parcel is back where it started.
+
+        The tick is 0.01 and the period is 2 pi, which 628 ticks under-runs by
+        0.00318. At a speed of 0.5 that alone displaces the parcel by 0.00159,
+        so the test allows that and little more: the budget is the clock's, not
+        the integrator's.
+        """
+        start = self.state.position(0)
+        self.engine.run(628)
+        end = self.state.position(0)
+        missing_time = 2.0 * math.pi - 628 * 0.01
+        from_the_clock = missing_time * 0.5
+        moved = math.dist(start, end)
+        self.assertLess(moved, from_the_clock * 1.2,
+                        "the parcel moved %.3e and the clock alone explains %.3e"
+                        % (moved, from_the_clock))
+
+    def test_the_radius_is_held_and_its_error_does_not_grow(self):
+        """A circular orbit stays circular, and the error oscillates.
+
+        The second half is the point. A symplectic step has an error that swings
+        and comes back; a dissipative one has an error that accumulates, and a
+        run long enough would spiral in or out. So the test measures the worst
+        radial excursion in each half of the orbit and requires the second not to
+        exceed the first by much. That is the property leapfrog was chosen for,
+        and a bound on the error alone would not catch its loss.
+        """
+        excursions = []
+        for tick in range(628):
+            self.engine.step()
+            x, y, z = self.state.position(0)
+            excursions.append(abs(math.hypot(x, y) - 0.5))
+            self.assertAlmostEqual(z, 0.0, places=15)
+        # The bound is not a tolerance picked to pass. For a circular orbit,
+        # kick-drift-kick holds the radius to about (omega h)^2 / 4, where omega is
+        # the angular frequency. Here omega = sqrt(G M / a^3) = 1 and the tick is
+        # 0.01, so the excursion should be about 2.5e-5. Bracketing it from both
+        # sides checks the order of the scheme and its coefficient: a first-order
+        # step would be far worse, and a much smaller excursion would mean the
+        # orbit is not being integrated at the step the scenario asks for.
+        omega = 1.0
+        expected = (omega * self.engine.tick_duration) ** 2 / 4.0
+        worst = max(excursions)
+        self.assertLess(worst, expected * 1.2,
+                        "radius wandered by %.3e, against %.3e expected" % (worst, expected))
+        self.assertGreater(worst, expected * 0.5,
+                           "radius wandered by only %.3e, against %.3e expected; is the "
+                           "step really %g?" % (worst, expected, self.engine.tick_duration))
+        first_half = max(excursions[:314])
+        second_half = max(excursions[314:])
+        self.assertLess(second_half, first_half * 1.5 + 1e-12,
+                        "the radial error grew from %.3e to %.3e between the halves "
+                        "of the orbit, which a symplectic step should not do"
+                        % (first_half, second_half))
+
+    def test_energy_and_angular_momentum_hold_for_a_full_orbit(self):
+        self.engine.run(628)
+        led = self.engine.read_ledger()
+        self.assertAlmostEqual(led.energy_total, -0.125, places=8)
+        self.assertAlmostEqual(led["angular_momentum_z"], 0.25, places=10)
+
+    def test_the_tree_reproduces_the_orbit_at_a_small_angle(self):
+        """The same scenario under the approximate law, as D-0005 rule 1 asks."""
+        state = self.scenario.state()
+        plugin = contract.load("engine.plugins.gravity_tree",
+                               {"G": 1.0, "softening": 0.0, "theta": 0.1})
+        engine = Engine(state, [plugin], self.scenario.tick_duration, "two_body/tree")
+        engine.run(628)
+        led = engine.read_ledger()
+        self.assertAlmostEqual(led.energy_total, -0.125, places=8)
+        self.assertAlmostEqual(led["angular_momentum_z"], 0.25, places=10)
+
+
+class TheLedger(unittest.TestCase):
+    def test_a_symplectic_step_holds_the_ledger(self):
+        _, _, engine = build("two_body.json")
+        engine.run(628)
+        part, worst = engine.worst_drift()
+        self.assertLess(abs(worst), 1e-8,
+                        "worst drift was %s at %.3e" % (part, worst))
+
+    def test_individual_time_steps_cost_conservation_and_the_cost_is_visible(self):
+        """D-0005 rule 8: the drift is measured and reported, never suppressed.
+
+        The two scenarios are the same physical system. One advances both parcels
+        every tick, the other advances one of them every second tick. So the whole
+        difference is the cost of the scheme, and the test requires that cost to
+        be *present*: a run that showed no cost would mean the levels are being
+        ignored.
+        """
+        _, _, uniform = build("two_body.json")
+        _, _, mixed = build("two_body_mixed_levels.json")
+        uniform.run(628)
+        mixed.run(628)
+        _, uniform_worst = uniform.worst_drift()
+        _, mixed_worst = mixed.worst_drift()
+        self.assertGreater(abs(mixed_worst), abs(uniform_worst) * 100.0,
+                           "mixed levels drifted %.3e and uniform %.3e; the cost of "
+                           "individual steps has gone missing"
+                           % (mixed_worst, uniform_worst))
+        # And it is still small enough to be worth paying at this size.
+        self.assertLess(abs(mixed_worst), 1e-3)
+
+    def test_the_sums_are_exact_regardless_of_order(self):
+        """math.fsum, not a running total: D-0005 rule 6.
+
+        The classic case: two small terms between two enormous ones that cancel.
+        Added left to right the small terms are lost, because 1e100 + 1 is 1e100,
+        and the answer comes out as zero. `math.fsum` keeps them and gives 2.
+        Over a million parcels this is the difference between seeing the drift the
+        ledger exists to find and seeing a clean zero that is not there.
+        """
+        from engine.ledger import Ledger
+        momenta = [1.0, 1e100, 1.0, -1e100]
+        state = State(cell_size=1.0)
+        for k, value in enumerate(momenta):
+            state.add(position=(k * 1.0, 0.0, 0.0), velocity=(value, 0.0, 0.0),
+                      mass=1.0)
+        naive = 0.0
+        for value in momenta:
+            naive += value
+        self.assertEqual(naive, 0.0, "the naive sum was expected to lose the small terms")
+        self.assertEqual(Ledger.of(state)["momentum_x"], 2.0)
+
+    def test_every_part_is_present_even_when_it_is_zero(self):
+        from engine.ledger import PARTS, Ledger
+        _, state, _ = build("two_body.json")
+        led = Ledger.of(state)
+        for part in PARTS:
+            self.assertIn(part, led.values)
+        # Baryon number has no species table yet, so it is zero and visible.
+        self.assertEqual(led["baryon_number"], 0.0)
+
+
+class TheContract(unittest.TestCase):
+    def test_a_plugin_cannot_read_an_undeclared_field(self):
+        _, state, _ = build("two_body.json")
+        view = View(state, ("cell", "offset", "mass"), "a_test_plugin")
+        self.assertEqual(len(view), 2)
+        view.mass  # declared
+        with self.assertRaises(PluginError) as caught:
+            view.internal_energy
+        self.assertIn("internal_energy", str(caught.exception))
+        with self.assertRaises(PluginError):
+            view.px          # a component of momentum, which is not declared
+        with self.assertRaises(PluginError):
+            view.velocity    # needs momentum, which is not declared
+
+    def test_a_scenario_cannot_introduce_a_parameter(self):
+        plugin = contract.load("engine.plugins.gravity_newton")
+        plugin.set_parameters({"G": 2.0})          # declared, so allowed
+        self.assertEqual(plugin.parameters["G"], 2.0)
+        with self.assertRaises(PluginError) as caught:
+            plugin.set_parameters({"extra_force": 1.0})
+        self.assertIn("cannot change a law", str(caught.exception))
+
+    def test_a_scenario_cannot_ask_for_a_version_that_is_not_installed(self):
+        with self.assertRaises(ScenarioError) as caught:
+            Scenario({
+                "name": "wrong_version",
+                "plugins": [{"module": "engine.plugins.gravity_newton", "version": "99"}],
+                "parcels": [{"position": [0, 0, 0], "mass": 1.0}],
+            }).load_plugins()
+        self.assertIn("version 99", str(caught.exception))
+
+    def test_a_scenario_cannot_carry_an_unknown_key(self):
+        with self.assertRaises(ScenarioError):
+            Scenario({"name": "x", "gravity_constant": 7.0,
+                      "plugins": [{"module": "engine.plugins.gravity_newton"}],
+                      "parcels": [{"position": [0, 0, 0], "mass": 1.0}]})
+
+    def test_a_generator_without_a_seed_is_refused(self):
+        with self.assertRaises(ScenarioError) as caught:
+            Scenario({"name": "x",
+                      "plugins": [{"module": "engine.plugins.gravity_newton"}],
+                      "generate": {"kind": "plummer", "count": 4}}).state()
+        self.assertIn("seed", str(caught.exception))
+
+    def test_an_approximate_plugin_must_name_its_parameter_and_its_limit(self):
+        """D-0005 rule 1, enforced rather than requested."""
+        self.assertIsNone(gravity_newton.MANIFEST.get("approximation"))
+        approximation = gravity_tree.MANIFEST["approximation"]
+        self.assertEqual(approximation["parameter"], "theta")
+        self.assertIn("theta", gravity_tree.MANIFEST["parameters"])
+
+        class Broken:
+            __name__ = "broken"
+            MANIFEST = dict(gravity_tree.MANIFEST,
+                            approximation={"parameter": "not_a_parameter",
+                                           "exact_when": "0"})
+
+            @staticmethod
+            def contribute(view, parameters, active=None):
+                raise AssertionError("never called")
+
+        with self.assertRaises(PluginError):
+            contract.Plugin(Broken)
+
+    def test_an_engine_with_no_plugin_is_refused(self):
+        _, state, _ = build("two_body.json")
+        with self.assertRaises(ValueError):
+            Engine(state, [], 0.01)
+
+    def test_a_run_names_every_version_that_produced_it(self):
+        _, _, engine = build("two_body.json")
+        engine.run(2)
+        text = engine.describe()
+        for expected in ("engine version", "state description", "gravity_newton",
+                         "version 1", "worst ledger drift", "pair interactions"):
+            self.assertIn(expected, text)
+
+
+class TheReferenceLimit(unittest.TestCase):
+    """The tree at a zero opening angle is the direct sum. Without this, the dial
+    has no meaning, so it is checked here as well as in the analysis script."""
+
+    def test_zero_angle_reproduces_direct_summation(self):
+        state = Scenario({
+            "name": "limit", "cell_size": 0.5,
+            "plugins": [{"module": "engine.plugins.gravity_newton"}],
+            "generate": {"kind": "plummer", "count": 64, "seed": 20261206},
+        }).state()
+        params = {"G": 1.0, "softening": 0.05}
+        direct = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"), params, None)
+        tree = gravity_tree.contribute(
+            View(state, gravity_tree.MANIFEST["reads"], "tree"),
+            dict(params, theta=0.0, leaf_size=8), None)
+        for a, b in zip(direct.acceleration, tree.acceleration):
+            for one, other in zip(a, b):
+                self.assertAlmostEqual(one, other, places=12)
+        self.assertAlmostEqual(direct.potential_energy, tree.potential_energy,
+                               places=12)
+
+    def test_a_larger_angle_is_faster_and_worse(self):
+        state = Scenario({
+            "name": "dial", "cell_size": 0.5,
+            "plugins": [{"module": "engine.plugins.gravity_newton"}],
+            "generate": {"kind": "plummer", "count": 128, "seed": 20261206},
+        }).state()
+        params = {"G": 1.0, "softening": 0.05, "leaf_size": 8}
+        view = View(state, gravity_tree.MANIFEST["reads"], "tree")
+        work = {}
+        for theta in (1.0, 0.5, 0.25):
+            work[theta] = gravity_tree.contribute(
+                view, dict(params, theta=theta), None).work
+        self.assertLess(work[1.0], work[0.5])
+        self.assertLess(work[0.5], work[0.25])
+
+
+class TheLayout(unittest.TestCase):
+    def test_the_byte_figures_quoted_in_D_0005_are_what_the_state_occupies(self):
+        # D-0005 says 52 hot bytes and about 99 for a typical parcel of six species.
+        self.assertEqual(hot_bytes(), 52)
+        self.assertEqual(parcel_bytes(6), 99)
+        # And a parcel needing the full array of 44 is 244.
+        self.assertEqual(parcel_bytes(44), 244)
+        self.assertLess(parcel_bytes(44), 245)
+
+    def test_sparse_composition_never_costs_more_than_the_full_array(self):
+        for held in range(0, 45):
+            self.assertLessEqual(parcel_bytes(held), parcel_bytes(44))
+
+    def test_a_position_survives_the_cell_and_offset_round_trip(self):
+        state = State(cell_size=0.25)
+        for point in ((0.0, 0.0, 0.0), (1.0, -2.5, 3.75), (-1e6, 1e6, 0.125),
+                      (1e-9, -1e-9, 0.0)):
+            i = state.add(position=point, velocity=(0, 0, 0), mass=1.0)
+            got = state.position(i)
+            for a, b in zip(point, got):
+                self.assertAlmostEqual(a, b, places=9,
+                                       msg="%r came back as %r" % (point, got))
+
+    def test_an_offset_stays_inside_its_cell(self):
+        state = State(cell_size=0.25)
+        for value in (-10.0, -0.3, 0.0, 0.2, 0.25, 7.9):
+            i = state.add(position=(value, value, value), velocity=(0, 0, 0), mass=1.0)
+            for offsets in (state.ox, state.oy, state.oz):
+                self.assertGreaterEqual(offsets[i], 0.0)
+                self.assertLess(offsets[i], 0.25)
+
+    def test_morton_order_is_a_permutation_and_puts_neighbours_together(self):
+        state = Scenario({
+            "name": "order", "cell_size": 0.2,
+            "plugins": [{"module": "engine.plugins.gravity_newton"}],
+            "generate": {"kind": "plummer", "count": 200, "seed": 20261206},
+        }).state()
+        order = state.morton_order()
+        self.assertEqual(sorted(order), list(range(len(state))))
+
+        def mean_gap(st):
+            total = [math.dist(st.position(i), st.position(i + 1))
+                     for i in range(len(st) - 1)]
+            return math.fsum(total) / len(total)
+
+        before = mean_gap(state)
+        state.reorder(order)
+        after = mean_gap(state)
+        self.assertEqual(sorted(state.ident), list(range(len(state))))
+        self.assertLess(after, before,
+                        "reordering did not bring neighbours closer: %.4f -> %.4f"
+                        % (before, after))
+
+    def test_reorder_refuses_anything_that_is_not_a_permutation(self):
+        _, state, _ = build("two_body.json")
+        with self.assertRaises(ValueError):
+            state.reorder([0, 0])
+
+    def test_a_parcel_needs_a_positive_mass(self):
+        state = State(cell_size=1.0)
+        for bad in (0.0, -1.0):
+            with self.assertRaises(ValueError):
+                state.add(position=(0, 0, 0), velocity=(0, 0, 0), mass=bad)
+
+
+class TheScenarioFilesInTheRepository(unittest.TestCase):
+    """Every scenario shipped here must load and run, or it is not a scenario."""
+
+    def test_each_one_loads_and_takes_a_step(self):
+        names = [n for n in sorted(os.listdir(SCENARIOS)) if n.endswith(".json")]
+        self.assertTrue(names, "no scenario files found")
+        for name in names:
+            with self.subTest(scenario=name):
+                _, _, engine = build(name)
+                engine.step()
+                self.assertEqual(engine.tick, 1)
+                self.assertIn("worst ledger drift", engine.describe())
+
+    def test_a_scenario_round_trips_through_a_file(self):
+        data = {
+            "name": "one_parcel",
+            "cell_size": 1.0,
+            "tick_duration": 0.5,
+            "plugins": [{"module": "engine.plugins.gravity_newton"}],
+            "parcels": [{"position": [0.0, 0.0, 0.0], "mass": 2.0},
+                        {"position": [1.0, 0.0, 0.0], "mass": 2.0}],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "one.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(data, handle)
+            scenario = read(path)
+            self.assertEqual(scenario.name, "one_parcel")
+            engine = Engine(scenario.state(), scenario.load_plugins(),
+                            scenario.tick_duration, scenario.name)
+            engine.run(3)
+            self.assertEqual(engine.tick, 3)
+            self.assertAlmostEqual(engine.time, 1.5)
+
+
+class TheClock(unittest.TestCase):
+    def test_time_is_derived_from_an_integer_count_and_never_accumulated(self):
+        _, _, engine = build("two_body.json")
+        engine.run(300)
+        self.assertEqual(engine.tick, 300)
+        # 300 * 0.01 accumulated by addition is not 3.0; derived, it is.
+        self.assertEqual(engine.time, 300 * 0.01)
+
+    def test_a_parcels_step_is_a_power_of_two_of_the_tick(self):
+        _, state, engine = build("two_body_mixed_levels.json")
+        self.assertEqual(engine.step_of(0), 0.01)
+        self.assertEqual(engine.step_of(1), 0.02)
+        self.assertEqual(engine.longest_step, 2)
+        self.assertEqual(engine.active_at(0), [0, 1])
+        self.assertEqual(engine.active_at(1), [0])
+
+    def test_a_negative_level_is_refused(self):
+        state = State(cell_size=1.0)
+        with self.assertRaises(ValueError):
+            state.add(position=(0, 0, 0), velocity=(0, 0, 0), mass=1.0, level=-1)
+
+    def test_a_tick_must_have_a_positive_duration(self):
+        _, state, _ = build("two_body.json")
+        for bad in (0.0, -0.01):
+            with self.assertRaises(ValueError):
+                Engine(state, [contract.load("engine.plugins.gravity_newton")], bad)
+
+
+class WhatTheLawRefusesToAnswer(unittest.TestCase):
+    def test_two_parcels_at_the_same_point_with_no_softening_is_an_error(self):
+        """A silent zero would hide a scenario that cannot be integrated."""
+        state = State(cell_size=1.0)
+        state.add(position=(0.0, 0.0, 0.0), velocity=(0, 0, 0), mass=1.0)
+        state.add(position=(0.0, 0.0, 0.0), velocity=(0, 0, 0), mass=1.0)
+        view = View(state, gravity_newton.MANIFEST["reads"], "direct")
+        with self.assertRaises(ZeroDivisionError):
+            gravity_newton.contribute(view, {"G": 1.0, "softening": 0.0}, None)
+        # With softening the same configuration is answerable.
+        result = gravity_newton.contribute(view, {"G": 1.0, "softening": 0.1}, None)
+        self.assertTrue(all(math.isfinite(v) for v in result.acceleration[0]))
+
+
+if __name__ == "__main__":
+    unittest.main()

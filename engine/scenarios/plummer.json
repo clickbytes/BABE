@@ -1,0 +1,22 @@
+{
+  "name": "plummer",
+  "description": "A bound cloud of 512 parcels, for measuring what the tree costs and what it buys. A test object, not a model of anything the formulation claims. The seed is explicit so the cloud is the same cloud on every machine.",
+  "state_version": 2,
+  "cell_size": 0.5,
+  "tick_duration": 0.004,
+  "plugins": [
+    {
+      "module": "engine.plugins.gravity_tree",
+      "version": "1",
+      "parameters": {"G": 1.0, "softening": 0.05, "theta": 0.5, "leaf_size": 8}
+    }
+  ],
+  "generate": {
+    "kind": "plummer",
+    "count": 512,
+    "seed": 20261206,
+    "total_mass": 1.0,
+    "scale": 1.0,
+    "level": 0
+  }
+}

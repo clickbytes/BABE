@@ -11,7 +11,6 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 
 ## Work the project can do unaided
 
-- [T-0004](tasks/T-0004.md) · Specify the engine-plugin contract and the scenario file format · needs data · raised in 0.1.0
 - [T-0005](tasks/T-0005.md) · Measure the GPU backend against the reference: memory per parcel, time per step, parity · needs data · raised in 0.1.0
 - [T-0006](tasks/T-0006.md) · Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded · needs data · raised in 0.1.0
 
@@ -25,4 +24,4 @@ Nothing.
 
 ## Closed
 
-1 superseded.
+1 done, 1 superseded.

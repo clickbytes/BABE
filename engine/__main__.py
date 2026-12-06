@@ -1,0 +1,53 @@
+"""Run a scenario and print what produced the numbers.
+
+    python -m engine engine/scenarios/two_body.json --ticks 628
+    python -m engine engine/scenarios/plummer.json --ticks 4 --ledger
+"""
+
+import argparse
+import sys
+import time
+
+from .engine import Engine
+from .scenario import read
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("scenario", help="a scenario file")
+    parser.add_argument("--ticks", type=int, default=1, help="how many ticks to run")
+    parser.add_argument("--ledger", action="store_true",
+                        help="print every part of the ledger, first and last")
+    args = parser.parse_args(argv)
+
+    scenario = read(args.scenario)
+    state = scenario.state()
+    engine = Engine(state, scenario.load_plugins(), scenario.tick_duration,
+                    scenario_name=scenario.name)
+
+    if args.ledger:
+        print("The ledger as the run began")
+        print(engine.first_ledger.report())
+        print()
+
+    began = time.perf_counter()
+    engine.run(args.ticks)
+    seconds = time.perf_counter() - began
+
+    print(engine.describe())
+    print("wall seconds            %.3f" % seconds)
+    if args.ledger:
+        print()
+        print("The ledger now")
+        print(engine.read_ledger().report())
+        print()
+        print("Drift, part by part")
+        drift = engine.drift()
+        width = max(len(k) for k in drift)
+        for key in sorted(drift, key=lambda k: -abs(drift[k])):
+            print("%-*s  %+.3e" % (width, key, drift[key]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

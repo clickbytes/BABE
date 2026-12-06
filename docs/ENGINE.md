@@ -12,29 +12,35 @@ The earlier program, GENESIS, is described in [the legacy manifest](../simulatio
 | Plugin | CUDA, with a Python twin | one physical law for one regime | keeps the ledger, changes another plugin's state without declaring it |
 | Scenario | a text file | initial conditions, parameters, seed, which plugins and which versions | changes a law |
 | Interface | Rust, drawn with WGPU | shows the state, edits scenarios, starts, pauses and rewinds | changes the physics |
-| Reference | Python, standard library | the same engine, small and readable; the authority for parity | runs at high resolution |
+| Reference | Python, standard library | the same engine, small and readable; the authority for parity. Written: [`engine/`](../engine/README.md) | runs at high resolution |
 
 One rule ties them: a result is a scenario plus the exact versions of the engine, of the state description and of every plugin. The same scenario under a new plugin version is a new result and never overwrites the old one.
 
 ## The state
 
-One parcel is a population of matter, not a particle. Proposed fields, version 1 of the state description:
+One parcel is a population of matter, not a particle.
 
-| Field | Meaning | Note |
-| --- | --- | --- |
-| id | permanent identifier | never reused |
-| cell, offset | position: the index of a cell and a small offset inside it | keeps precision in a large space without 64-bit coordinates |
-| momentum | three components | |
-| species | the amount of each species, matter and antimatter | 44 in the legacy list |
-| internal energy | heat | |
-| radiation energy | light held by the parcel | one number; no direction and no spectrum yet |
-| support size | the size over which the parcel is spread | set by density, not fixed |
-| provenance | where the matter came from | form to be decided with C-0004 |
-| step level | which power of two of the tick this parcel steps at | |
+**Version 2, in force.** The fields are the same fields; what changed is how they are grouped and that mass is stored. [D-0005](../decisions/D-0005.md) rules 4 to 6 give the reason, and the reason is a measurement: a parcel of version 1 was 240 bytes, of which 176 was the array of 44 species, and a gravity kernel needs a position and a mass, which is 28 bytes. Grouping by how often a field is touched means a gravity step reads 52 bytes instead of 240.
 
-Declared once for the whole state: the number of spatial dimensions (3), the unit of length, of mass and of time with their exact conversion to SI, and the list of species.
+| Group | Field | Bytes | Meaning |
+| --- | --- | --- | --- |
+| hot | id | 4 | permanent identifier, never reused |
+| hot | cell | 12 | the index of the cell holding the parcel, as three 32-bit integers |
+| hot | offset | 12 | the position inside that cell, as three 32-bit floats: this is what keeps precision local while the region may be any size |
+| hot | momentum | 12 | three components |
+| hot | **mass** | 4 | **new in version 2.** In version 1 it was implied by the species array, so finding it meant reading the 176 bytes the grouping exists to avoid |
+| hot | support size | 4 | the size over which the parcel is spread; set by density, not fixed |
+| hot | step level | 4 | which power of two of the tick this parcel steps at |
+| warm | internal energy | 4 | heat |
+| warm | radiation energy | 4 | light held by the parcel; one number, no direction and no spectrum yet |
+| cold | composition | 6 to 176 | the amount of each species, matter and antimatter. Stored **sparsely**: a count and the species above a threshold, with the full array of 44 as a fallback |
+| cold | provenance | 8 | where the matter came from; form to be decided with C-0004 |
 
-A change to this table is a new version of the state description, with a stated conversion from the old one. The legacy program already converts older checkpoints; that practice is kept.
+Hot is 52 bytes, warm 8. A parcel carrying six species is **99 bytes** and one needing the full array is 244. Early matter is hydrogen, helium and electrons, so a parcel carries three entries and not 44.
+
+Declared once for the whole state: the number of spatial dimensions (3), the unit of length, of mass and of time with their exact conversion to SI, and the list of species. The species list is not yet written, which is why baryon number, charge and lepton number stand at zero in the ledger of the reference implementation.
+
+A change to this table is a new version of the state description, with a stated conversion from the old one. The legacy program already converts older checkpoints; that practice is kept. Version 1 is not revised: the 240-byte figure the spike measured belongs to it, and [T-0005](../tasks/T-0005.md) keeps it as measured.
 
 ## The eight slots
 
@@ -146,7 +152,10 @@ Measured on the development machine (D-0003): 8 GB of video memory, about 5.9 GB
 
 - The whole state lives in host memory. The GPU holds the part being worked on.
 - Resolution goes where structure forms: parcels split where matter collapses and merge where it is thin.
-- Distant gravity is computed on a grid in host memory, near gravity on the GPU. Each parcel against every other is not possible: a million parcels make a million million pairs a step.
+- Distant gravity is grouped, near gravity is not. Each parcel against every other is not possible: a million parcels make a million million pairs a step, which the spike measured at about 31 s.
+- The grouping carries an opening angle, and the exact law is kept beside it as the reference that angle is measured against ([D-0005](../decisions/D-0005.md) rule 1).
+- Parcels are held in spatial order, by interleaving the bits of the cell index, so that neighbours in space are neighbours in memory.
+- No single kernel launch runs much longer than a second while the display is on the same card, so the operating system's watchdog does not end a run.
 - Reactions are computed on the GPU: each parcel is independent of its neighbours.
 
 Measured on 2026-12-06 ([T-0005](../tasks/T-0005.md)), replacing the earlier estimates:
@@ -157,6 +166,19 @@ Measured on 2026-12-06 ([T-0005](../tasks/T-0005.md)), replacing the earlier est
 - **A 64-bit state costs about 5.2 times** a 32-bit one on this card, while a 32-bit state moves the energy sum by only about 4e-9 relative. That is the measurement behind rule 5 of D-0003.
 
 Host memory holds the whole state, so 15.5 million is what the card works on at once and not a limit on the simulation. The legacy program has 360 parcels.
+
+**At version 2 of the state description**, a typical parcel is 99 bytes rather than 240. With one working copy of the hot fields, about **49 million** typical parcels fit in the 6.94 GiB measured free, and about **a billion** in 100 GB of host memory. Those are ceilings on storage and not predictions of speed; the speed comes from the grouping, and what that costs and buys is measured in [`analysis/tree_accuracy.py`](../analysis/tree_accuracy.py).
+
+**What the grouping is worth, measured rather than assumed.** At an accepted error of 10^-3 in the force, an opening angle of 0.35 is usable. Extrapolating its interaction count on the two shapes, N squared and N log N, from a cloud of 512 parcels:
+
+| Parcels | Direct, interactions | Grouped, interactions | Cheaper by |
+| --- | --- | --- | --- |
+| 8 192 | 6.7e7 | 5.1e6 | 13x |
+| 131 072 | 1.7e10 | 1.1e8 | 161x |
+| 1 048 576 | 1.1e12 | 1.0e9 | 1 097x |
+| 16 777 216 | 2.8e14 | 1.9e10 | 14 620x |
+
+At the rate the spike measured, one step at 1 048 576 parcels falls from about 31 s to about 0.03 s. That is an extrapolation from a measurement, not a target.
 
 ## What it does not contain
 
@@ -174,6 +196,8 @@ The list is kept in [the research plan](RESEARCH_PLAN.md#what-the-model-does-not
 1. The units stored inside the engine: SI, or units set by the scenario with an exact conversion.
 2. Whether the eight slots are redrawn as state and process.
 3. The form of provenance (C-0004).
-4. How a plugin declares the architectures it is built for, now that compiling to machine code for the card is required rather than optional.
+4. The scenario file format. This record names TOML; the reference implementation reads JSON, because Python gained a TOML reader in 3.11 and the tests run on 3.10 with nothing installed. One format for both, or one each, is undecided.
+5. The species list, which nothing has written yet. Until it exists, baryon number, charge and lepton number are zero in the ledger.
+6. How a plugin declares the architectures it is built for, now that compiling to machine code for the card is required rather than optional.
 
-Settled on 2026-12-06: a plugin can be compiled when the engine starts (T-0005), and the reference implementation uses the standard library alone, because `build.py --test` runs every suite under `tests/` and the continuous integration installs nothing.
+Settled on 2026-12-06: a plugin can be compiled when the engine starts (T-0005), and the reference implementation uses the standard library alone, because `build.py --test` runs every suite under `tests/` and the continuous integration installs nothing. Items 1 to 5 of this specification's own list are settled too, by the reference implementation in [`engine/`](../engine/README.md): what a plugin receives and returns, how it declares its version and range of validity, what the engine ledgers, the fields of a scenario, and that every output names every version. Item 5, converting a state from one version of the description to the next, is **not** settled: version 2 exists and no converter from version 1 does, because no state was ever written under version 1.
