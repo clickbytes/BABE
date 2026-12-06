@@ -11,10 +11,10 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Claims | 27: 8 assumed, 2 computed, 14 open, 3 refuted |
 | Questions | 4 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 7: 1 running, 6 closed |
+| Iterations | 7: 7 closed |
 | Sources | 12: 12 abstract |
-| Open tasks | 5, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 0 for, 22 neutral |
+| Open tasks | 6, of which 2 wait for a decision or for someone outside |
+| Changes, by the way each cut | 2 against, 1 for, 22 neutral |
 
 ## What has been overturned
 
@@ -60,7 +60,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Iterations under way
 
-- [I-0007](../iterations/I-0007.md) · running · How many independent collapse centres does a cloud form, as a function of its size, density and temperature? · on Q-0002
+None.
 
 ## What waits for a decision or for someone outside
 

@@ -27,12 +27,11 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## What is happening now
 
-- Last closed iteration: [I-0006](iterations/I-0006.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
-  - Question: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
-  - Decision: Q-0007 **moves to `answered`**, `answered_by: [C-0015, C-0016]` (the two it actually decided; the other three keep their own prior status, confirmed rather than changed).
-  - Direction of its changes: neutral
-- Under way: [I-0007](iterations/I-0007.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature? · running · on the branch `version/0.7`
-- Recommended next: [Q-0003](questions/Q-0003.md) Does a supernova in the model start or stop star formation in the gas around it, and at what distance?
+- Last closed iteration: [I-0007](iterations/I-0007.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+  - Question: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+  - Decision: **No claim's status changes**, but C-0007 (many first stars form independently in a field large enough) gains its first computational evidence: `evidence: [analysis/collapse_centres_jeans.py]`, `sources: []` unchanged (nothing here is lite…
+  - Direction of its changes: for
+- Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Needs: data
   - To be worked on the branch `version/0.8`
 
@@ -77,7 +76,7 @@ No claim is derived yet.
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded<br>T-0009 Teach the engine to integrate internal_energy_rate, so a non-isothermal pressure law can be built |
+| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded<br>T-0009 Teach the engine to integrate internal_energy_rate, so a non-isothermal pressure law can be built<br>T-0010 Diagnose the late-time instability in the isothermal SPH pressure plugin after a cloud collapses |
 | access | T-0002 Import and checksum the historical GENESIS source, checkpoints and reports |
 | author | T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
 
