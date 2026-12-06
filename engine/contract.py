@@ -101,12 +101,19 @@ class Contribution:
     and a time is not. Neither is a wall time, and neither pretends to be: the
     weight between them belongs to the machine, and this is the reference
     implementation.
+
+    `potential_energy` may be **None**, meaning not computed. A plugin asked for
+    only some parcels' accelerations is not asked for the whole state's potential,
+    because that would cost a full evaluation and defeat the point of asking for
+    some. The engine then keeps the figure it had and recomputes it when the
+    ledger is actually read.
     """
 
     def __init__(self, acceleration=None, potential_energy=0.0,
                  internal_energy_rate=None, work=0, visits=0):
         self.acceleration = acceleration
-        self.potential_energy = float(potential_energy)
+        self.potential_energy = (None if potential_energy is None
+                                 else float(potential_energy))
         self.internal_energy_rate = internal_energy_rate
         self.work = int(work)
         self.visits = int(visits)

@@ -30,7 +30,22 @@ class Engine:
     #: Bumped when the step or the clock changes in a way that moves a result.
     version = "1"
 
-    def __init__(self, state, plugins, tick_duration, scenario_name="(none)"):
+    #: The two integrators. Both are kick-drift-kick for a parcel's own step;
+    #: they differ in what the other parcels are doing while it takes that step.
+    #:
+    #: "paired" drifts only the parcels that are taking a step. It is exactly
+    #: leapfrog when every parcel is at the same level, and when they are not, a
+    #: slow parcel jumps a whole step ahead while the fast ones are still behind
+    #: it, so the force they feel comes from a position in their future.
+    #:
+    #: "block" drifts **every** parcel every tick and recomputes the force only
+    #: for the parcels taking a step. The positions are then always at one
+    #: common time, which removes that inconsistency, and the saving is kept
+    #: because a drift is three multiplications and a force is the expensive part.
+    INTEGRATORS = ("paired", "block")
+
+    def __init__(self, state, plugins, tick_duration, scenario_name="(none)",
+                 integrator="paired"):
         if not tick_duration > 0.0:
             raise ValueError("a tick must have a positive duration")
         self.state = state
@@ -41,6 +56,10 @@ class Engine:
             plugin.check_against(state)
         #: The physical length of one tick, in the scenario's unit of time.
         self.tick_duration = float(tick_duration)
+        if integrator not in self.INTEGRATORS:
+            raise ValueError("integrator is one of %s, not %r"
+                             % (", ".join(self.INTEGRATORS), integrator))
+        self.integrator = integrator
         #: Simulation time, as an exact count. Never a float.
         self.tick = 0
         self.scenario_name = scenario_name
@@ -53,6 +72,12 @@ class Engine:
         self._az = [0.0] * len(state)
         self._potential = 0.0
         self._recompute()
+        if self.integrator == "block":
+            # Stagger the velocities, which is what leapfrog needs to start: each
+            # parcel is given the opening half of its own first step. From here
+            # on a boundary carries a full kick, being the close of one step and
+            # the open of the next.
+            self._kick(range(len(state)), 0.5)
         #: The ledger as the run began, which every later reading is measured against.
         self.first_ledger = self.read_ledger()
 
@@ -79,32 +104,98 @@ class Engine:
 
     # -- the step ---------------------------------------------------------
 
-    def _recompute(self):
+    def _recompute(self, active=None):
         """Ask every plugin for its contribution and add them up.
 
         The engine adds; a plugin never sees another plugin's answer. Two laws
         that had to be composed by a plugin would not be two laws.
+
+        With `active` given, only those parcels get a new acceleration. The rest
+        **keep the one they had**, and that is deliberate rather than lazy: the
+        stored value is the one that was used at that parcel's last kick, which
+        is exactly what the ledger needs to undo the half-kick and read an
+        on-time velocity.
         """
         n = len(self.state)
+        rows = range(n) if active is None else active
         ax = [0.0] * n
         ay = [0.0] * n
         az = [0.0] * n
         potentials = []
         for plugin in self.plugins:
-            result = plugin.contribute(self.state)
+            result = plugin.contribute(self.state, active)
             self.work += result.work
             self.visits += result.visits
             if result.acceleration is not None:
                 px, py, pz = result.acceleration
-                for i in range(n):
+                for i in rows:
                     ax[i] += px[i]
                     ay[i] += py[i]
                     az[i] += pz[i]
-            potentials.append(result.potential_energy)
-        self._ax, self._ay, self._az = ax, ay, az
-        self._potential = math.fsum(potentials)
+            if result.potential_energy is not None:
+                potentials.append(result.potential_energy)
+        if active is None:
+            self._ax, self._ay, self._az = ax, ay, az
+        else:
+            for i in rows:
+                self._ax[i], self._ay[i], self._az[i] = ax[i], ay[i], az[i]
+        if len(potentials) == len(self.plugins):
+            self._potential = math.fsum(potentials)
+        # Otherwise some plugin did not compute it, and the figure it had stands
+        # until the ledger is read and asks for a full one.
 
     def step(self):
+        """Advance one tick, by whichever integrator the run was opened with."""
+        if self.integrator == "block":
+            return self._step_block()
+        return self._step_paired()
+
+    def _kick(self, rows, steps):
+        """Add `steps` of each parcel's own step to its momentum."""
+        state = self.state
+        for i in rows:
+            weight = steps * self.step_of(i) * state.mass[i]
+            state.px[i] += self._ax[i] * weight
+            state.py[i] += self._ay[i] * weight
+            state.pz[i] += self._az[i] * weight
+
+    def _drift(self, dt):
+        state = self.state
+        for i in range(len(state)):
+            m = state.mass[i]
+            x, y, z = state.position(i)
+            state.set_position(i,
+                               x + state.px[i] / m * dt,
+                               y + state.py[i] / m * dt,
+                               z + state.pz[i] / m * dt)
+
+    def _step_block(self):
+        """Drift every parcel, then kick the ones whose step boundary this is.
+
+        Drifting everybody is what removes the inconsistency the paired
+        integrator has: every position is at the same time whenever a force is
+        evaluated. It is also cheap, three multiplications a parcel, while the
+        force is the expensive part and is still computed only for the parcels
+        taking a step.
+
+        A parcel at level L is kicked every 2^L ticks with its own step and
+        travels in a straight line in between, which is exactly what leapfrog
+        prescribes for it. So each parcel is integrated by the same scheme as in
+        a uniform run, and only the force it feels is a little out of date.
+
+        Drift first and kick second, in that order, so that when the step returns
+        the positions and the stored accelerations are both at the new time. The
+        momenta are then half of each parcel's step ahead, as leapfrog's always
+        are, and `read_ledger` takes that off exactly.
+        """
+        self._drift(self.tick_duration)
+        self.tick += 1
+        active = self.active_at(self.tick)
+        if active:
+            self._recompute(active)
+            self._kick(active, 1.0)
+
+    def _step_paired(self):
         """Advance one tick: kick, drift, recompute, kick."""
         state = self.state
         active = self.active_at(self.tick)
@@ -146,8 +237,56 @@ class Engine:
 
     # -- the ledger -------------------------------------------------------
 
+    @property
+    def synchronized(self):
+        """Whether every parcel has just reached a step boundary together.
+
+        The ledger of a block-stepped run is only meaningful here. Between
+        boundaries a slow parcel's momentum sits at the middle of its own step
+        and no correction brings it on time to better than the order of the
+        scheme, so a reading taken then mixes the scheme's error into what is
+        supposed to be a measurement of drift.
+        """
+        return self.tick % self.longest_step == 0
+
+    def _full_potential(self):
+        """The potential energy of the whole state, from a full evaluation.
+
+        **This costs a complete force evaluation**, which is why a run does not
+        read its ledger every tick. During a step the engine asks the plugins only
+        about the parcels that are moving, and the whole state's potential is not
+        part of that answer. The counters are charged for this, so the cost of
+        measuring shows up in the measurement rather than hiding in it.
+        """
+        terms = []
+        for plugin in self.plugins:
+            result = plugin.contribute(self.state, None)
+            self.work += result.work
+            self.visits += result.visits
+            if result.potential_energy is not None:
+                terms.append(result.potential_energy)
+        return math.fsum(terms)
+
     def read_ledger(self):
-        return Ledger.of(self.state, self._potential)
+        """The ledger, with leapfrog's half-step velocity offset removed.
+
+        Under the block integrator a parcel's stored momentum is half of its own
+        step ahead of its position, because that is what leapfrog does between
+        kicks. Reading the ledger off it would report a kinetic energy wrong by a
+        fixed amount, and that error would be mistaken for drift. The
+        acceleration each parcel was last kicked with is still stored, so the
+        offset comes off exactly rather than being estimated.
+        """
+        self._potential = self._full_potential()
+        if self.integrator != "block":
+            return Ledger.of(self.state, self._potential)
+        state = self.state
+        kept = (list(state.px), list(state.py), list(state.pz))
+        try:
+            self._kick(range(len(state)), -0.5)
+            return Ledger.of(state, self._potential)
+        finally:
+            state.px, state.py, state.pz = kept
 
     def drift(self):
         """How far the ledger has moved since the run began.
@@ -178,9 +317,19 @@ class Engine:
                               if scale_energy else now.energy_total - first.energy_total)
         return out
 
+    #: The quantities a closed system actually conserves. The separate energy
+    #: parts are **not** among them: kinetic energy rising as potential falls is
+    #: the system doing what it does, and counting that as drift would report a
+    #: collapsing cloud as a broken integrator. They stay in `drift()` as
+    #: diagnostics and are kept out of the conservation test.
+    CONSERVED = ("energy_total", "baryon_number", "charge", "lepton_number",
+                 "momentum_x", "momentum_y", "momentum_z",
+                 "angular_momentum_x", "angular_momentum_y", "angular_momentum_z")
+
     def worst_drift(self):
+        """The largest drift among the quantities that are actually conserved."""
         drift = self.drift()
-        part = max(drift, key=lambda k: abs(drift[k]))
+        part = max(self.CONSERVED, key=lambda k: abs(drift[k]))
         return part, drift[part]
 
     # -- what a run says about itself -------------------------------------
@@ -198,6 +347,7 @@ class Engine:
         lines = [
             "scenario                %s" % self.scenario_name,
             "engine version          %s" % self.version,
+            "integrator              %s" % self.integrator,
             "state description       version %s" % self.state.version,
         ]
         for plugin in self.plugins:

@@ -108,10 +108,11 @@ def contribute(view, parameters, active=None):
     if active is None:
         potential = 0.5 * math.fsum(mass[i] * phi[i] for i in range(n))
     else:
-        # Only the active rows have a potential; the whole-state figure needs the
-        # rest, so it is summed here over every pair in its own sweep.
-        potential = _total_potential(positions, mass, g, e2)
-        work += n * (n - 1) // 2
+        # Not computed, and said so. The whole state's potential needs every pair,
+        # which is the work that asking for a subset was meant to avoid. The engine
+        # recomputes it when the ledger is read, and reading the ledger therefore
+        # costs a full evaluation -- which is why a run does not read it every tick.
+        potential = None
 
     # Direct summation examines no nodes: it has no tree to walk. Reporting zero
     # rather than leaving it out is the point, because it makes the two plugins

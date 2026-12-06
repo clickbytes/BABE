@@ -147,6 +147,15 @@ def _plummer(state, spec):
     total_mass = float(spec.get("total_mass", 1.0))
     scale = float(spec.get("scale", 1.0))
     level = int(spec.get("level", 0))
+    # With `max_level` given, a parcel's step level is set from where it sits:
+    # the centre is dense and gets the finest step, the outskirts are thin and
+    # get coarser ones. The grading follows the local dynamical time, which goes
+    # as one over the square root of the density, so a parcel at radius r in a
+    # Plummer sphere can take a step about (1 + r^2)^{3/4} times longer than one
+    # at the centre. That is the whole case for stepping parcels separately, and
+    # it is written here rather than chosen by hand so the scenario cannot be
+    # tuned to flatter the result.
+    max_level = int(spec.get("max_level", 0))
     rng = random.Random(int(spec["seed"]))
     each = total_mass / count
 
@@ -168,8 +177,15 @@ def _plummer(state, spec):
         speed = q * escape * math.sqrt(total_mass / scale)
         vx, vy, vz = _on_sphere(rng, speed)
 
+        if max_level > 0:
+            # (1 + (r/a)^2)^{3/4} is the ratio of the local dynamical time to the
+            # central one; its base-two logarithm, floored, is the level.
+            ratio = (1.0 + (r / scale) ** 2) ** 0.75
+            parcel_level = min(max_level, int(math.log(ratio, 2.0)))
+        else:
+            parcel_level = level
         state.add(position=(px, py, pz), velocity=(vx, vy, vz), mass=each,
-                  level=level,
+                  level=parcel_level,
                   # Hydrogen, helium and electrons: three entries, not 44. This is
                   # what D-0005 rule 5 is for, and the figure the engine prints
                   # comes out of it.
