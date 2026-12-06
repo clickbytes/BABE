@@ -379,6 +379,192 @@ class TheReferenceLimit(unittest.TestCase):
                 gravity_tree.contribute(view, params_for(gravity_tree, order=bad), None)
 
 
+class GroupWalks(unittest.TestCase):
+    """Walking the tree once for a group of parcels rather than once for each.
+
+    The property that makes it safe is that the opening criterion is applied to
+    the nearest possible member of the group, not to its centre. A criterion
+    applied to the centre would be faster and wrong, so the test that catches
+    that is the one that matters here.
+    """
+
+    def cloud(self, count=192):
+        return Scenario({
+            "name": "groups", "cell_size": 0.5,
+            "plugins": [{"module": "engine.plugins.gravity_newton"}],
+            "generate": {"kind": "plummer", "count": count, "seed": 20261206},
+        }).state()
+
+    def forces(self, state, **over):
+        view = View(state, gravity_tree.MANIFEST["reads"], "tree")
+        return gravity_tree.contribute(view, params_for(gravity_tree, G=1.0,
+                                                        softening=0.05,
+                                                        leaf_size=8, **over), None)
+
+    def test_a_group_walk_examines_far_fewer_nodes(self):
+        state = self.cloud()
+        alone = self.forces(state, theta=0.5, group_size=0)
+        grouped = self.forces(state, theta=0.5, group_size=32)
+        self.assertLess(grouped.visits, alone.visits / 2.0,
+                        "%d node visits against %d" % (grouped.visits, alone.visits))
+
+    def test_a_group_walk_is_never_less_accurate_at_the_same_angle(self):
+        """The conservative criterion, which is the whole safety argument.
+
+        A node that any member of the group needs opened is opened for all of
+        them, so the group's answer is at least as good. If someone changed the
+        criterion to use the group's centre, this test is what would fail.
+        """
+        state = self.cloud()
+        exact = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            params_for(gravity_newton, G=1.0, softening=0.05), None)
+
+        def worst(result):
+            out = 0.0
+            for i in range(len(state)):
+                size = math.sqrt(sum(c[i] ** 2 for c in exact.acceleration))
+                diff = math.sqrt(sum((g[i] - e[i]) ** 2 for g, e
+                                     in zip(result.acceleration, exact.acceleration)))
+                out = max(out, diff / size if size else diff)
+            return out
+
+        for theta in (0.9, 0.5):
+            with self.subTest(theta=theta):
+                alone = worst(self.forces(state, theta=theta, group_size=0))
+                grouped = worst(self.forces(state, theta=theta, group_size=32))
+                self.assertLessEqual(grouped, alone,
+                                     "grouping made it worse: %.3e against %.3e"
+                                     % (grouped, alone))
+
+    def test_a_group_walk_costs_more_interactions(self):
+        """The price of the conservative criterion. If it were absent, the
+        criterion is not conservative and the test above proves nothing."""
+        state = self.cloud()
+        alone = self.forces(state, theta=0.5, group_size=0)
+        grouped = self.forces(state, theta=0.5, group_size=32)
+        self.assertGreater(grouped.work, alone.work)
+
+    def test_the_reference_limit_survives_grouping(self):
+        state = self.cloud(96)
+        exact = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            params_for(gravity_newton, G=1.0, softening=0.05), None)
+        for group_size in (0, 8, 32):
+            with self.subTest(group_size=group_size):
+                got = self.forces(state, theta=0.0, group_size=group_size)
+                for a, b in zip(exact.acceleration, got.acceleration):
+                    for one, other in zip(a, b):
+                        self.assertAlmostEqual(one, other, places=12)
+
+    def test_every_parcel_lands_in_exactly_one_group(self):
+        """A group walk that dropped a parcel would leave its force at zero, and
+        no parcel in a bound cloud has a force of exactly zero."""
+        state = self.cloud()
+        got = self.forces(state, theta=0.5, group_size=16)
+        for i in range(len(state)):
+            size = sum(abs(c[i]) for c in got.acceleration)
+            self.assertGreater(size, 0.0, "parcel %d got no force" % i)
+
+    def momentum_drift(self, module, **params):
+        scenario = Scenario({
+            "name": "momentum", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": module, "parameters": params}],
+            "generate": {"kind": "plummer", "count": 128, "seed": 20261206},
+        })
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "momentum")
+        engine.run(3)
+        drift = engine.drift()
+        return max(abs(drift["momentum_" + axis]) for axis in "xyz")
+
+    def test_the_exact_law_conserves_momentum_to_machine_precision(self):
+        """Newton's third law holds term by term in a pair loop, so it must."""
+        drift = self.momentum_drift("engine.plugins.gravity_newton",
+                                    G=1.0, softening=0.05)
+        self.assertLess(drift, 1e-15, "momentum drifted by %.3e" % drift)
+
+    def test_the_tree_does_not_conserve_momentum_and_that_is_the_tree(self):
+        """A property of the method, not a fault in this implementation.
+
+        The force on a parcel from a summarised node is not the equal and
+        opposite of the force the node's members feel from that parcel, because
+        one side of the pair has been replaced by a multipole. So a tree breaks
+        Newton's third law by the size of its own approximation. The test asserts
+        the breakage is THERE, because a tree that appeared to conserve momentum
+        exactly would mean the approximation is not being applied.
+
+        This is what the ledger is for, and it is what C-0001 asks of a result:
+        the drift must fall as the approximation is refined. The next two tests
+        check that it does.
+        """
+        drift = self.momentum_drift("engine.plugins.gravity_tree",
+                                    G=1.0, softening=0.05, theta=0.5, group_size=0)
+        self.assertGreater(drift, 1e-12, "the tree conserved momentum too well, "
+                                         "at %.3e: is the angle being applied?" % drift)
+        self.assertLess(drift, 1e-6, "momentum drifted by %.3e" % drift)
+
+    def test_the_momentum_drift_vanishes_at_the_reference_limit(self):
+        """At a zero angle nothing is summarised, so the third law is exact
+        again, whatever the group size. This is C-0001's requirement met at the
+        one point where it can be met exactly."""
+        for group_size in (0, 16):
+            with self.subTest(group_size=group_size):
+                drift = self.momentum_drift(
+                    "engine.plugins.gravity_tree", G=1.0, softening=0.05,
+                    theta=0.0, group_size=group_size)
+                self.assertLess(drift, 1e-15, "momentum drifted by %.3e" % drift)
+
+    def test_grouping_improves_the_momentum_drift_rather_than_worsening_it(self):
+        """Measured, and the opposite of what was expected when this was written.
+
+        Every member of a group is given the same interaction list, so the one
+        approximation they share is the same approximation, and its asymmetry is
+        shared rather than drawn afresh for each parcel. The drift falls
+        monotonically with the size of the group.
+        """
+        drifts = [self.momentum_drift("engine.plugins.gravity_tree", G=1.0,
+                                      softening=0.05, theta=0.5, group_size=gs)
+                  for gs in (0, 8, 16, 64)]
+        self.assertEqual(drifts, sorted(drifts, reverse=True),
+                         "the drift did not fall with the group size: %s"
+                         % ["%.3e" % d for d in drifts])
+        self.assertGreater(drifts[0] / drifts[-1], 5.0,
+                           "groups of 64 improved the drift only %.1f times"
+                           % (drifts[0] / drifts[-1]))
+
+    def test_a_negative_group_size_is_an_error(self):
+        state = self.cloud(16)
+        with self.assertRaises(ValueError):
+            self.forces(state, group_size=-1)
+
+    def test_direct_summation_reports_no_node_visits(self):
+        """It has no tree. Reporting zero rather than nothing is what makes the
+        two plugins comparable on the counter the tree's case rests on."""
+        state = self.cloud(16)
+        result = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            params_for(gravity_newton, G=1.0, softening=0.05), None)
+        self.assertEqual(result.visits, 0)
+        self.assertGreater(result.work, 0)
+
+    def test_the_engine_reports_both_counters(self):
+        scenario = Scenario({
+            "name": "counters", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_tree",
+                         "parameters": {"theta": 0.5, "group_size": 16}}],
+            "generate": {"kind": "plummer", "count": 64, "seed": 20261206},
+        })
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "counters")
+        engine.run(2)
+        self.assertGreater(engine.work, 0)
+        self.assertGreater(engine.visits, 0)
+        text = engine.describe()
+        self.assertIn("pair interactions", text)
+        self.assertIn("nodes examined", text)
+
+
 class TheLayout(unittest.TestCase):
     def test_the_byte_figures_quoted_in_D_0005_are_what_the_state_occupies(self):
         # D-0005 says 52 hot bytes and about 99 for a typical parcel of six species.

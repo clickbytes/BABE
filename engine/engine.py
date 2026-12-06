@@ -44,7 +44,10 @@ class Engine:
         #: Simulation time, as an exact count. Never a float.
         self.tick = 0
         self.scenario_name = scenario_name
+        #: Pair interactions, and nodes examined. Two counters, because a plugin
+        #: can trade one for the other; see engine/contract.py.
         self.work = 0
+        self.visits = 0
         self._ax = [0.0] * len(state)
         self._ay = [0.0] * len(state)
         self._az = [0.0] * len(state)
@@ -90,6 +93,7 @@ class Engine:
         for plugin in self.plugins:
             result = plugin.contribute(self.state)
             self.work += result.work
+            self.visits += result.visits
             if result.acceleration is not None:
                 px, py, pz = result.acceleration
                 for i in range(n):
@@ -209,6 +213,7 @@ class Engine:
             "tick duration           %g" % self.tick_duration,
             "simulation time         %g" % self.time,
             "pair interactions       %d" % self.work,
+            "nodes examined          %d" % self.visits,
             "worst ledger drift      %s, %+.3e relative" % (part, worst),
         ]
         return "\n".join(lines)

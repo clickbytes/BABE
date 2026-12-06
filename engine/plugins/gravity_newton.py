@@ -113,8 +113,11 @@ def contribute(view, parameters, active=None):
         potential = _total_potential(positions, mass, g, e2)
         work += n * (n - 1) // 2
 
+    # Direct summation examines no nodes: it has no tree to walk. Reporting zero
+    # rather than leaving it out is the point, because it makes the two plugins
+    # comparable on both counters, and the tree's whole case rests on the second.
     return Contribution(acceleration=(ax, ay, az), potential_energy=potential,
-                        work=work)
+                        work=work, visits=0)
 
 
 def _total_potential(positions, mass, g, e2):
