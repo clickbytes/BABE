@@ -61,7 +61,8 @@ class Engine:
     INTEGRATORS = ("paired", "block")
 
     def __init__(self, state, plugins, tick_duration, scenario_name="(none)",
-                 integrator="block"):
+                 integrator="block", adaptive_eta=None, adaptive_max_level=20,
+                 _resume=None):
         if not tick_duration > 0.0:
             raise ValueError("a tick must have a positive duration")
         self.state = state
@@ -76,6 +77,13 @@ class Engine:
             raise ValueError("integrator is one of %s, not %r"
                              % (", ".join(self.INTEGRATORS), integrator))
         self.integrator = integrator
+        if adaptive_eta is not None and not adaptive_eta > 0.0:
+            raise ValueError("adaptive_eta must be positive")
+        #: When set, the engine sets its own step levels after every
+        #: synchronized tick, from this project's own measured force -- see
+        #: `update_levels`. When None, a scenario's levels are fixed for the run.
+        self.adaptive_eta = adaptive_eta
+        self.adaptive_max_level = adaptive_max_level
         #: Simulation time, as an exact count. Never a float.
         self.tick = 0
         self.scenario_name = scenario_name
@@ -83,11 +91,33 @@ class Engine:
         #: can trade one for the other; see engine/contract.py.
         self.work = 0
         self.visits = 0
+        if _resume is not None:
+            # A snapshot already carries a leapfrog-staggered, already-leveled
+            # state and the exact per-parcel acceleration each one was last
+            # kicked with. Recomputing that acceleration fresh here, as a plain
+            # construction does, would make it current rather than the (possibly
+            # stale, for a parcel not at a step boundary) value the forward kick
+            # actually used -- which read_ledger's backward half-kick depends on
+            # being exact. So resuming restores it instead of asking for it, and
+            # none of the derivation below runs. See engine/snapshot.py.
+            self._ax = list(_resume["ax"])
+            self._ay = list(_resume["ay"])
+            self._az = list(_resume["az"])
+            self._potential = _resume["potential"]
+            self.tick = _resume["tick"]
+            self.work = _resume["work"]
+            self.visits = _resume["visits"]
+            self.first_ledger = _resume["first_ledger"]
+            return
         self._ax = [0.0] * len(state)
         self._ay = [0.0] * len(state)
         self._az = [0.0] * len(state)
         self._potential = 0.0
         self._recompute()
+        if self.adaptive_eta is not None:
+            # Set before the stagger kick below, which reads step_of(i) and
+            # must not use levels from before the force that justifies them.
+            self.update_levels(self.adaptive_eta, self.adaptive_max_level)
         if self.integrator == "block":
             # Stagger the velocities, which is what leapfrog needs to start: each
             # parcel is given the opening half of its own first step. From here
@@ -117,6 +147,51 @@ class Engine:
     def longest_step(self):
         """The tick at which every parcel is in step again."""
         return 1 << max(self.state.level) if len(self.state) else 1
+
+    def update_levels(self, eta, max_level=20):
+        """Set each parcel's step level from its own acceleration, measured now.
+
+        D-0005 rule 1 asks for a single resolution parameter and a ladder built
+        from it, and `eta` is that parameter: it scales every parcel's step at
+        once, rather than a level picked by hand per parcel or per scenario. A
+        parcel's own free-fall time across one cell is about `sqrt(length /
+        |a|)`; its level is that time, scaled by `eta`, expressed as how many
+        times the tick can be doubled and still fit -- floored, and clamped to
+        `max_level` so a parcel feeling almost nothing does not claim an
+        unbounded step. A parcel pulled harder gets a finer level and a parcel
+        in open space gets a coarser one, decided here from the force the
+        engine already holds, not read off a profile built for a different
+        cloud (the same complaint `tune_parameter` answers for an accuracy
+        parameter; this is its counterpart for a cost parameter).
+
+        May only be called when `self.synchronized`: between boundaries, a
+        slow parcel's stored acceleration is one or more of its own steps
+        stale, and a level set from a stale force is not the measurement it
+        claims to be. With `adaptive_eta` given to the constructor, the engine
+        calls this itself, once before the run starts and again after every
+        tick at which `self.synchronized` holds, so a scenario needs no
+        explicit call.
+        """
+        if not self.synchronized:
+            raise RuntimeError(
+                "levels can only be set when every parcel is at a step boundary "
+                "together (self.synchronized); a slow parcel's stored "
+                "acceleration would otherwise be stale")
+        if not eta > 0.0:
+            raise ValueError("eta must be positive")
+        length = self.state.cell_size
+        levels = []
+        for i in range(len(self.state)):
+            a = math.sqrt(self._ax[i] ** 2 + self._ay[i] ** 2 + self._az[i] ** 2)
+            if a <= 0.0:
+                levels.append(max_level)
+                continue
+            step = eta * math.sqrt(length / a)
+            if step <= self.tick_duration:
+                levels.append(0)
+            else:
+                levels.append(min(max_level, int(math.log(step / self.tick_duration, 2.0))))
+        self.state.level[:] = levels
 
     # -- the step ---------------------------------------------------------
 
@@ -163,8 +238,11 @@ class Engine:
     def step(self):
         """Advance one tick, by whichever integrator the run was opened with."""
         if self.integrator == "block":
-            return self._step_block()
-        return self._step_paired()
+            self._step_block()
+        else:
+            self._step_paired()
+        if self.adaptive_eta is not None and self.synchronized:
+            self.update_levels(self.adaptive_eta, self.adaptive_max_level)
 
     def _kick(self, rows, steps):
         """Add `steps` of each parcel's own step to its momentum."""
@@ -416,6 +494,60 @@ class Engine:
             reports.append({"plugin": plugin.name, "sample_size": len(sample),
                             "rms": rms, "worst": worst, "worst_parcel": worst_parcel})
         return reports
+
+    def tune_parameter(self, plugin_name, parameter, candidates, target_rms,
+                       sample_size=32, seed=0):
+        """Pick the cheapest candidate value of an approximation's own
+        parameter that still holds a stated error, measured on this run's
+        own state rather than read off a table built for a different cloud.
+
+        This is what closes the loop `sample_error` opened: that method only
+        *measures*; this one *acts* on the measurement. `candidates` is given
+        by the caller in the order to try, cheapest first (for `gravity_tree`'s
+        theta, that is widest first), because the engine does not know which
+        direction of a plugin's own parameter is cheap -- only the plugin's
+        manifest names the parameter, and the manifest does not order its
+        values by cost.
+
+        Every candidate is tried with `sample_error`, which is a sample and not
+        a full sweep, so trying several candidates costs several samples, not
+        several full evaluations. Only the chosen candidate gets a full
+        recompute, once, at the end, so the engine's stored force reflects it
+        before the next step uses it.
+
+        Returns a dict with `parameter_value` (the one kept), `rms` (the
+        sampled error it measured there), `met` (whether that is at or under
+        `target_rms`), and `tried` (how many candidates were attempted). If no
+        candidate meets the target, the last one tried -- the most accurate
+        the caller offered -- is kept, and `met` is False: this is reported,
+        never silently accepted as success.
+        """
+        if not candidates:
+            raise ValueError("tune_parameter needs at least one candidate")
+        plugin = next((p for p in self.plugins if p.name == plugin_name), None)
+        if plugin is None:
+            raise ValueError("no plugin named %r is loaded; loaded: %s"
+                             % (plugin_name, ", ".join(p.name for p in self.plugins)))
+        if plugin.manifest.get("approximation") is None:
+            raise ValueError("plugin %r does not approximate, so it has no "
+                             "parameter to tune against a reference" % plugin_name)
+        if parameter not in plugin.parameters:
+            raise ValueError("plugin %r has no parameter %r; it has %s"
+                             % (plugin_name, parameter, ", ".join(plugin.parameters)))
+
+        rms = None
+        tried = 0
+        for value in candidates:
+            plugin.parameters[parameter] = value
+            tried += 1
+            reports = self.sample_error(sample_size, seed)
+            report = next(r for r in reports if r["plugin"] == plugin_name)
+            rms = report["rms"]
+            if rms <= target_rms:
+                break
+        self._recompute()
+        return {"parameter_value": plugin.parameters[parameter], "rms": rms,
+                "met": rms <= target_rms, "tried": tried}
 
     # -- what a run says about itself -------------------------------------
 
