@@ -58,13 +58,15 @@ symmetric SPH force, and the shared smoothing length a pair uses
 (`0.5 * (support_i + support_j)`) is exactly what makes that force
 antisymmetric, and so momentum-conserving, without a separate correction.
 
-It is deliberately isothermal: one sound speed, no `internal_energy_rate`.
-Nothing in `engine.py` yet integrates that contribution into
+It is deliberately isothermal: one sound speed, no `internal_energy_rate`,
+even though `engine.py` can now integrate that contribution into
 `state.internal_energy` the way `_kick` integrates an acceleration into
-momentum, so an adiabatic law has no engine to run on yet
-([T-0009](../tasks/T-0009.md)). An isothermal gas is still a real test
-problem in its own right (it is the usual first SPH validation case), not a
-placeholder for one.
+momentum ([T-0009](../tasks/T-0009.md), closed). An isothermal gas is still a
+real test problem in its own right (it is the usual first SPH validation
+case), not a placeholder for one; what it cannot do is settle a collapse past
+the point where the compressional work it does not track matters
+([T-0010](../tasks/T-0010.md)), which is what an adiabatic law, now
+buildable, would be for.
 
 ## What the engine guarantees, and how each one was seen to fail
 

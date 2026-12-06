@@ -12,7 +12,6 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 
 - [T-0005](tasks/T-0005.md) · Measure the GPU backend against the reference: memory per parcel, time per step, parity · needs data · raised in 0.1.0
 - [T-0006](tasks/T-0006.md) · Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded · needs data · raised in 0.1.0
-- [T-0009](tasks/T-0009.md) · Teach the engine to integrate internal_energy_rate, so a non-isothermal pressure law can be built · needs data · raised in 0.2.0
 
 ## Work that needs someone or something outside
 
@@ -24,4 +23,4 @@ Nothing.
 
 ## Closed
 
-4 done, 1 superseded.
+5 done, 1 superseded.

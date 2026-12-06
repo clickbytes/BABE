@@ -10,18 +10,21 @@ construction because the smoothing length used for a pair is shared between
 the two directions of the force (`grad_i W_ij = -grad_j W_ji` follows from
 using one `h` for both).
 
-**Deliberately isothermal, not adiabatic.** The adiabatic form needs the
-engine to integrate `internal_energy_rate` into `state.internal_energy` over
-time, the way `_kick` integrates an acceleration into momentum -- and nothing
-in `engine.py` does that yet; `Contribution.internal_energy_rate` is declared
-in the contract and never applied. Building that is its own task, not a
-precondition for a first pressure law: an isothermal gas (a fixed sound speed,
-no internal-energy bookkeeping) is a completely standard first SPH test problem
-in its own right (Bate & Burkert 1997's isothermal collapse test is the
-usual citation), and needs nothing from the engine beyond what `gravity_newton`
-already uses. This plugin's own `valid_when` says so, and a later adiabatic
-plugin does not replace it -- it is a different, harder regime with its own
-manifest.
+**Deliberately isothermal, not adiabatic, even though the engine can now
+integrate `internal_energy_rate`.** [T-0009](../../tasks/T-0009.md) taught
+`engine.py` the second kick that adds `internal_energy_rate * dt` to
+`state.internal_energy`, the way `_kick` already added an acceleration to
+momentum -- but this plugin still contributes none: it has no law for how a
+compressing or expanding gas's temperature should change, only a fixed sound
+speed held by assumption. An isothermal gas is a completely standard first SPH
+test problem in its own right (Bate & Burkert 1997's isothermal collapse test
+is the usual citation), and needed nothing from the engine beyond what
+`gravity_newton` already used. This plugin's own `valid_when` still says so
+("no internal-energy bookkeeping"), and an adiabatic plugin, now buildable,
+does not replace it -- it is a different, harder regime with its own manifest.
+[T-0010](../../tasks/T-0010.md) found the concrete reason that regime matters:
+run past a clean collapse, this isothermal law has nothing to radiate
+compressional work away as heat, and the cloud rebounds rather than settling.
 
 **Smoothing length is `support`**, state version 2's own field for "the size
 over which the parcel is spread" (docs/ENGINE.md): exactly what an SPH
