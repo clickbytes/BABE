@@ -4,7 +4,7 @@
 
 clickbytes
 
-**Version 0.5.0** · a research programme, not peer reviewed
+**Version 0.6.0** · a research programme, not peer reviewed
 
 ## Abstract
 
@@ -49,8 +49,8 @@ Every claim of this paper is listed here with its type, its status, whether it w
 | [C-0012](../claims/C-0012.md) | The primordial field had no beginning: what look like beginnings are local events within it | conjecture | open | unknown | not compared |
 | [C-0013](../claims/C-0013.md) | Matter cycles in the field: centres ignite, return their matter, and later centres form from the enriched remains | conjecture | open | unknown | not compared |
 | [C-0014](../claims/C-0014.md) | What is called the Big Bang was a local event at a scale far above a stellar one, not a global one | conjecture | open | unknown | not compared |
-| [C-0015](../claims/C-0015.md) | The observed expansion is motion of matter away from a local centre, not expansion of space | conjecture | open | unknown | not compared |
-| [C-0016](../claims/C-0016.md) | The redshift of distant galaxies has a cause other than recession | conjecture | open | known | not compared |
+| [C-0015](../claims/C-0015.md) | The observed expansion is motion of matter away from a local centre, not expansion of space | conjecture | refuted | unknown | differs |
+| [C-0016](../claims/C-0016.md) | The redshift of distant galaxies has a cause other than recession | conjecture | refuted | known | differs |
 | [C-0017](../claims/C-0017.md) | The remnant of an ordinary first-generation star cannot be the seed of the earliest observed quasars | computation | computed | known | found in part |
 | [C-0018](../claims/C-0018.md) | The seed of a galaxy's central black hole was a single object far heavier than any first-generation star | conjecture | open | known | not compared |
 | [C-0019](../claims/C-0019.md) | The simulated region is a local cloud in flat space that does not expand | assumption | assumed | known | not compared |
@@ -73,4 +73,3 @@ The questions this work has not settled, each with what would close it and what 
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
 | [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | proposed | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
-| [Q-0007](../questions/Q-0007.md) | Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | open | data | For each variant, one of two outcomes, written per variant and not for the family as a whole: - the variant states what it predicts for each of the four measurements, with a number where the measurement has one, and the… |

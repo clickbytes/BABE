@@ -2,23 +2,25 @@
 
 # Brief
 
-**Version 0.5.0** · a research programme, not peer reviewed
+**Version 0.6.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
 | | |
 | --- | --- |
-| Claims | 27: 8 assumed, 2 computed, 16 open, 1 refuted |
-| Questions | 5 open or proposed, of 7 |
+| Claims | 27: 8 assumed, 2 computed, 14 open, 3 refuted |
+| Questions | 4 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 5: 5 closed |
+| Iterations | 6: 6 closed |
 | Sources | 12: 12 abstract |
 | Open tasks | 5, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 0 for, 21 neutral |
+| Changes, by the way each cut | 2 against, 0 for, 22 neutral |
 
 ## What has been overturned
 
 - [C-0009](../claims/C-0009.md) · refuted · The central black hole of a galaxy grew from the remnant of one first-generation star
+- [C-0015](../claims/C-0015.md) · refuted · The observed expansion is motion of matter away from a local centre, not expansion of space
+- [C-0016](../claims/C-0016.md) · refuted · The redshift of distant galaxies has a cause other than recession
 
 ## What stands
 
@@ -35,8 +37,6 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 - [C-0012](../claims/C-0012.md) · conjecture, open · The primordial field had no beginning. What appear as beginnings are local events within a field that was already there, so there is no single origin of all matter.
 - [C-0013](../claims/C-0013.md) · conjecture, open · Matter in the field passes through more than one cycle: centres form and ignite, return their matter when they end, and later centres form from the enriched remains.
 - [C-0014](../claims/C-0014.md) · conjecture, open · What is called the Big Bang was a local event at a scale far above a stellar one, of the same kind as the ignition or collapse of a centre, rather than an event involving all of space.
-- [C-0015](../claims/C-0015.md) · conjecture, open · The observed recession of distant galaxies is the motion of matter away from a local centre, and space itself does not expand.
-- [C-0016](../claims/C-0016.md) · conjecture, open · The redshift of light from distant galaxies has a cause other than recession, so a redshift is not evidence of expansion.
 - [C-0017](../claims/C-0017.md) · computation, computed · The remnant of a first-generation star of ordinary mass cannot be the seed of the central black hole of either of the two earliest observed quasars, even accreting at the Eddington limit without interruption from the earliest time such a star could exist. The…
 - [C-0018](../claims/C-0018.md) · conjecture, open · The seed of a galaxy's central black hole was one object formed in the primordial field, but one far heavier than any first-generation star: at least about 10^4 solar masses. This is what survives of C-0009 after C-0017: the shape of the author's mechanism, o…
 - [C-0019](../claims/C-0019.md) · assumption, assumed · The region this project simulates is treated as a local patch of flat space that does not itself expand: a cloud of matter inside a fixed background, not a model of the whole Universe's geometry.
@@ -57,7 +57,6 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
 | [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | proposed | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
-| [Q-0007](../questions/Q-0007.md) | Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | open | data | For each variant, one of two outcomes, written per variant and not for the family as a whole: - the variant states what it predicts for each of the four measurements, with a number where the measurement has one, and the… |
 
 ## Iterations under way
 
@@ -70,6 +69,6 @@ None.
 
 ## Latest released changes
 
-**0.5.0 (2026-12-06)**
+**0.6.0 (2026-12-06)**
 
-- [neutral] **Statement 10 of T-0006 is confirmed in part.** [I-0005](iterations/I-0005.md), continuing directly from I-0004's own recommendation, reads [S-0012](sources/S-0012.md) (Cyburt, Fields, Olive & Yeh 2016), which states that observed deuterium "are consistent with the Standard Model and the Planck baryon density" and groups helium-4 with deuterium as agreeing, by contrast with lithium-7's documented disagreement -- confirming that both abundances are accounted for by a hot early phase. The statement's second half, that stars cannot produce that much helium while destroying deuterium, is still not sourced: two further abstracts were checked and neither stated it, reported as a continuing gap rather than assumed from memory. Q-0007 stays open.
+- [neutral] **Q-0007 is answered: the kept-outside variant family is sorted.** [I-0006](iterations/I-0006.md) compares each of [D-0006](decisions/D-0006.md)'s five kept-outside claims against the sources read across I-0004, I-0005 and this project's prior sourcing work, applying each claim's own pre-existing "What would end it" criterion rather than a new one. [C-0010](claims/C-0010.md), [C-0012](claims/C-0012.md) and [C-0014](claims/C-0014.md) stay open: each needs a stated prediction this project has never produced, and sourcing the measurements they would need to explain did not supply one. [C-0015](claims/C-0015.md) (expansion as local motion) and [C-0016](claims/C-0016.md) (redshift from another cause, "tired light") are **refuted**: both named, in advance, the measurements that would end them, and [S-0007](sources/S-0007.md), [S-0008](sources/S-0008.md), [S-0010](sources/S-0010.md) and [S-0011](sources/S-0011.md) read exactly as each said would end it. [HYPOTHESIS.md](HYPOTHESIS.md) is updated: its expanding-space assumption ([C-0023](claims/C-0023.md)) no longer stands only conditionally. None of the five was part of the carried formulation, so this narrows the wider family the author's idea could have been, not the formulation itself.

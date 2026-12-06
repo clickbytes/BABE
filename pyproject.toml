@@ -1,6 +1,6 @@
 [project]
 name = "babe"
-version = "0.5.0"
+version = "0.6.0"
 description = "A research compendium: hypothesis, records of claims and questions, and the code that checks them."
 readme = "README.md"
 requires-python = ">=3.10"
