@@ -27,12 +27,11 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## What is happening now
 
-- Last closed iteration: [I-0003](iterations/I-0003.md) Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?
-  - Question: [Q-0004](questions/Q-0004.md) Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?
-  - Decision: **Q-0004 is answered: no, not for an ordinary first-generation star, under either reading found.** C-0017 stands, its two live alternative explanations are now sourced rather than remembered, and both still leave the shortfall open rather…
+- Last closed iteration: [I-0004](iterations/I-0004.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
+  - Question: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
+  - Decision: **No claim recorded, and Q-0007 is not answered.** This iteration moved sourcing forward on three of four measurements, but did not attempt the variant-by-variant comparison Q-0007's own closing condition requires, and one of the three rea…
   - Direction of its changes: neutral
-- Under way: [I-0004](iterations/I-0004.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them? · running · on the branch `version/0.4`
-- Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+- Recommended next: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
   - Needs: data
   - To be worked on the branch `version/0.5`
 
