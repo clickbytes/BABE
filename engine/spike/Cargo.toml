@@ -1,0 +1,14 @@
+[package]
+name = "cuda-spike"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Does a Rust engine compile a CUDA kernel at run time, and what fits on this card? The measurement T-0005 asks for."
+
+# No dependencies: the CUDA driver API and NVRTC are declared as foreign functions
+# in src/main.rs and linked against the toolkit's import libraries. A spike that
+# needs a crate registry is a spike that cannot be reproduced offline.
+[dependencies]
+
+[profile.release]
+debug = false
