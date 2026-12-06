@@ -1,4 +1,6 @@
 .venv/
+# Rust build output: the spike's binary is rebuilt from its source, never committed.
+target/
 __pycache__/
 *.py[cod]
 .pytest_cache/

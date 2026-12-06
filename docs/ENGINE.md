@@ -12,7 +12,7 @@ The earlier program, GENESIS, is described in [the legacy manifest](../simulatio
 | Plugin | CUDA, with a Python twin | one physical law for one regime | keeps the ledger, changes another plugin's state without declaring it |
 | Scenario | a text file | initial conditions, parameters, seed, which plugins and which versions | changes a law |
 | Interface | Rust, drawn with WGPU | shows the state, edits scenarios, starts, pauses and rewinds | changes the physics |
-| Reference | Python and NumPy | the same engine, small and readable; the authority for parity | runs at high resolution |
+| Reference | Python, standard library | the same engine, small and readable; the authority for parity | runs at high resolution |
 
 One rule ties them: a result is a scenario plus the exact versions of the engine, of the state description and of every plugin. The same scenario under a new plugin version is a new result and never overwrites the old one.
 
@@ -90,7 +90,11 @@ source = "gravity_newton.cu"    # the CUDA kernel
 reference = "gravity_newton.py" # the Python twin
 ```
 
-The engine compiles the kernel when it starts (to be confirmed, T-0005). A parity test runs the kernel and the twin on the same small state and compares them within a tolerance written in the test.
+The engine compiles the kernel when it starts. This was measured on 2026-12-06 ([T-0005](../tasks/T-0005.md), [the spike](../engine/spike/README.md)): NVRTC compiles CUDA C++ in the process, with no host compiler, so a plugin stays a text file.
+
+**It compiles to machine code for the card that is present, not to PTX.** On the development machine the driver supports CUDA 13.2 and the toolkit is 13.4, and the driver refuses the PTX that the newer NVRTC emits. A plugin therefore names the architectures it is built for, and the engine compiles for the card it finds. Shipping PTX alone would fail on a machine whose driver is behind its toolkit.
+
+A parity test runs the kernel and the twin on the same small state and compares them within a tolerance written in the test.
 
 ## A scenario
 
@@ -145,7 +149,14 @@ Measured on the development machine (D-0003): 8 GB of video memory, about 5.9 GB
 - Distant gravity is computed on a grid in host memory, near gravity on the GPU. Each parcel against every other is not possible: a million parcels make a million million pairs a step.
 - Reactions are computed on the GPU: each parcel is independent of its neighbours.
 
-Unmeasured estimates, to be replaced by T-0005: about 300 bytes a parcel, about 8 million parcels on the GPU, more than 100 million in host memory at a lower speed. The legacy program has 360.
+Measured on 2026-12-06 ([T-0005](../tasks/T-0005.md)), replacing the earlier estimates:
+
+- **240 bytes a parcel** for version 1 of the state description, 480 with the working copy a step needs.
+- **15 529 847 parcels** was the largest allocation the card took, at 6.94 GiB free. The figure moves with what the desktop is showing.
+- **About 31 s for one step at 1 048 576 parcels** by direct summation, from a measured 3.5e10 pairs a second. This is why distant gravity needs a grid or a tree, and it is not a limit of the card.
+- **A 64-bit state costs about 5.2 times** a 32-bit one on this card, while a 32-bit state moves the energy sum by only about 4e-9 relative. That is the measurement behind rule 5 of D-0003.
+
+Host memory holds the whole state, so 15.5 million is what the card works on at once and not a limit on the simulation. The legacy program has 360 parcels.
 
 ## What it does not contain
 
@@ -163,4 +174,6 @@ The list is kept in [the research plan](RESEARCH_PLAN.md#what-the-model-does-not
 1. The units stored inside the engine: SI, or units set by the scenario with an exact conversion.
 2. Whether the eight slots are redrawn as state and process.
 3. The form of provenance (C-0004).
-4. Whether a plugin can be compiled when the engine starts (T-0005).
+4. How a plugin declares the architectures it is built for, now that compiling to machine code for the card is required rather than optional.
+
+Settled on 2026-12-06: a plugin can be compiled when the engine starts (T-0005), and the reference implementation uses the standard library alone, because `build.py --test` runs every suite under `tests/` and the continuous integration installs nothing.
