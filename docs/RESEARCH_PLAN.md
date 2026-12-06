@@ -19,7 +19,7 @@ The instrument comes first. The idea is then examined in the order in which its 
 | Q-0005 | whether any observation tells the idea from the standard account |
 | Q-0006 | whether similarity between levels is more than chance |
 
-Each of them can end against the idea, and that is a result. What the simulator cannot do stays stated: it models a local cloud, not an expanding space, so statements about the whole Universe are outside it.
+The claims these questions test are C-0007 to C-0010. The claims of the instrument itself are C-0001 to C-0006. Each question can end against the idea, and that is a result. What the simulator cannot do stays stated: it models a local cloud, not an expanding space, so statements about the whole Universe are outside it.
 
 ## Research question and scope
 
@@ -31,19 +31,21 @@ D1 proton composition; D2 neutron composition; D3 nuclear quantum/excitation sta
 
 Represent a computational parcel by position, momentum, volume/support scale, weighted species populations, internal energy, radiation and provenance. Distinguish rest-mass changes from conserved quantum numbers and full energy accounting. Charge, baryon number and other invariants must be specified per reaction and physical approximation. Refine or coarsen using conservative operators; do not identify a superparticle with an individual quark or star.
 
-## Candidate hypotheses (not yet formal claims)
+## Candidate hypotheses, recorded as claims
 
-- H1: a shared interface with regime-specific effective laws can represent elementary-to-gravitational evolution. Reject or restrict if necessary state information cannot be preserved.
-- H2: selected dimensionless observables converge under population and spatial refinement at fixed physical parameters and boundary conditions. Reject within the stated domain if preregistered tolerances repeatedly fail.
-- H3: hierarchical aggregation can lower computational cost at fixed error. Compare measured wall time, memory and error with a baseline.
-- H4: local dynamics can produce successive structures and stellar recycling without a global stage scheduler. Reject a result if it depends on an arbitrary event time or unphysical numerical constraint.
-- H5: aggregated provenance can conserve specified ancestry fractions through splitting, mixing, merging and reactions. Test against a tagged reference population.
-- H6: some regimes exhibit reproducible finite-range scaling. Compare correlation dimension and related observables to null distributions and known synthetic structures; do not claim global fractality.
-- H7: a precisely specified alternative initial condition could yield discriminating predictions versus a standard reference. Lack of a differentiating observable leaves the hypothesis untestable rather than confirmed. The author's multi-centre idea is the first case (T-0003); Q-0005 looks for its observable.
+- H1 (C-0001): a shared interface with regime-specific effective laws can represent elementary-to-gravitational evolution. Reject or restrict if necessary state information cannot be preserved.
+- H2 (C-0002): selected dimensionless observables converge under population and spatial refinement at fixed physical parameters and boundary conditions. Reject within the stated domain if preregistered tolerances repeatedly fail.
+- H3 (C-0003): hierarchical aggregation can lower computational cost at fixed error. Compare measured wall time, memory and error with a baseline.
+- H4 (C-0004): local dynamics can produce successive structures and stellar recycling without a global stage scheduler. Reject a result if it depends on an arbitrary event time or unphysical numerical constraint.
+- H5 (C-0005): aggregated provenance can conserve specified ancestry fractions through splitting, mixing, merging and reactions. Test against a tagged reference population.
+- H6 (C-0006): some regimes exhibit reproducible finite-range scaling. Compare correlation dimension and related observables to null distributions and known synthetic structures; do not claim global fractality.
+- H7 (a rule of method, applied to C-0008 and C-0010): a precisely specified alternative initial condition could yield discriminating predictions versus a standard reference. Lack of a differentiating observable leaves the hypothesis untestable rather than confirmed. The author's multi-centre idea is the first case (T-0003); Q-0005 looks for its observable.
+
+The author's multi-centre idea is recorded as C-0007 to C-0010. Every claim is a conjecture with status `open`, and none has evidence.
 
 ## Experimental architecture
 
-Physical specification and units are the source of truth. The simulator is one engine with physics plugins, one per regime, each with a version and a range of validity. A scenario pins the versions it uses and cannot change a law, and the engine, not the plugin, keeps the conservation ledger (D-0002; the specification is owed in T-0004). A readable reference implementation in Python is the authority. The GPU backend is the main way to run at high resolution and counts only after parity with the reference; the whole state lives in host memory and the GPU holds what it is working on (D-0003; the measurements are owed in T-0005). The engine is written in Rust with CUDA kernels, for NVIDIA cards only for now, and its interface is a native window in the same program; time is in physical units, kept as an integer count of ticks, with a step per parcel (D-0004). Existing GENESIS RenderFrame v1 is a candidate visualization contract, not the full physical state. Separate mass, spatial, time, field and display resolution; rendering must never change physical evolution. Preserve checkpoints, deterministic random seeds where feasible, provenance and versioned binary schemas. Compare numerical convergence statistically when trajectories are chaotic.
+Physical specification and units are the source of truth. The simulator is one engine with physics plugins, one per regime, each with a version and a range of validity. A scenario pins the versions it uses and cannot change a law, and the engine, not the plugin, keeps the conservation ledger (D-0002; the specification is owed in T-0004). A readable reference implementation in Python is the authority. The GPU backend is the main way to run at high resolution and counts only after parity with the reference; the whole state lives in host memory and the GPU holds what it is working on (D-0003; the measurements are owed in T-0005). The engine is written in Rust with CUDA kernels, for NVIDIA cards only for now, and its interface is a native window in the same program; time is in physical units, kept as an integer count of ticks, with a step per parcel (D-0004). The draft specification is [ENGINE.md](ENGINE.md). Existing GENESIS RenderFrame v1 is a candidate visualization contract, not the full physical state. Separate mass, spatial, time, field and display resolution; rendering must never change physical evolution. Preserve checkpoints, deterministic random seeds where feasible, provenance and versioned binary schemas. Compare numerical convergence statistically when trajectories are chaotic.
 
 ## What the model does not contain yet
 

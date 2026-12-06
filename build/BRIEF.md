@@ -8,13 +8,13 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 | | |
 | --- | --- |
-| Claims | 0: none |
+| Claims | 10: 10 open |
 | Questions | 6 open or proposed, of 6 |
 | Decisions | 4 in force, 0 superseded |
-| Iterations | 1: 1 planned |
+| Iterations | 1: 1 running |
 | Sources | 0: none |
 | Open tasks | 6, of which 3 wait for a decision or for someone outside |
-| Changes, by the way each cut | 0 against, 0 for, 5 neutral |
+| Changes, by the way each cut | 0 against, 0 for, 6 neutral |
 
 ## What has been overturned
 
@@ -22,13 +22,22 @@ Nothing yet.
 
 ## What stands
 
-Nothing yet.
+- [C-0001](../claims/C-0001.md) · conjecture, open · A simulator built as one engine with one effective-law plugin per physical regime can evolve the same parcels of matter from elementary constituents through nuclei, atoms and stars to gravitating structures, with baryon number, electric charge, lepton number,…
+- [C-0002](../claims/C-0002.md) · conjecture, open · At fixed physical parameters and boundary conditions, a set of dimensionless observables named before the runs converges as the number of parcels, the spatial resolution and the time step are refined.
+- [C-0003](../claims/C-0003.md) · conjecture, open · In the model, successive structures (clouds, stars, supernovae, recycled gas, stars of a second generation) arise from local laws alone, with no event placed at a set time and no global stage scheduler.
+- [C-0004](../claims/C-0004.md) · conjecture, open · Aggregated provenance carried by parcels reproduces the ancestry fractions of an explicitly tagged reference population through splitting, mixing, merging and reactions, within a tolerance fixed before the run.
+- [C-0005](../claims/C-0005.md) · conjecture, open · Over a stated finite range of scales, the matter of the model has a correlation dimension that differs from that of a null model with the same number of parcels and the same density profile, and the difference is reproduced across seeds and resolutions.
+- [C-0006](../claims/C-0006.md) · conjecture, open · Hierarchical aggregation of parcels lowers the measured wall time and memory of a run at a fixed error in the named observables, against a baseline without it on the same machine.
+- [C-0007](../claims/C-0007.md) · conjecture, open · A field of primordial gas whose extent is much larger than the smallest clump that can collapse under its own gravity forms many first-generation stars at separate places, and their number grows with the volume of the field.
+- [C-0008](../claims/C-0008.md) · conjecture, open · Each supernova of a first-generation star leads to the formation of one galaxy.
+- [C-0009](../claims/C-0009.md) · conjecture, open · The central black hole of a galaxy grew from the remnant of one first-generation star, and the galaxy gathered around it.
+- [C-0010](../claims/C-0010.md) · conjecture, open · The region observed as the Universe is one of many comparable regions of a larger primordial field.
 
 ## Open questions
 
 | Id | Question | Status | Needs | What would close it |
 | --- | --- | --- | --- | --- |
-| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
+| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | open | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
 | [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | proposed | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |
@@ -37,7 +46,7 @@ Nothing yet.
 
 ## Iterations under way
 
-- [I-0001](../iterations/I-0001.md) · planned · Define the initial falsifiable BABE formulation · on Q-0001
+- [I-0001](../iterations/I-0001.md) · running · Define the initial falsifiable BABE formulation · on Q-0001
 
 ## What waits for a decision or for someone outside
 

@@ -8,11 +8,15 @@ clickbytes
 
 ## Abstract
 
-*Not yet written.* State the question, what the records support and what they do not. An abstract says the results that run against the hypothesis in the same paragraph as those that run for it.
+BABE is a research programme at its start. It has two parts. The first is an instrument: a simulator in which one engine carries matter through the physical regimes, each regime a replaceable law, with the conserved quantities accounted for at every step. The second is the idea the instrument is built to test: that a very large primordial field formed many first stars independently, and that these stars seeded the galaxies. Neither part has evidence yet. Every claim is recorded with the observation that would end it, and a claim that no observation can yet decide is marked as untestable and kept outside the formulation. The simulator models a local cloud, not an expanding space, so it can test the parts of the idea that concern clouds, stars and their remnants, and cannot test statements about the whole Universe.
 
 ## 1. The hypothesis
 
-*Not yet written.* The formulation is kept in `HYPOTHESIS.md`; this section argues for it. Prose here explains and connects. It never adds a claim: a claim is a record, and the tables below are rendered from the records.
+The formulation is kept in `HYPOTHESIS.md`. This section says how its two parts relate. It adds no claim: a claim is a record, and the tables below are rendered from the records.
+
+The instrument comes first because the idea cannot be examined without it. An earlier program kept its laws and its starting conditions in one place, so that a number set by hand could not be told from a result. The instrument separates them: the laws are plugins with versions, a scenario is a file that cannot change a law, and the engine keeps the ledger of conserved quantities for every run.
+
+The idea is then taken apart into pieces that can fail one at a time: whether a large field forms many first stars, whether a supernova can trigger a collapse, whether the remnant of a star can grow into the seed of a galaxy, and whether any observation tells this account from the standard one. A piece that fails is recorded as refuted and stays in the table. The widest form of the idea, in which the observed Universe is one region among many, has no deciding observation and is kept outside the formulation until one is named.
 
 ### 1.1 Decisions in force
 
@@ -29,7 +33,16 @@ Every claim of this paper is listed here with its type, its status, whether it w
 
 | Id | Claim | Type | Status | Novelty | Against its source |
 | --- | --- | --- | --- | --- | --- |
-| | No claim is recorded yet. | | | | |
+| [C-0001](../claims/C-0001.md) | One engine with one plugin per physical regime can evolve matter from elementary constituents to gravitating structures with its conserved quantities accounted for | conjecture | open | unknown | not compared |
+| [C-0002](../claims/C-0002.md) | Named observables of the model converge as the number of parcels rises | conjecture | open | unknown | not compared |
+| [C-0003](../claims/C-0003.md) | Stars form, die and return their matter in the model with no scheduled event | conjecture | open | unknown | not compared |
+| [C-0004](../claims/C-0004.md) | The origin of matter can be traced through splitting, mixing, merging and reactions | conjecture | open | unknown | not compared |
+| [C-0005](../claims/C-0005.md) | Structure in the model is self-similar over a finite range of scales, beyond what a null model gives | conjecture | open | unknown | not compared |
+| [C-0006](../claims/C-0006.md) | Grouping matter hierarchically lowers the cost of a run at a fixed error | conjecture | open | unknown | not compared |
+| [C-0007](../claims/C-0007.md) | A primordial gas field much larger than its collapse scale forms many first stars independently | conjecture | open | unknown | not compared |
+| [C-0008](../claims/C-0008.md) | Each first-generation supernova leads to the formation of one galaxy | conjecture | open | unknown | not compared |
+| [C-0009](../claims/C-0009.md) | The central black hole of a galaxy grew from the remnant of one first-generation star | conjecture | open | unknown | not compared |
+| [C-0010](../claims/C-0010.md) | The observed Universe is one of many comparable regions of a larger primordial field | conjecture | open | unknown | not compared |
 
 ## 3. What is open
 
@@ -37,7 +50,7 @@ The questions this work has not settled, each with what would close it and what 
 
 | Id | Question | Status | Needs | What would close it |
 | --- | --- | --- | --- | --- |
-| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
+| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | open | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
 | [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | proposed | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |

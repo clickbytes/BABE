@@ -6,4 +6,13 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 
 | Id | Claim | Type | Status | Novelty | Against its source |
 | --- | --- | --- | --- | --- | --- |
-| | No claim is recorded yet. | | | | |
+| [C-0001](../claims/C-0001.md) | One engine with one plugin per physical regime can evolve matter from elementary constituents to gravitating structures with its conserved quantities accounted for | conjecture | open | unknown | not compared |
+| [C-0002](../claims/C-0002.md) | Named observables of the model converge as the number of parcels rises | conjecture | open | unknown | not compared |
+| [C-0003](../claims/C-0003.md) | Stars form, die and return their matter in the model with no scheduled event | conjecture | open | unknown | not compared |
+| [C-0004](../claims/C-0004.md) | The origin of matter can be traced through splitting, mixing, merging and reactions | conjecture | open | unknown | not compared |
+| [C-0005](../claims/C-0005.md) | Structure in the model is self-similar over a finite range of scales, beyond what a null model gives | conjecture | open | unknown | not compared |
+| [C-0006](../claims/C-0006.md) | Grouping matter hierarchically lowers the cost of a run at a fixed error | conjecture | open | unknown | not compared |
+| [C-0007](../claims/C-0007.md) | A primordial gas field much larger than its collapse scale forms many first stars independently | conjecture | open | unknown | not compared |
+| [C-0008](../claims/C-0008.md) | Each first-generation supernova leads to the formation of one galaxy | conjecture | open | unknown | not compared |
+| [C-0009](../claims/C-0009.md) | The central black hole of a galaxy grew from the remnant of one first-generation star | conjecture | open | unknown | not compared |
+| [C-0010](../claims/C-0010.md) | The observed Universe is one of many comparable regions of a larger primordial field | conjecture | open | unknown | not compared |

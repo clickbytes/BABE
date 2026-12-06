@@ -6,7 +6,7 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 ## Q-0001 · What is the hypothesis, stated so that an observation could refute it?
 
-**Status:** proposed · **Needs:** author · [record](questions/Q-0001.md)
+**Status:** open · **Needs:** author · [record](questions/Q-0001.md)
 
 **What would close it.** A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by naming that decision in `answered_by`.
 

@@ -5,7 +5,13 @@ This is a research compendium. What the project knows is held in records, one fi
 
 ## What the project proposes
 
-BABE investigates whether local, conservation-constrained transformations of weighted matter populations can describe the evolution of matter across elementary, nuclear, atomic, chemical, thermodynamic, stellar and gravitational regimes, with observables that converge under numerical refinement. This is a proposed formulation for author review, not an adopted or confirmed physical theory.
+BABE has two parts. Both are proposed for author review and neither is adopted.
+
+**The instrument.** BABE investigates whether local, conservation-constrained transformations of weighted matter populations can describe the evolution of matter across elementary, nuclear, atomic, chemical, thermodynamic, stellar and gravitational regimes, with observables that converge under numerical refinement.
+
+**The idea it is built to test.** The author proposes that the primordial field was very large, large enough for many first stars to form in it independently, and that these first stars seeded the galaxies: each first supernova led to one galaxy, possibly through the black hole it left behind. In the form proposed here the hot early phase of standard cosmology is kept, and the idea says only how galaxies were seeded. The wider forms, in which the field replaces that phase or the observed Universe is one region among many, are kept outside the formulation as open ideas.
+
+No part has evidence yet. Each is recorded as a claim together with what would end it.
 
 The full formulation, with what is assumed and what would refute it, is in [`HYPOTHESIS.md`](HYPOTHESIS.md).
 
@@ -16,7 +22,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 ## What is happening now
 
 - No iteration has been closed yet.
-- Under way: [I-0001](iterations/I-0001.md) Define the initial falsifiable BABE formulation · planned · on the branch `version/0.1`
+- Under way: [I-0001](iterations/I-0001.md) Define the initial falsifiable BABE formulation · running · on the branch `version/0.1`
 - Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Needs: data
   - To be worked on the branch `version/0.2`
@@ -27,7 +33,20 @@ Nothing has been refuted yet.
 
 ## What stands
 
-No claim is recorded yet.
+10 claims stand: 10 open.
+
+No claim is derived yet.
+
+- [C-0001](claims/C-0001.md) · conjecture, open · A simulator built as one engine with one effective-law plugin per physical regime can evolve the same parcels of matter from elementary constituents through nuclei, atoms and stars to gravitating structures, with baryon number, electric ch…
+- [C-0002](claims/C-0002.md) · conjecture, open · At fixed physical parameters and boundary conditions, a set of dimensionless observables named before the runs converges as the number of parcels, the spatial resolution and the time step are refined.
+- [C-0003](claims/C-0003.md) · conjecture, open · In the model, successive structures (clouds, stars, supernovae, recycled gas, stars of a second generation) arise from local laws alone, with no event placed at a set time and no global stage scheduler.
+- [C-0004](claims/C-0004.md) · conjecture, open · Aggregated provenance carried by parcels reproduces the ancestry fractions of an explicitly tagged reference population through splitting, mixing, merging and reactions, within a tolerance fixed before the run.
+- [C-0005](claims/C-0005.md) · conjecture, open · Over a stated finite range of scales, the matter of the model has a correlation dimension that differs from that of a null model with the same number of parcels and the same density profile, and the difference is reproduced across seeds an…
+- [C-0006](claims/C-0006.md) · conjecture, open · Hierarchical aggregation of parcels lowers the measured wall time and memory of a run at a fixed error in the named observables, against a baseline without it on the same machine.
+- [C-0007](claims/C-0007.md) · conjecture, open · A field of primordial gas whose extent is much larger than the smallest clump that can collapse under its own gravity forms many first-generation stars at separate places, and their number grows with the volume of the field.
+- [C-0008](claims/C-0008.md) · conjecture, open · Each supernova of a first-generation star leads to the formation of one galaxy.
+- [C-0009](claims/C-0009.md) · conjecture, open · The central black hole of a galaxy grew from the remnant of one first-generation star, and the galaxy gathered around it.
+- [C-0010](claims/C-0010.md) · conjecture, open · The region observed as the Universe is one of many comparable regions of a larger primordial field.
 
 ## What is open, and who has to move it
 
