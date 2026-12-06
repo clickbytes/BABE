@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+external/
+# build/BRIEF.md and build/paper.md are generated and tracked; printed editions are not.
+build/*.html
+build/*.pdf
+build/hello.md

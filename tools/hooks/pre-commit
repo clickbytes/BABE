@@ -1,0 +1,8 @@
+#!/bin/sh
+# The commit gate: refuse a commit whose records are invalid or whose generated
+# files do not match their sources. Installed by `python init.py`
+# (git config core.hooksPath tools/hooks).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+PY=python
+command -v python >/dev/null 2>&1 || PY=python3
+exec "$PY" build.py --check < /dev/null

@@ -1,0 +1,7 @@
+# Every identifier ever given, one per line. `python research.py new` adds to it.
+# An identifier is never reused and a record is never deleted: it changes status.
+D-0001
+Q-0001
+T-0001
+I-0001
+T-0002

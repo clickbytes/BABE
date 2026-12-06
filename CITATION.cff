@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+title: "BABE — Beyond Atoms, Before Everything"
+message: "This is an unpublished research programme that has not been peer reviewed. Cite the version you read, by tag."
+type: software
+abstract: >-
+  A research compendium: the hypothesis, its claims as individual records
+  with their evidence and status, the open questions, the decisions that
+  reformulated it, and the code for every number the manuscript states.
+authors:
+  - name: "clickbytes"
+repository-code: "https://github.com/clickbytes/BABE"
+license: CC-BY-4.0
+version: "0.1.0"

@@ -1,0 +1,64 @@
+# The merge of a branch version/0.Y into the main branch is the release. Nobody pushes a tag.
+#
+# tools/release.py --decide answers one of three things:
+#   release vX.Y.Z   the version is released (the changelog has its section) and has no tag yet: check, tag, publish
+#   nothing          the reader's files are as they were at the tag (tooling takes no number)
+#   refuse           the reader's files changed under a number already tagged, or main holds a version still in progress: the job fails
+#
+# NOT YET EXERCISED ON A RUNNER. The decision is tested by `python tools/release.py
+# --self-test`; the steps below that tag and publish have not run anywhere. Watch
+# the first release, and remove this note when it has been seen to work.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Identity for the tests that commit in a scratch repository
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@users.noreply.github.com"
+
+      - name: Is this push a release?
+        id: decide
+        run: |
+          answer="$(python tools/release.py --decide)"
+          echo "$answer"
+          echo "answer=$answer" >> "$GITHUB_OUTPUT"
+
+      - name: Validate, and compare the generated files with the sources
+        if: startsWith(steps.decide.outputs.answer, 'release ')
+        run: python build.py --check
+
+      - name: Every test suite
+        if: startsWith(steps.decide.outputs.answer, 'release ')
+        run: python build.py --test
+
+      - name: Tag and publish
+        if: startsWith(steps.decide.outputs.answer, 'release ')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANSWER: ${{ steps.decide.outputs.answer }}
+        run: |
+          tag="${ANSWER#release }"
+          python tools/release.py --notes > notes.md
+          git tag "$tag"
+          git push origin "$tag"
+          gh release create "$tag" --title "$tag" --notes-file notes.md build/paper.md build/BRIEF.md
