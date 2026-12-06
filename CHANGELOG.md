@@ -12,3 +12,5 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 - [neutral] Prepare the BABE research scope, draft prediction and historical GENESIS audit plan. No scientific result or formulation has been adopted.
 
 - [neutral] The simulation is fixed as one engine with versioned physics plugins, and a scenario cannot change a law (D-0002). The GPU is the main backend and counts only after parity with the reference implementation (D-0003). No scientific result; the formulation is unchanged.
+
+- [neutral] The research is given its order. The author's multi-centre idea is kept outside the formulation as a choice between variants (T-0003), and five proposed questions say in which order its parts can be tested (Q-0002 to Q-0006). Each can end against the idea. No scientific result; the formulation is unchanged.

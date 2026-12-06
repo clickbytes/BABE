@@ -9,12 +9,12 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | | |
 | --- | --- |
 | Claims | 0: none |
-| Questions | 1 open or proposed, of 1 |
+| Questions | 6 open or proposed, of 6 |
 | Decisions | 3 in force, 0 superseded |
 | Iterations | 1: 1 planned |
 | Sources | 0: none |
 | Open tasks | 6, of which 3 wait for a decision or for someone outside |
-| Changes, by the way each cut | 0 against, 0 for, 3 neutral |
+| Changes, by the way each cut | 0 against, 0 for, 4 neutral |
 
 ## What has been overturned
 
@@ -29,6 +29,11 @@ Nothing yet.
 | Id | Question | Status | Needs | What would close it |
 | --- | --- | --- | --- | --- |
 | [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
+| [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | proposed | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
+| [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
+| [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |
+| [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
+| [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | proposed | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
 
 ## Iterations under way
 

@@ -17,7 +17,9 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 - No iteration has been closed yet.
 - Under way: [I-0001](iterations/I-0001.md) Define the initial falsifiable BABE formulation · planned · on the branch `version/0.1`
-- No question is open to be taken next.
+- Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+  - Needs: data
+  - To be worked on the branch `version/0.2`
 
 ## What has been overturned
 
@@ -31,7 +33,7 @@ No claim is recorded yet.
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | T-0004 Specify the engine-plugin contract and the scenario file format<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
+| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0004 Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>T-0004 Specify the engine-plugin contract and the scenario file format<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
 | access | T-0002 Import and checksum the historical GENESIS source, checkpoints and reports |
 | author | Q-0001 What is the hypothesis, stated so that an observation could refute it?<br>T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration<br>T-0003 Choose the variant of the multi-centre hypothesis |
 

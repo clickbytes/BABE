@@ -2,6 +2,25 @@
 
 This is a plan, not evidence, an adopted theory or a release. The research framework is imported from [clickbytes/research-boilerplate at 46b32b1e66b7038e2e21b73ff17499fa5d5053d6](https://github.com/clickbytes/research-boilerplate/tree/46b32b1e66b7038e2e21b73ff17499fa5d5053d6). Follow AGENTS.md; permanent record IDs are allocated with research.py. One iteration takes one question to a decision, with prediction fixed before result. The author decides the formulation and approves releases. The project is documented in English. BABE is the research programme; GENESIS is its experimental simulator; NCE is the nuclear-chemical component. The proposed expansion of BABE is Beyond Atoms, Before Everything.
 
+## Direction, set 2026-12-06
+
+The project has two layers, and they are kept apart.
+
+1. **The instrument.** One engine, physics as versioned plugins, scenarios that cannot change a law (D-0002). The GPU is the main backend and counts only after parity with a reference implementation (D-0003). The statement in HYPOTHESIS.md is about this layer.
+2. **The idea it is built to test.** The author's multi-centre idea: a very large primordial field, many first stars formed independently, galaxies seeded by them. It is not part of the formulation. It is a family of scenarios, and which variant is kept is the author's choice (T-0003).
+
+The instrument comes first. The idea is then examined in the order in which its parts can be tested:
+
+| Question | What it settles |
+| --- | --- |
+| Q-0002 | whether a cloud forms many centres at all |
+| Q-0003 | whether a supernova can trigger a collapse |
+| Q-0004 | whether the remnant of a first star can grow into the seed of a galaxy |
+| Q-0005 | whether any observation tells the idea from the standard account |
+| Q-0006 | whether similarity between levels is more than chance |
+
+Each of them can end against the idea, and that is a result. What the simulator cannot do stays stated: it models a local cloud, not an expanding space, so statements about the whole Universe are outside it.
+
 ## Research question and scope
 
 Can a common multiscale representation of matter, with local transitions constrained by applicable conservation laws, generate and track structures across physical regimes while retaining relevant observables as resolution changes? The primary objective is computational and falsifiable, not to prove a new origin of the Universe. The reference model precedes speculative cosmogenesis. Do not mistake a local Newtonian cloud for an expanding relativistic spacetime.
@@ -20,11 +39,11 @@ Represent a computational parcel by position, momentum, volume/support scale, we
 - H4: local dynamics can produce successive structures and stellar recycling without a global stage scheduler. Reject a result if it depends on an arbitrary event time or unphysical numerical constraint.
 - H5: aggregated provenance can conserve specified ancestry fractions through splitting, mixing, merging and reactions. Test against a tagged reference population.
 - H6: some regimes exhibit reproducible finite-range scaling. Compare correlation dimension and related observables to null distributions and known synthetic structures; do not claim global fractality.
-- H7: a precisely specified alternative initial condition could yield discriminating predictions versus a standard reference. Lack of a differentiating observable leaves the hypothesis untestable rather than confirmed.
+- H7: a precisely specified alternative initial condition could yield discriminating predictions versus a standard reference. Lack of a differentiating observable leaves the hypothesis untestable rather than confirmed. The author's multi-centre idea is the first case (T-0003); Q-0005 looks for its observable.
 
 ## Experimental architecture
 
-Physical specification and units are the source of truth. Use a readable reference implementation (proposed Python), JavaScript for an interactive laboratory, then native C++/Rust or GPU backends only after parity tests. Existing GENESIS RenderFrame v1 is a candidate visualization contract, not the full physical state. Separate mass, spatial, time, field and display resolution; rendering must never change physical evolution. Preserve checkpoints, deterministic random seeds where feasible, provenance and versioned binary schemas. Compare numerical convergence statistically when trajectories are chaotic.
+Physical specification and units are the source of truth. The simulator is one engine with physics plugins, one per regime, each with a version and a range of validity. A scenario pins the versions it uses and cannot change a law, and the engine, not the plugin, keeps the conservation ledger (D-0002; the specification is owed in T-0004). A readable reference implementation in Python is the authority. The GPU backend is the main way to run at high resolution and counts only after parity with the reference; the whole state lives in host memory and the GPU holds what it is working on (D-0003; the measurements are owed in T-0005). JavaScript stays a candidate for an interactive laboratory. Existing GENESIS RenderFrame v1 is a candidate visualization contract, not the full physical state. Separate mass, spatial, time, field and display resolution; rendering must never change physical evolution. Preserve checkpoints, deterministic random seeds where feasible, provenance and versioned binary schemas. Compare numerical convergence statistically when trajectories are chaotic.
 
 ## Research roadmap (20 equally counted work packages)
 
@@ -55,7 +74,7 @@ Progress is closed work packages / 20, not the number of files or positive resul
 
 ## Proposed iteration queue
 
-0.1.0: falsifiable formulation (Q-0001). Then historical reproducibility; literature audit and consolidation; formal state definition; conservation; central collapse diagnosis; resolution convergence; nuclear references; independent collapse centers; consolidation and decision. The queue is provisional: each closed iteration recommends one next question. Do not create version branches out of order. About every third iteration consolidate. Predictions and acceptance criteria must be committed before experiments, with units, inputs, checksums and seeds.
+0.1.0: falsifiable formulation (Q-0001), with the author's choice of variant (T-0003). Then, in the proposed order: historical reproducibility (T-0002); the engine, the plugin contract and the conservation ledger in the reference implementation (T-0004); GPU parity and measured limits (T-0005); the number of collapse centres, which includes the diagnosis of the central concentration (Q-0002); resolution convergence; supernova trigger or suppression (Q-0003); similarity between levels (Q-0006); nuclear references; consolidation and decision. The reading questions need no simulator and can run beside this on `research/*` branches: seed growth (Q-0004), the discriminating observable (Q-0005) and the sources they need (T-0006). The queue is provisional: each closed iteration recommends one next question. Do not create version branches out of order. About every third iteration consolidate. Predictions and acceptance criteria must be committed before experiments, with units, inputs, checksums and seeds.
 
 ## Reference experiments to design
 
@@ -63,11 +82,11 @@ Use independently sourced data for particle properties and isotope masses; compa
 
 ## Resolution matrix
 
-Initial benchmark levels: 360 (legacy), 4096, 16384, 65536 parcels; larger native targets 262144, 1048576 and beyond only after measured resource limits. Fix physical mass and initial continuous distribution, vary mass/spatial resolution and timestep independently, and compare statistics across multiple seeds. No promise of 100x acceleration. Document effective closure validity and numerical error separately.
+Initial benchmark levels: 360 (legacy), 4096, 16384, 65536 parcels; larger native targets 262144, 1048576 and beyond only after measured resource limits. Fix physical mass and initial continuous distribution, vary mass/spatial resolution and timestep independently, and compare statistics across multiple seeds. No promise of 100x acceleration. The development machine (D-0003) has 8 GB of video memory, about 5.9 GB of it free while the display stays on the same card, and 127.8 GB of host memory. An unmeasured estimate puts the limit near 8 million parcels on the GPU; T-0005 replaces it with measurements. Document effective closure validity and numerical error separately.
 
 ## Speculative work kept separate
 
-Primordial Reservoir, Intergalactic Pond, Multicentric Cosmogenesis, matter–antimatter domains, alternative information propagation and emergent state spaces are open ideas, not conclusions. Do not assume cold isolated free quarks or faster-than-light signaling as standard physics. Require independently specified dynamics, causal structure and observational discriminants before promoting any variant.
+Primordial Reservoir, Intergalactic Pond, Multicentric Cosmogenesis, matter–antimatter domains, alternative information propagation and emergent state spaces are open ideas, not conclusions. The author's multi-centre idea belongs here until a variant is chosen (T-0003) and an observable is found for it (Q-0005). Do not assume cold isolated free quarks or faster-than-light signaling as standard physics. Require independently specified dynamics, causal structure and observational discriminants before promoting any variant.
 
 ## Agent workflow
 
