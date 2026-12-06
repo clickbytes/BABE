@@ -269,4 +269,35 @@ def _on_sphere(rng, radius):
             radius * cos_theta)
 
 
-GENERATORS = {"plummer": _plummer}
+def _cold_sphere(state, spec):
+    """A cold, uniform-density sphere at rest: the simplest cloud with no
+    scale of its own, used to ask whether a model with no pressure invents a
+    fragmentation scale anyway (I-0002, Q-0002). Unlike `_plummer`, nothing
+    here is drawn from a profile already in equilibrium: every parcel starts
+    at rest, so the only thing to watch is what gravity alone does to a cloud
+    that begins with no structure beyond sampling noise.
+
+    `support` is set from the mean interparticle spacing at this count and
+    radius, `radius * (1/count)**(1/3)`, and is the only softening the cloud
+    carries: a run on this generator therefore has no scale that is not
+    derived from `count` and `radius` themselves.
+    """
+    count = int(spec.get("count", 1000))
+    total_mass = float(spec.get("total_mass", 1.0))
+    radius = float(spec.get("radius", 1.0))
+    rng = random.Random(int(spec["seed"]))
+    each = total_mass / count
+    support = radius * (1.0 / count) ** (1.0 / 3.0)
+    for _ in range(count):
+        while True:
+            x = rng.uniform(-radius, radius)
+            y = rng.uniform(-radius, radius)
+            z = rng.uniform(-radius, radius)
+            if x * x + y * y + z * z <= radius * radius:
+                break
+        state.add(position=(x, y, z), velocity=(0.0, 0.0, 0.0), mass=each,
+                  support=support)
+    return state
+
+
+GENERATORS = {"plummer": _plummer, "cold_sphere": _cold_sphere}
