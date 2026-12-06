@@ -6,6 +6,8 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.4.0 (2026-12-06)
+
 - [neutral] **Q-0007 moves from proposed to open: three of its four gating measurements now have at least one source, and one of the three turned out not to be confirmed by the source found for it.** [I-0004](iterations/I-0004.md) reads the microwave background's isotropy and spectrum ([S-0007](sources/S-0007.md), [S-0008](sources/S-0008.md)), the current state of recession isotropy ([S-0010](sources/S-0010.md), after an earlier, disputed hemisphere-comparison result), and supernova light-curve time dilation against tired light ([S-0011](sources/S-0011.md)). The helium-and-deuterium reading sought for it, [S-0009](sources/S-0009.md), is on-topic but its own abstract page is marked "(Abridged)" and states no CMB-versus-BBN agreement figure and nothing about stellar overproduction -- reported as a gap, not smoothed into a false confirmation. Early galaxy counts (the fourth measurement) still has no source. No variant's prediction has yet been compared against any of these; that comparison, the larger part of what Q-0007 asks for, is left for its own iteration.
 
 ## 0.3.0 (2026-12-06)
