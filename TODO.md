@@ -23,4 +23,4 @@ Nothing.
 
 ## Closed
 
-5 done, 1 superseded.
+6 done, 1 superseded.
