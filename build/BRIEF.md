@@ -8,13 +8,13 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 | | |
 | --- | --- |
-| Claims | 24: 6 assumed, 1 computed, 16 open, 1 refuted |
+| Claims | 25: 6 assumed, 2 computed, 16 open, 1 refuted |
 | Questions | 6 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 2: 1 running, 1 closed |
+| Iterations | 2: 2 closed |
 | Sources | 4: 4 abstract |
-| Open tasks | 4, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 1 against, 0 for, 17 neutral |
+| Open tasks | 5, of which 2 wait for a decision or for someone outside |
+| Changes, by the way each cut | 2 against, 0 for, 17 neutral |
 
 ## What has been overturned
 
@@ -45,12 +45,13 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 - [C-0022](../claims/C-0022.md) · assumption, assumed · A parcel in the engine's state (`engine/state.py`) represents a population of matter with a mass, a composition and kinematic state, not a single elementary particle; this is true regardless of how small a mass a scenario gives it.
 - [C-0023](../claims/C-0023.md) · assumption, assumed · Space itself expands, as the standard cosmological account has it, and the primordial field this project's idea proposes is matter distributed within that expanding space, not a static alternative to it. Carrying C-0015 or C-0016 would withdraw this assumptio…
 - [C-0024](../claims/C-0024.md) · assumption, assumed · The hot early phase described by the standard cosmological account -- the sequence from quarks through nucleosynthesis to recombination -- actually took place, and the primordial field this project's idea proposes is understood as the matter that phase left b…
+- [C-0025](../claims/C-0025.md) · computation, computed · A cold (zero initial velocity), uniform-density sphere, collapsing under Newtonian gravity alone to 0.8 of its own free-fall time, forms no reliably multi-centred structure: the number of friends-of-friends overdensities found (`analysis/collapse_centres.py`,…
 
 ## Open questions
 
 | Id | Question | Status | Needs | What would close it |
 | --- | --- | --- | --- | --- |
-| [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | proposed | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
+| [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | open | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
@@ -59,7 +60,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Iterations under way
 
-- [I-0002](../iterations/I-0002.md) · running · How many independent collapse centres does a cloud form, as a function of its size, density and temperature? · on Q-0002
+None.
 
 ## What waits for a decision or for someone outside
 

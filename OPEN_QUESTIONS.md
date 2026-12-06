@@ -6,7 +6,7 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 ## Q-0002 · How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
 
-**Status:** proposed · **Needs:** data · [record](questions/Q-0002.md)
+**Status:** open · **Needs:** data · [record](questions/Q-0002.md)
 
 **What would close it.** Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by the mass of the smallest clump that can collapse under its own gravity at that density and temperature (the Jeans mass). - The number grows with size as estimated and holds when the resolution rises: many centres are a property of the model. - The number stays at one, or changes with resolution: the single centre, or the many, is an artefact, and the idea is not supported by this model.
 

@@ -30,3 +30,4 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 | [C-0022](../claims/C-0022.md) | A parcel is a population of matter, not a single elementary particle | assumption | assumed | known | not compared |
 | [C-0023](../claims/C-0023.md) | Space expands as the standard account has it, and the primordial field is matter within that expanding space, not a replacement for it | assumption | assumed | known | not compared |
 | [C-0024](../claims/C-0024.md) | The hot early phase of the standard account took place, and the primordial field is the matter it left | assumption | assumed | known | not compared |
+| [C-0025](../claims/C-0025.md) | A cold, pressureless, uniform sphere shows no stable size-dependent fragmentation under gravity alone | computation | computed | unknown | not compared |
