@@ -8,13 +8,13 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 | | |
 | --- | --- |
-| Claims | 18: 1 computed, 16 open, 1 refuted |
-| Questions | 7 open or proposed, of 7 |
-| Decisions | 5 in force, 0 superseded |
-| Iterations | 1: 1 running |
+| Claims | 24: 6 assumed, 1 computed, 16 open, 1 refuted |
+| Questions | 6 open or proposed, of 7 |
+| Decisions | 6 in force, 0 superseded |
+| Iterations | 1: 1 closed |
 | Sources | 4: 4 abstract |
-| Open tasks | 5, of which 3 wait for a decision or for someone outside |
-| Changes, by the way each cut | 1 against, 0 for, 13 neutral |
+| Open tasks | 4, of which 2 wait for a decision or for someone outside |
+| Changes, by the way each cut | 1 against, 0 for, 14 neutral |
 
 ## What has been overturned
 
@@ -39,12 +39,17 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 - [C-0016](../claims/C-0016.md) · conjecture, open · The redshift of light from distant galaxies has a cause other than recession, so a redshift is not evidence of expansion.
 - [C-0017](../claims/C-0017.md) · computation, computed · The remnant of a first-generation star of ordinary mass cannot be the seed of the central black hole of either of the two earliest observed quasars, even accreting at the Eddington limit without interruption from the earliest time such a star could exist. The…
 - [C-0018](../claims/C-0018.md) · conjecture, open · The seed of a galaxy's central black hole was one object formed in the primordial field, but one far heavier than any first-generation star: at least about 10^4 solar masses. This is what survives of C-0009 after C-0017: the shape of the author's mechanism, o…
+- [C-0019](../claims/C-0019.md) · assumption, assumed · The region this project simulates is treated as a local patch of flat space that does not itself expand: a cloud of matter inside a fixed background, not a model of the whole Universe's geometry.
+- [C-0020](../claims/C-0020.md) · assumption, assumed · The gravitational force between two parcels in the engine's reference implementation and its plugins is Newtonian: it acts instantaneously and its magnitude falls as the inverse square of the separation, softened at short range.
+- [C-0021](../claims/C-0021.md) · assumption, assumed · No single law is assumed to hold from the quark scale to the gravitational scale. Each regime -- elementary, nuclear, atomic, chemical, thermodynamic, stellar, gravitational -- is described by its own effective law, declared with a stated range of validity, a…
+- [C-0022](../claims/C-0022.md) · assumption, assumed · A parcel in the engine's state (`engine/state.py`) represents a population of matter with a mass, a composition and kinematic state, not a single elementary particle; this is true regardless of how small a mass a scenario gives it.
+- [C-0023](../claims/C-0023.md) · assumption, assumed · Space itself expands, as the standard cosmological account has it, and the primordial field this project's idea proposes is matter distributed within that expanding space, not a static alternative to it. Carrying C-0015 or C-0016 would withdraw this assumptio…
+- [C-0024](../claims/C-0024.md) · assumption, assumed · The hot early phase described by the standard cosmological account -- the sequence from quarks through nucleosynthesis to recombination -- actually took place, and the primordial field this project's idea proposes is understood as the matter that phase left b…
 
 ## Open questions
 
 | Id | Question | Status | Needs | What would close it |
 | --- | --- | --- | --- | --- |
-| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | open | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
 | [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | proposed | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |
@@ -54,13 +59,12 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Iterations under way
 
-- [I-0001](../iterations/I-0001.md) · running · Define the initial falsifiable BABE formulation · on Q-0001
+None.
 
 ## What waits for a decision or for someone outside
 
 - [T-0001](../tasks/T-0001.md) · decide · needs author · Write the first formulation of the hypothesis and choose the question of the first iteration
 - [T-0002](../tasks/T-0002.md) · work · needs access · Import and checksum the historical GENESIS source, checkpoints and reports
-- [T-0007](../tasks/T-0007.md) · decide · needs author · Prune the primordial-field family: which variants the project carries
 
 ## Latest released changes
 

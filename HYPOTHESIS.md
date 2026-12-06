@@ -2,13 +2,13 @@
 
 **Version:** 0.1.0
 
-**Status:** a research programme, not a confirmed theory. Unpublished and not peer reviewed.
+**Status:** adopted on 2026-12-06 by [D-0006](decisions/D-0006.md), which exercised the author's explicit delegation of [T-0007](tasks/T-0007.md). A research programme, not a confirmed theory. Unpublished and not peer reviewed.
 
 This file holds the current formulation and nothing else: no number that a record holds, no history. A change to the statement below is a decision (`decisions/`) with `formulation: changed`; the version that introduced it shows it in [VERSIONS.md](VERSIONS.md). A new result that leaves the statement unchanged is recorded without that field.
 
 ## Statement
 
-BABE has two parts. Both are proposed for author review and neither is adopted.
+BABE has two parts, both adopted by [D-0006](decisions/D-0006.md).
 
 **The instrument.** BABE investigates whether local, conservation-constrained transformations of weighted matter populations can describe the evolution of matter across elementary, nuclear, atomic, chemical, thermodynamic, stellar and gravitational regimes, with observables that converge under numerical refinement.
 
@@ -16,20 +16,20 @@ BABE has two parts. Both are proposed for author review and neither is adopted.
 
 The mechanism first offered for the seed is already refuted. [C-0009](claims/C-0009.md) said the seed was the remnant of one first-generation star; a calculation on 2026-12-06 ([C-0017](claims/C-0017.md)) showed it falls short by a factor of at least about 250 for the earliest observed quasars, and [C-0018](claims/C-0018.md) now carries the restricted form, a single object of about 10^4 solar masses. That object is what the standard account already proposes, so on the seed the two accounts have converged, and this part of the idea no longer distinguishes them.
 
-The shared premise is not itself a departure from the standard account, which also has no atoms in the early state. What departs from it are the variants on how many centres there were, whether the field had a beginning, and what the observed expansion is. Those are recorded as separate claims, each with what would end it, and the wider ones stay **outside** this statement until [Q-0007](questions/Q-0007.md) says whether each can state a prediction: [C-0010](claims/C-0010.md), [C-0012](claims/C-0012.md), [C-0014](claims/C-0014.md), [C-0015](claims/C-0015.md), [C-0016](claims/C-0016.md). Which variants the project carries is the author's choice ([T-0007](tasks/T-0007.md)).
+The shared premise is not itself a departure from the standard account, which also has no atoms in the early state. What departs from it are the variants on how many centres there were, whether the field had a beginning, and what the observed expansion is. Those are recorded as separate claims, each with what would end it, and the wider ones stay **outside** this statement until [Q-0007](questions/Q-0007.md) says whether each can state a prediction: [C-0010](claims/C-0010.md), [C-0012](claims/C-0012.md), [C-0014](claims/C-0014.md), [C-0015](claims/C-0015.md), [C-0016](claims/C-0016.md). Which variants the project carries was the author's choice, exercised by explicit delegation in [D-0006](decisions/D-0006.md) ([T-0007](tasks/T-0007.md)).
 
 No part has evidence yet.
 
 ## What is assumed
 
-No assumption has been adopted as a claim record. When the formulation is adopted (Q-0001), these candidates become claims of type `assumption`, and every result names the ones it rests on:
+Each assumption is a claim record of type `assumption`, adopted alongside the formulation by [D-0006](decisions/D-0006.md). Every result names the ones it rests on:
 
-1. The simulated region is a local cloud in flat space that does not expand.
-2. Gravity is Newtonian and acts at once at any distance.
-3. Each regime is described by an effective law with a stated range of validity. No single law from quarks to gravity is assumed.
-4. A parcel is a population of matter, not a particle.
-5. Space expands, as the standard account has it, and the primordial field of the idea is matter within an expanding space rather than a replacement for it. Carrying [C-0015](claims/C-0015.md) or [C-0016](claims/C-0016.md) would withdraw this assumption, and then the burden of [Q-0007](questions/Q-0007.md) falls on the formulation itself.
-6. The hot early phase of the standard account took place, and the field is the matter it left.
+1. [C-0019](claims/C-0019.md) — the simulated region is a local cloud in flat space that does not expand.
+2. [C-0020](claims/C-0020.md) — gravity is Newtonian and acts at once at any distance.
+3. [C-0021](claims/C-0021.md) — each regime is described by an effective law with a stated range of validity. No single law from quarks to gravity is assumed.
+4. [C-0022](claims/C-0022.md) — a parcel is a population of matter, not a particle.
+5. [C-0023](claims/C-0023.md) — space expands, as the standard account has it, and the primordial field of the idea is matter within an expanding space rather than a replacement for it. Carrying [C-0015](claims/C-0015.md) or [C-0016](claims/C-0016.md) would withdraw this assumption, and then the burden of [Q-0007](questions/Q-0007.md) falls on the formulation itself.
+6. [C-0024](claims/C-0024.md) — the hot early phase of the standard account took place, and the field is the matter it left.
 
 ## What would refute it
 
@@ -67,7 +67,7 @@ What the simulator can reach: C-0001 to C-0007, C-0013, and the mechanism of C-0
 
 ## What remains
 
-1. Q-0001: adopt or change this formulation. Which variants of the family are carried is the author's choice ([T-0007](tasks/T-0007.md)). Adoption is a decision record, with the assumptions above recorded as claims. The adoption should take account of the refutation of C-0009: one mechanism of the idea has already been removed by arithmetic, before the simulator exists.
+1. ~~Q-0001: adopt or change this formulation.~~ Answered 2026-12-06 by [D-0006](decisions/D-0006.md), which carried the refutation of C-0009 into the choice: C-0018's restricted form is carried in its place.
 2. Q-0007: for each variant outside the statement, whether it can state a prediction for the recession of galaxies, the microwave background, the light elements and the early galaxy counts. It needs reading, not the simulator.
 3. Audit and reproduce the historical GENESIS material before accepting its results (T-0002).
 4. Specify the engine and the plugin contract (T-0004; the draft is in [docs/ENGINE.md](docs/ENGINE.md)). The GPU backend is measured (T-0005).
