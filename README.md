@@ -23,7 +23,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.3.0**, released 2026-12-06.
+**Version 0.4.0**, in progress, draft: this is not a release. The last released version is 0.3.0, on 2026-12-06.
 
 ## What is happening now
 
@@ -31,9 +31,10 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
   - Question: [Q-0004](questions/Q-0004.md) Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?
   - Decision: **Q-0004 is answered: no, not for an ordinary first-generation star, under either reading found.** C-0017 stands, its two live alternative explanations are now sourced rather than remembered, and both still leave the shortfall open rather…
   - Direction of its changes: neutral
-- Recommended next: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
+- Under way: [I-0004](iterations/I-0004.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them? · running · on the branch `version/0.4`
+- Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Needs: data
-  - To be worked on the branch `version/0.4`
+  - To be worked on the branch `version/0.5`
 
 ## What has been overturned
 
