@@ -50,6 +50,11 @@ MANIFEST = {
         # The opening angle. A node is summarised when its side divided by the
         # distance to it is below this. Smaller is more accurate and slower.
         "theta": 0.5,
+        # 1 keeps the monopole alone; 2 adds the quadrupole. The quadrupole
+        # costs more arithmetic per summarised node and far less error, so at a
+        # fixed error it allows a wider angle and fewer nodes. Which of those
+        # wins is measured in analysis/tree_accuracy.py, not assumed.
+        "order": 2,
         # How many parcels a leaf may hold before it is split. This trades the
         # depth of the tree against the length of the direct lists in the leaves,
         # and it does not affect the answer, only the cost.
@@ -74,6 +79,7 @@ class _Node:
     """One cube of the tree. Written with slots because there are many of them."""
 
     __slots__ = ("cx", "cy", "cz", "half", "mass", "mx", "my", "mz",
+                 "qxx", "qxy", "qxz", "qyy", "qyz", "qzz",
                  "children", "bodies")
 
     def __init__(self, cx, cy, cz, half):
@@ -81,6 +87,11 @@ class _Node:
         self.half = half
         self.mass = 0.0
         self.mx = self.my = self.mz = 0.0   # centre of mass
+        # The quadrupole tensor about this node's own centre of mass, symmetric
+        # and traceless: Q_ij = sum_k m_k (3 x_i x_j - |x|^2 delta_ij). Six
+        # numbers, because Q_ij = Q_ji.
+        self.qxx = self.qxy = self.qxz = 0.0
+        self.qyy = self.qyz = self.qzz = 0.0
         self.children = None
         self.bodies = None
 
@@ -148,6 +159,34 @@ def _fill(node, indices, positions, mass, leaf_size):
         node.mx = math.fsum(terms_x) / node.mass
         node.my = math.fsum(terms_y) / node.mass
         node.mz = math.fsum(terms_z) / node.mass
+    _shift_quadrupoles(node)
+
+
+def _shift_quadrupoles(node):
+    """Combine the children's quadrupoles into the parent's, about the parent's
+    centre of mass.
+
+    A child's own tensor is about the child's centre of mass, so moving it to the
+    parent's adds the child treated as a point mass at its offset. The cross
+    terms vanish exactly because a child's mass is centred on its own centre of
+    mass, which is what makes this a sum and not a re-derivation from the
+    parcels.
+    """
+    qxx = qxy = qxz = qyy = qyz = qzz = 0.0
+    for child in node.children:
+        dx = child.mx - node.mx
+        dy = child.my - node.my
+        dz = child.mz - node.mz
+        d2 = dx * dx + dy * dy + dz * dz
+        m = child.mass
+        qxx += child.qxx + m * (3.0 * dx * dx - d2)
+        qyy += child.qyy + m * (3.0 * dy * dy - d2)
+        qzz += child.qzz + m * (3.0 * dz * dz - d2)
+        qxy += child.qxy + m * 3.0 * dx * dy
+        qxz += child.qxz + m * 3.0 * dx * dz
+        qyz += child.qyz + m * 3.0 * dy * dz
+    node.qxx, node.qyy, node.qzz = qxx, qyy, qzz
+    node.qxy, node.qxz, node.qyz = qxy, qxz, qyz
 
 
 def _sum_leaf(node, indices, positions, mass):
@@ -156,6 +195,25 @@ def _sum_leaf(node, indices, positions, mass):
         node.mx = math.fsum(mass[i] * positions[i][0] for i in indices) / node.mass
         node.my = math.fsum(mass[i] * positions[i][1] for i in indices) / node.mass
         node.mz = math.fsum(mass[i] * positions[i][2] for i in indices) / node.mass
+    terms = {k: [] for k in ("xx", "xy", "xz", "yy", "yz", "zz")}
+    for i in indices:
+        dx = positions[i][0] - node.mx
+        dy = positions[i][1] - node.my
+        dz = positions[i][2] - node.mz
+        d2 = dx * dx + dy * dy + dz * dz
+        m = mass[i]
+        terms["xx"].append(m * (3.0 * dx * dx - d2))
+        terms["yy"].append(m * (3.0 * dy * dy - d2))
+        terms["zz"].append(m * (3.0 * dz * dz - d2))
+        terms["xy"].append(m * 3.0 * dx * dy)
+        terms["xz"].append(m * 3.0 * dx * dz)
+        terms["yz"].append(m * 3.0 * dy * dz)
+    node.qxx = math.fsum(terms["xx"])
+    node.qyy = math.fsum(terms["yy"])
+    node.qzz = math.fsum(terms["zz"])
+    node.qxy = math.fsum(terms["xy"])
+    node.qxz = math.fsum(terms["xz"])
+    node.qyz = math.fsum(terms["yz"])
 
 
 def contribute(view, parameters, active=None):
@@ -166,6 +224,13 @@ def contribute(view, parameters, active=None):
     if theta < 0.0:
         raise ValueError("the opening angle cannot be negative")
     leaf_size = max(1, int(parameters["leaf_size"]))
+    order = parameters["order"]
+    # Not int(order): truncating would turn a scenario that asked for 2.5 into one
+    # that silently ran at 2, and a scenario is meant to say what it means.
+    if order not in (1, 2) or isinstance(order, bool) or order != int(order):
+        raise ValueError("order is 1 for the monopole alone or 2 with the quadrupole, "
+                         "not %r" % (parameters["order"],))
+    order = int(order)
 
     positions = [view.position(i) for i in range(n)]
     mass = view.mass
@@ -179,7 +244,7 @@ def contribute(view, parameters, active=None):
 
     wanted = range(n) if active is None else active
     for i in wanted:
-        sx, sy, sz, sphi, did = _walk(root, i, positions, mass, g, e2, theta)
+        sx, sy, sz, sphi, did = _walk(root, i, positions, mass, g, e2, theta, order)
         ax[i], ay[i], az[i], phi[i] = sx, sy, sz, sphi
         work += did
 
@@ -192,7 +257,7 @@ def contribute(view, parameters, active=None):
         terms = []
         for i in range(n):
             if phi[i] == 0.0 and i not in set(wanted):
-                _, _, _, p, did = _walk(root, i, positions, mass, g, e2, theta)
+                _, _, _, p, did = _walk(root, i, positions, mass, g, e2, theta, order)
                 work += did
                 terms.append(mass[i] * p)
             else:
@@ -203,7 +268,7 @@ def contribute(view, parameters, active=None):
                         work=work)
 
 
-def _walk(root, i, positions, mass, g, e2, theta):
+def _walk(root, i, positions, mass, g, e2, theta, order=2):
     """The force and potential on parcel i, and how many interactions it took."""
     xi, yi, zi = positions[i]
     sx = sy = sz = sphi = 0.0
@@ -246,11 +311,27 @@ def _walk(root, i, positions, mass, g, e2, theta):
         if r2 > 0.0 and theta > 0.0 and (side * side) < theta * theta * r2:
             rr = r2 + e2
             inv = 1.0 / math.sqrt(rr)
-            f = g * node.mass * inv * inv * inv
+            inv3 = inv * inv * inv
+            f = g * node.mass * inv3
             sx += f * dx
             sy += f * dy
             sz += f * dz
             sphi -= g * node.mass * inv
+            if order >= 2:
+                # The quadrupole, with d the vector from the parcel to the node's
+                # centre of mass. The sign convention was checked against the
+                # exact expansion for two masses on an axis, where the correction
+                # must make the force stronger by 3 a^2 / R^2.
+                qdx = node.qxx * dx + node.qxy * dy + node.qxz * dz
+                qdy = node.qxy * dx + node.qyy * dy + node.qyz * dz
+                qdz = node.qxz * dx + node.qyz * dy + node.qzz * dz
+                s = qdx * dx + qdy * dy + qdz * dz
+                inv5 = inv3 * inv * inv
+                inv7 = inv5 * inv * inv
+                sx += g * (-qdx * inv5 + 2.5 * s * dx * inv7)
+                sy += g * (-qdy * inv5 + 2.5 * s * dy * inv7)
+                sz += g * (-qdz * inv5 + 2.5 * s * dz * inv7)
+                sphi -= 0.5 * g * s * inv5
             work += 1
         else:
             stack.extend(node.children)

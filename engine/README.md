@@ -88,10 +88,21 @@ physical system, so that difference is the price of
 price to be *present*: a run that showed none would mean the levels were being
 ignored.
 
-**The tree's error falls as the cube of the opening angle, not the square.** The
-expansion is taken about each node's centre of mass, which makes the dipole term
-vanish and leaves the quadrupole leading. Measured: 7 to 9 times less error for
-each halving of the angle, against 4 for a square law and 8 for a cube.
+**The tree's error falls as the cube of the opening angle with the monopole
+alone, and as the fourth power with the quadrupole.** The expansion is taken
+about each node's centre of mass, which makes the dipole term vanish: the
+monopole then leaves the quadrupole leading, and carrying the quadrupole leaves
+the octupole. Measured, for each halving of the angle: 7.4 and 8.2 times less
+error against 8 expected, and 12.3 and 15.3 against 16.
+
+**A better multipole order is a poor way to buy speed, and the measurement says
+so.** At a fixed error of 10^-3 the quadrupole tolerates an angle of 0.50 where
+the monopole needs 0.35, which is worth only 1.15 times fewer interactions at 512
+parcels. It was estimated at about three before measuring. The gain grows with
+the cloud, to 1.67 at 4 096, because in a shallow tree most of the work is
+already direct pairs inside leaves and no multipole order touches those. Above an
+angle of about 1.5 the quadrupole stops helping altogether and is slightly worse,
+because the expansion is not converging there.
 
 ## What it does not do
 
