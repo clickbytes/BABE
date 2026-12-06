@@ -9,9 +9,11 @@ BABE has two parts. Both are proposed for author review and neither is adopted.
 
 **The instrument.** BABE investigates whether local, conservation-constrained transformations of weighted matter populations can describe the evolution of matter across elementary, nuclear, atomic, chemical, thermodynamic, stellar and gravitational regimes, with observables that converge under numerical refinement.
 
-**The idea it is built to test.** The author proposes that the primordial field was very large, large enough for many first stars to form in it independently, and that these first stars seeded the galaxies: each first supernova led to one galaxy, possibly through the black hole it left behind. In the form proposed here the hot early phase of standard cosmology is kept, and the idea says only how galaxies were seeded. The wider forms, in which the field replaces that phase or the observed Universe is one region among many, are kept outside the formulation as open ideas.
+**The idea it is built to test.** The author proposes a primordial field holding only subatomic matter, with no atoms, out of which matter formed as it cooled ([C-0011](claims/C-0011.md)). The field was large enough that matter gathered at many places independently, and the first stars that formed there seeded the galaxies ([C-0007](claims/C-0007.md), [C-0008](claims/C-0008.md), [C-0009](claims/C-0009.md)), with matter cycling through more than one generation of centres ([C-0013](claims/C-0013.md)).
 
-No part has evidence yet. Each is recorded as a claim together with what would end it.
+The shared premise is not itself a departure from the standard account, which also has no atoms in the early state. What departs from it are the variants on how many centres there were, whether the field had a beginning, and what the observed expansion is. Those are recorded as separate claims, each with what would end it, and the wider ones stay **outside** this statement until [Q-0007](questions/Q-0007.md) says whether each can state a prediction: [C-0010](claims/C-0010.md), [C-0012](claims/C-0012.md), [C-0014](claims/C-0014.md), [C-0015](claims/C-0015.md), [C-0016](claims/C-0016.md). Which variants the project carries is the author's choice ([T-0007](tasks/T-0007.md)).
+
+No part has evidence yet.
 
 The full formulation, with what is assumed and what would refute it, is in [`HYPOTHESIS.md`](HYPOTHESIS.md).
 
@@ -23,7 +25,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 - No iteration has been closed yet.
 - Under way: [I-0001](iterations/I-0001.md) Define the initial falsifiable BABE formulation · running · on the branch `version/0.1`
-- Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+- Recommended next: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
   - Needs: data
   - To be worked on the branch `version/0.2`
 
@@ -33,7 +35,7 @@ Nothing has been refuted yet.
 
 ## What stands
 
-10 claims stand: 10 open.
+16 claims stand: 16 open.
 
 No claim is derived yet.
 
@@ -47,14 +49,20 @@ No claim is derived yet.
 - [C-0008](claims/C-0008.md) · conjecture, open · Each supernova of a first-generation star leads to the formation of one galaxy.
 - [C-0009](claims/C-0009.md) · conjecture, open · The central black hole of a galaxy grew from the remnant of one first-generation star, and the galaxy gathered around it.
 - [C-0010](claims/C-0010.md) · conjecture, open · The region observed as the Universe is one of many comparable regions of a larger primordial field.
+- [C-0011](claims/C-0011.md) · conjecture, open · The early state of the region now observed held only subatomic constituents, with no atoms and no nuclei.
+- [C-0012](claims/C-0012.md) · conjecture, open · The primordial field had no beginning.
+- [C-0013](claims/C-0013.md) · conjecture, open · Matter in the field passes through more than one cycle: centres form and ignite, return their matter when they end, and later centres form from the enriched remains.
+- [C-0014](claims/C-0014.md) · conjecture, open · What is called the Big Bang was a local event at a scale far above a stellar one, of the same kind as the ignition or collapse of a centre, rather than an event involving all of space.
+- [C-0015](claims/C-0015.md) · conjecture, open · The observed recession of distant galaxies is the motion of matter away from a local centre, and space itself does not expand.
+- [C-0016](claims/C-0016.md) · conjecture, open · The redshift of light from distant galaxies has a cause other than recession, so a redshift is not evidence of expansion.
 
 ## What is open, and who has to move it
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0004 Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>T-0004 Specify the engine-plugin contract and the scenario file format<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
+| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0004 Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them?<br>T-0004 Specify the engine-plugin contract and the scenario file format<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
 | access | T-0002 Import and checksum the historical GENESIS source, checkpoints and reports |
-| author | Q-0001 What is the hypothesis, stated so that an observation could refute it?<br>T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration<br>T-0003 Choose the variant of the multi-centre hypothesis |
+| author | Q-0001 What is the hypothesis, stated so that an observation could refute it?<br>T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration<br>T-0007 Prune the primordial-field family: which variants the project carries |
 
 ## Recent versions
 

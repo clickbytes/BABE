@@ -18,6 +18,7 @@ The instrument comes first. The idea is then examined in the order in which its 
 | Q-0004 | whether the remnant of a first star can grow into the seed of a galaxy |
 | Q-0005 | whether any observation tells the idea from the standard account |
 | Q-0006 | whether similarity between levels is more than chance |
+| Q-0007 | which variants of the family can state a prediction at all |
 
 The claims these questions test are C-0007 to C-0010. The claims of the instrument itself are C-0001 to C-0006. Each question can end against the idea, and that is a result. What the simulator cannot do stays stated: it models a local cloud, not an expanding space, so statements about the whole Universe are outside it.
 
@@ -100,7 +101,9 @@ Initial benchmark levels: 360 (legacy), 4096, 16384, 65536 parcels; larger nativ
 
 ## Speculative work kept separate
 
-Primordial Reservoir, Intergalactic Pond, Multicentric Cosmogenesis, matter–antimatter domains, alternative information propagation and emergent state spaces are open ideas, not conclusions. The author's multi-centre idea belongs here until a variant is chosen (T-0003) and an observable is found for it (Q-0005). Do not assume cold isolated free quarks or faster-than-light signaling as standard physics. Require independently specified dynamics, causal structure and observational discriminants before promoting any variant.
+Primordial Reservoir, Intergalactic Pond, Multicentric Cosmogenesis, matter–antimatter domains, alternative information propagation and emergent state spaces are open ideas, not conclusions.
+
+The author's primordial-field family belongs here, and is now recorded claim by claim rather than described. Its shared premise, only subatomic matter at first (C-0011), is the standard sequence and separates the family from nothing. The variants the simulator can reach are C-0007, C-0008, C-0009 and C-0013. The variants about the whole Universe are outside the formulation until Q-0007 says whether each can state a prediction: a field with no beginning (C-0012), the Big Bang as a local event (C-0014), expansion as local motion (C-0015), a redshift with another cause (C-0016), and the observed Universe as one region among many (C-0010). Which are carried is the author's choice (T-0007). The last two are the most exposed to measurement, and that is their value: they can be ended quickly. Do not assume cold isolated free quarks or faster-than-light signaling as standard physics. Require independently specified dynamics, causal structure and observational discriminants before promoting any variant.
 
 ## Agent workflow
 
