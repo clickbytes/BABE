@@ -538,6 +538,86 @@ class TheReferenceLimit(unittest.TestCase):
                 gravity_tree.contribute(view, params_for(gravity_tree, order=bad), None)
 
 
+class PerParcelSoftening(unittest.TestCase):
+    """`support`, state version 2's own field for "the size over which the
+    parcel is spread," now reaches the force law. Both gravity plugins combine
+    it with the scenario-wide floor in quadrature: e_ij^2 = softening^2 +
+    support_i^2 + support_j^2."""
+
+    def two_parcels(self, support_a, support_b, softening=0.0):
+        return Scenario({
+            "name": "soft", "cell_size": 4.0,
+            "plugins": [{"module": "engine.plugins.gravity_newton",
+                         "parameters": {"G": 1.0, "softening": softening}}],
+            "parcels": [
+                {"position": (0.0, 0.0, 0.0), "mass": 1.0, "support": support_a},
+                {"position": (1.0, 0.0, 0.0), "mass": 1.0, "support": support_b},
+            ],
+        }).state()
+
+    def test_the_combination_matches_the_formula_exactly(self):
+        state = self.two_parcels(support_a=0.3, support_b=0.4, softening=0.1)
+        got = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.1}, None)
+        e2 = 0.1 ** 2 + 0.3 ** 2 + 0.4 ** 2
+        expected = 1.0 / math.sqrt(1.0 + e2) ** 3
+        self.assertAlmostEqual(got.acceleration[0][0], expected, places=12)
+
+    def test_support_zero_everywhere_is_unchanged_from_before(self):
+        state = self.two_parcels(support_a=0.0, support_b=0.0, softening=0.05)
+        got = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.05}, None)
+        expected = 1.0 / math.sqrt(1.0 + 0.05 ** 2) ** 3
+        self.assertAlmostEqual(got.acceleration[0][0], expected, places=12)
+
+    def test_more_support_softens_the_force(self):
+        soft = self.two_parcels(support_a=0.5, support_b=0.0)
+        bare = self.two_parcels(support_a=0.0, support_b=0.0)
+        a_soft = gravity_newton.contribute(
+            View(soft, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.0}, None).acceleration[0][0]
+        a_bare = gravity_newton.contribute(
+            View(bare, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.0}, None).acceleration[0][0]
+        self.assertLess(a_soft, a_bare)
+
+    def test_the_tree_at_zero_angle_matches_direct_summation_with_support(self):
+        """The reference-limit test, repeated with nonzero support: the tree's
+        node-level support aggregate must not change the exact limit, at any
+        group size."""
+        rng = random.Random(20261206)
+        parcels = [{"position": (rng.uniform(-2, 2), rng.uniform(-2, 2),
+                                  rng.uniform(-2, 2)),
+                    "mass": rng.uniform(0.5, 1.5),
+                    "support": rng.uniform(0.0, 0.2)} for _ in range(48)]
+        state = Scenario({"name": "soft_tree", "cell_size": 5.0,
+                          "plugins": [{"module": "engine.plugins.gravity_newton"}],
+                          "parcels": parcels}).state()
+        direct = gravity_newton.contribute(
+            View(state, gravity_newton.MANIFEST["reads"], "direct"),
+            {"G": 1.0, "softening": 0.03}, None)
+        for group_size in (0, 4):
+            with self.subTest(group_size=group_size):
+                tree = gravity_tree.contribute(
+                    View(state, gravity_tree.MANIFEST["reads"], "tree"),
+                    {"G": 1.0, "softening": 0.03, "theta": 0.0, "order": 2,
+                     "leaf_size": 8, "group_size": group_size}, None)
+                for a, b in zip(direct.acceleration, tree.acceleration):
+                    for got, wanted in zip(a, b):
+                        self.assertAlmostEqual(got, wanted, places=10)
+
+    def test_a_node_carries_its_most_spread_out_members_support(self):
+        """Internal, but this is the property the docstrings above promise: a
+        node's support2 is the max over its own members, not a sum or mean."""
+        positions = [(0.0, 0.0, 0.0), (0.01, 0.0, 0.0), (0.02, 0.0, 0.0)]
+        mass = [1.0, 1.0, 1.0]
+        support2 = [0.01, 0.25, 0.04]
+        root = gravity_tree.build(positions, mass, support2, leaf_size=8)
+        self.assertEqual(root.support2, 0.25)
+
+
 class GroupWalks(unittest.TestCase):
     """Walking the tree once for a group of parcels rather than once for each.
 

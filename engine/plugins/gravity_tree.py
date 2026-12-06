@@ -31,6 +31,17 @@ What it does **not** do, and the engine must not pretend otherwise: the potentia
 energy it reports is as approximate as the force. A ledger fed from this plugin
 measures the drift of the approximated system. That is the right thing to
 measure, and it is not a check of the law.
+
+**Softening is per-parcel here too, the same combination `gravity_newton` uses**
+(`e_ij^2 = softening^2 + support_i^2 + support_j^2`), extended to a summarised
+node: a node holds a group, not one parcel, so it carries the *largest* support
+among its own members, built up alongside its mass and centre of mass at tree
+build time. A node opened as one point mass is then softened by at least as
+much as its most spread-out member -- never less -- which keeps a group's
+summarised force no sharper than a per-parcel walk could have made it, in the
+same spirit as `_extent`'s conservative radius for a group walk's opening
+criterion. At `support = 0` everywhere this is exactly the single scenario-wide
+`softening` the plugin always had.
 """
 
 import math
@@ -42,7 +53,7 @@ MANIFEST = {
     "version": "1",
     "regime": "gravitational",
     "state_version": 2,
-    "reads": ("cell", "offset", "mass"),
+    "reads": ("cell", "offset", "mass", "support"),
     "contributes": ("acceleration", "potential_energy"),
     "parameters": {
         "G": 1.0,
@@ -84,7 +95,7 @@ class _Node:
 
     __slots__ = ("cx", "cy", "cz", "half", "mass", "mx", "my", "mz",
                  "qxx", "qxy", "qxz", "qyy", "qyz", "qzz",
-                 "children", "bodies")
+                 "support2", "children", "bodies")
 
     def __init__(self, cx, cy, cz, half):
         self.cx, self.cy, self.cz = cx, cy, cz
@@ -96,11 +107,15 @@ class _Node:
         # numbers, because Q_ij = Q_ji.
         self.qxx = self.qxy = self.qxz = 0.0
         self.qyy = self.qyz = self.qzz = 0.0
+        # The largest support^2 among this node's own members. Not summed or
+        # averaged: a group opened as one point must be softened by at least as
+        # much as its most spread-out member, never less.
+        self.support2 = 0.0
         self.children = None
         self.bodies = None
 
 
-def build(positions, mass, leaf_size):
+def build(positions, mass, support2, leaf_size):
     """Put the parcels in a tree and return its root.
 
     The root cube is the smallest cube that holds every parcel, widened a little
@@ -118,15 +133,15 @@ def build(positions, mass, leaf_size):
     half = 0.5 * max(max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs))
     half = half * 1.000001 if half > 0.0 else 1.0
     root = _Node(cx, cy, cz, half)
-    _fill(root, list(range(n)), positions, mass, leaf_size)
+    _fill(root, list(range(n)), positions, mass, support2, leaf_size)
     return root
 
 
-def _fill(node, indices, positions, mass, leaf_size):
+def _fill(node, indices, positions, mass, support2, leaf_size):
     """Split a node until its parts are small enough, then sum masses upward."""
     if len(indices) <= leaf_size or node.half <= 0.0:
         node.bodies = indices
-        _sum_leaf(node, indices, positions, mass)
+        _sum_leaf(node, indices, positions, mass, support2)
         return
     octants = [[] for _ in range(8)]
     for i in indices:
@@ -140,7 +155,7 @@ def _fill(node, indices, positions, mass, leaf_size):
     # so the node becomes a leaf and the direct sum handles it.
     if max(len(o) for o in octants) == len(indices):
         node.bodies = indices
-        _sum_leaf(node, indices, positions, mass)
+        _sum_leaf(node, indices, positions, mass, support2)
         return
     quarter = 0.5 * node.half
     node.children = []
@@ -152,7 +167,7 @@ def _fill(node, indices, positions, mass, leaf_size):
                       node.cy + (quarter if k & 2 else -quarter),
                       node.cz + (quarter if k & 4 else -quarter),
                       quarter)
-        _fill(child, part, positions, mass, leaf_size)
+        _fill(child, part, positions, mass, support2, leaf_size)
         node.children.append(child)
         terms_m.append(child.mass)
         terms_x.append(child.mass * child.mx)
@@ -163,6 +178,7 @@ def _fill(node, indices, positions, mass, leaf_size):
         node.mx = math.fsum(terms_x) / node.mass
         node.my = math.fsum(terms_y) / node.mass
         node.mz = math.fsum(terms_z) / node.mass
+    node.support2 = max(child.support2 for child in node.children)
     _shift_quadrupoles(node)
 
 
@@ -193,8 +209,9 @@ def _shift_quadrupoles(node):
     node.qxy, node.qxz, node.qyz = qxy, qxz, qyz
 
 
-def _sum_leaf(node, indices, positions, mass):
+def _sum_leaf(node, indices, positions, mass, support2):
     node.mass = math.fsum(mass[i] for i in indices)
+    node.support2 = max(support2[i] for i in indices)
     if node.mass > 0.0:
         node.mx = math.fsum(mass[i] * positions[i][0] for i in indices) / node.mass
         node.my = math.fsum(mass[i] * positions[i][1] for i in indices) / node.mass
@@ -281,7 +298,7 @@ def _extent(members, positions):
 def contribute(view, parameters, active=None):
     n = len(view)
     g = float(parameters["G"])
-    e2 = float(parameters["softening"]) ** 2
+    floor2 = float(parameters["softening"]) ** 2
     theta = float(parameters["theta"])
     if theta < 0.0:
         raise ValueError("the opening angle cannot be negative")
@@ -300,7 +317,8 @@ def contribute(view, parameters, active=None):
 
     positions = [view.position(i) for i in range(n)]
     mass = view.mass
-    root = build(positions, mass, leaf_size)
+    support2 = [s * s for s in view.support]
+    root = build(positions, mass, support2, leaf_size)
 
     ax = [0.0] * n
     ay = [0.0] * n
@@ -310,12 +328,12 @@ def contribute(view, parameters, active=None):
 
     wanted = range(n) if active is None else active
     if group_size > 0:
-        work, visits = _group_walks(root, wanted, positions, mass, g, e2, theta,
-                                    order, group_size, ax, ay, az, phi)
+        work, visits = _group_walks(root, wanted, positions, mass, support2, g,
+                                    floor2, theta, order, group_size, ax, ay, az, phi)
     else:
         for i in wanted:
-            sx, sy, sz, sphi, did, saw = _walk(root, i, positions, mass, g, e2,
-                                               theta, order)
+            sx, sy, sz, sphi, did, saw = _walk(root, i, positions, mass, support2,
+                                               g, floor2, theta, order)
             ax[i], ay[i], az[i], phi[i] = sx, sy, sz, sphi
             work += did
             visits += saw
@@ -335,8 +353,8 @@ def contribute(view, parameters, active=None):
                         work=work, visits=visits)
 
 
-def _group_walks(root, wanted, positions, mass, g, e2, theta, order, group_size,
-                 ax, ay, az, phi):
+def _group_walks(root, wanted, positions, mass, support2, g, floor2, theta,
+                 order, group_size, ax, ay, az, phi):
     """Walk the tree once for each group, then apply the list to every member
     of the group that was actually asked about.
 
@@ -366,12 +384,14 @@ def _group_walks(root, wanted, positions, mass, g, e2, theta, order, group_size,
         visits += saw
         for i in active_members:
             xi, yi, zi = positions[i]
+            e2_i = floor2 + support2[i]
             sx = sy = sz = sphi = 0.0
             for node in nodes:
                 dx = node.mx - xi
                 dy = node.my - yi
                 dz = node.mz - zi
-                fx, fy, fz, p = _multipole(node, dx, dy, dz, g, e2, order)
+                fx, fy, fz, p = _multipole(node, dx, dy, dz, g,
+                                           e2_i + node.support2, order)
                 sx += fx
                 sy += fy
                 sz += fz
@@ -381,11 +401,12 @@ def _group_walks(root, wanted, positions, mass, g, e2, theta, order, group_size,
                     continue
                 xj, yj, zj = positions[j]
                 ddx, ddy, ddz = xj - xi, yj - yi, zj - zi
-                rr = ddx * ddx + ddy * ddy + ddz * ddz + e2
+                rr = ddx * ddx + ddy * ddy + ddz * ddz + e2_i + support2[j]
                 if rr == 0.0:
                     raise ZeroDivisionError(
-                        "parcels %d and %d are at the same point and softening is "
-                        "zero; the law has no value there" % (i, j))
+                        "parcels %d and %d are at the same point and their "
+                        "combined softening is zero; the law has no value there"
+                        % (i, j))
                 inv = 1.0 / math.sqrt(rr)
                 f = g * mass[j] * inv * inv * inv
                 sx += f * ddx
@@ -451,10 +472,11 @@ def _multipole(node, dx, dy, dz, g, e2, order):
     return fx, fy, fz, p
 
 
-def _walk(root, i, positions, mass, g, e2, theta, order=2):
+def _walk(root, i, positions, mass, support2, g, floor2, theta, order=2):
     """The force and potential on parcel i, what it cost in interactions, and
     how many nodes had to be examined to decide them."""
     xi, yi, zi = positions[i]
+    e2_i = floor2 + support2[i]
     sx = sy = sz = sphi = 0.0
     work = visits = 0
     stack = [root] if root is not None else []
@@ -476,11 +498,12 @@ def _walk(root, i, positions, mass, g, e2, theta, order=2):
                     continue
                 xj, yj, zj = positions[j]
                 ddx, ddy, ddz = xj - xi, yj - yi, zj - zi
-                rr = ddx * ddx + ddy * ddy + ddz * ddz + e2
+                rr = ddx * ddx + ddy * ddy + ddz * ddz + e2_i + support2[j]
                 if rr == 0.0:
                     raise ZeroDivisionError(
-                        "parcels %d and %d are at the same point and softening is "
-                        "zero; the law has no value there" % (i, j))
+                        "parcels %d and %d are at the same point and their "
+                        "combined softening is zero; the law has no value there"
+                        % (i, j))
                 inv = 1.0 / math.sqrt(rr)
                 f = g * mass[j] * inv * inv * inv
                 sx += f * ddx
@@ -497,7 +520,7 @@ def _walk(root, i, positions, mass, g, e2, theta, order=2):
             # The sign convention of the quadrupole was checked against the exact
             # expansion for two masses on an axis, where the correction must make
             # the force stronger by 3 a^2 / R^2.
-            fx, fy, fz, p = _multipole(node, dx, dy, dz, g, e2, order)
+            fx, fy, fz, p = _multipole(node, dx, dy, dz, g, e2_i + node.support2, order)
             sx += fx
             sy += fy
             sz += fz
