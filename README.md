@@ -23,17 +23,17 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.3.0**, released 2026-12-06.
+**Version 0.4.0**, released 2026-12-06.
 
 ## What is happening now
 
-- Last closed iteration: [I-0003](iterations/I-0003.md) Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?
-  - Question: [Q-0004](questions/Q-0004.md) Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?
-  - Decision: **Q-0004 is answered: no, not for an ordinary first-generation star, under either reading found.** C-0017 stands, its two live alternative explanations are now sourced rather than remembered, and both still leave the shortfall open rather…
+- Last closed iteration: [I-0004](iterations/I-0004.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
+  - Question: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
+  - Decision: **No claim recorded, and Q-0007 is not answered.** This iteration moved sourcing forward on three of four measurements, but did not attempt the variant-by-variant comparison Q-0007's own closing condition requires, and one of the three rea…
   - Direction of its changes: neutral
 - Recommended next: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
   - Needs: data
-  - To be worked on the branch `version/0.4`
+  - To be worked on the branch `version/0.5`
 
 ## What has been overturned
 
@@ -84,6 +84,7 @@ No claim is derived yet.
 
 | Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.4.0 | 2026-12-06 | [I-0004](iterations/I-0004.md) | Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | **No claim recorded, and Q-0007 is not answered.** This iteration moved sourcing forward on three of four measurements, but did not attempt the variant-by-variant comparison Q-0007's own closing condition requires, and one of the three rea… | no | neutral | [v0.4.0](https://github.com/clickbytes/BABE/tree/v0.4.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.4.0) |
 | 0.3.0 | 2026-12-06 | [I-0003](iterations/I-0003.md) | Q-0004 Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | **Q-0004 is answered: no, not for an ordinary first-generation star, under either reading found.** C-0017 stands, its two live alternative explanations are now sourced rather than remembered, and both still leave the shortfall open rather… | no | neutral | [v0.3.0](https://github.com/clickbytes/BABE/tree/v0.3.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.3.0) |
 | 0.2.0 | 2026-12-06 | [I-0002](iterations/I-0002.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | No decision record: no part of HYPOTHESIS.md's formulation changes. | no | against | [v0.2.0](https://github.com/clickbytes/BABE/tree/v0.2.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.2.0) |
 | 0.1.0 | 2026-12-06 | [I-0001](iterations/I-0001.md) | Q-0001 What is the hypothesis, stated so that an observation could refute it? | D-0006: the author explicitly delegated the choice of T-0007 to this project's recommendation. | yes | against | [v0.1.0](https://github.com/clickbytes/BABE/tree/v0.1.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.1.0) |

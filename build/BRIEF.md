@@ -2,7 +2,7 @@
 
 # Brief
 
-**Version 0.3.0** · a research programme, not peer reviewed
+**Version 0.4.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
@@ -11,10 +11,10 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Claims | 27: 8 assumed, 2 computed, 16 open, 1 refuted |
 | Questions | 5 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 3: 3 closed |
-| Sources | 6: 6 abstract |
+| Iterations | 4: 4 closed |
+| Sources | 11: 11 abstract |
 | Open tasks | 5, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 0 for, 19 neutral |
+| Changes, by the way each cut | 2 against, 0 for, 20 neutral |
 
 ## What has been overturned
 
@@ -57,7 +57,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
 | [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | proposed | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
-| [Q-0007](../questions/Q-0007.md) | Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | proposed | data | For each variant, one of two outcomes, written per variant and not for the family as a whole: - the variant states what it predicts for each of the four measurements, with a number where the measurement has one, and the… |
+| [Q-0007](../questions/Q-0007.md) | Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | open | data | For each variant, one of two outcomes, written per variant and not for the family as a whole: - the variant states what it predicts for each of the four measurements, with a number where the measurement has one, and the… |
 
 ## Iterations under way
 
@@ -70,7 +70,6 @@ None.
 
 ## Latest released changes
 
-**0.3.0 (2026-12-06)**
+**0.4.0 (2026-12-06)**
 
-- [neutral] **Q-0004 is answered: no, an ordinary first-generation star's remnant cannot seed an early quasar's black hole.** [I-0003](iterations/I-0003.md) closes the question [C-0017](claims/C-0017.md) left open for lack of reading: two sourced readings, [S-0005](sources/S-0005.md) on the upper end of the first-star mass function and [S-0006](sources/S-0006.md) on super-Eddington accretion, each discussed as a route that could have narrowed or closed the shortfall C-0017 found -- neither does. S-0005 finds a characteristic mass of a few hundred solar masses, higher than [S-0003](sources/S-0003.md)'s but nothing near the unsourced 1000-1600 figure the claim had used from memory; S-0006 confirms super-Eddington growth is discussed but gives no rate or duration to weigh against the e-foldings required. [C-0018](claims/C-0018.md)'s restriction to heavy seeds stands, now on sourced rather than remembered grounds. [C-0026](claims/C-0026.md) and [C-0027](claims/C-0027.md) record the growth calculation's own assumptions as claims, which Q-0004 had named as owed. Nothing overturned: the restriction already in place since 0.1.0 is given firmer ground, not changed.
-- [neutral] A second regime: `engine/plugins/pressure_sph.py` is a minimal, isothermal SPH gas-pressure law, built so a real Jeans scale exists where before there was none ([T-0008](tasks/T-0008.md), raised by [I-0002](iterations/I-0002.md)). It reuses `support` (state version 2's per-parcel smoothing length) for the standard symmetric SPH force, checked to conserve momentum to machine precision, both alone and together with gravity through the engine, and against a two-particle repulsion-sign check and a kernel-normalisation check by numerical integration. `jeans_length`/`jeans_mass` give the scale any future re-test of Q-0002 would need, computable from the plugin's own parameters. It is deliberately isothermal, not adiabatic: the engine has no mechanism yet to integrate a non-isothermal law's `internal_energy_rate` into the state, which [T-0009](tasks/T-0009.md) now raises as its own task. A first attempt at a dynamical demonstration (a sub- against a super-Jeans-mass cloud) did not come out clean, for a reason named honestly rather than hidden: a sharp-edged cloud is a known difficulty for an SPH kernel sum, and is left as unfinished work in [T-0004](tasks/T-0004.md)'s tenth entry rather than asserted as a result. No scientific claim recorded; no reader-facing record changed, so this took no version number.
+- [neutral] **Q-0007 moves from proposed to open: three of its four gating measurements now have at least one source, and one of the three turned out not to be confirmed by the source found for it.** [I-0004](iterations/I-0004.md) reads the microwave background's isotropy and spectrum ([S-0007](sources/S-0007.md), [S-0008](sources/S-0008.md)), the current state of recession isotropy ([S-0010](sources/S-0010.md), after an earlier, disputed hemisphere-comparison result), and supernova light-curve time dilation against tired light ([S-0011](sources/S-0011.md)). The helium-and-deuterium reading sought for it, [S-0009](sources/S-0009.md), is on-topic but its own abstract page is marked "(Abridged)" and states no CMB-versus-BBN agreement figure and nothing about stellar overproduction -- reported as a gap, not smoothed into a false confirmation. Early galaxy counts (the fourth measurement) still has no source. No variant's prediction has yet been compared against any of these; that comparison, the larger part of what Q-0007 asks for, is left for its own iteration.

@@ -30,7 +30,7 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 ## Q-0007 · Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
 
-**Status:** proposed · **Needs:** data · [record](questions/Q-0007.md)
+**Status:** open · **Needs:** data · [record](questions/Q-0007.md)
 
 **What would close it.** For each variant, one of two outcomes, written per variant and not for the family as a whole: - the variant states what it predicts for each of the four measurements, with a number where the measurement has one, and the comparison is recorded: it is testable, and it may then be carried into the formulation or refuted; - it cannot state a prediction for at least one of them: it is untestable as it stands and is recorded as such, outside the formulation, as C-0010 is now. The question closes when every variant in T-0003 has one of those two outcomes. Closing it will not mean the idea is right; it will mean the family has been sorted into what can be tested and what cannot.
 
