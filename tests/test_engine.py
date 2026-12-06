@@ -33,6 +33,7 @@ from engine import Engine, State, read                      # noqa: E402
 from engine import contract, snapshot                        # noqa: E402
 from engine.contract import PluginError, View               # noqa: E402
 from engine.plugins import gravity_newton, gravity_tree     # noqa: E402
+from engine.plugins import pressure_sph                      # noqa: E402
 from engine.scenario import Scenario, ScenarioError         # noqa: E402
 from engine.state import parcel_bytes, hot_bytes            # noqa: E402
 
@@ -1422,6 +1423,135 @@ class WhatTheLawRefusesToAnswer(unittest.TestCase):
         # With softening the same configuration is answerable.
         result = gravity_newton.contribute(view, {"G": 1.0, "softening": 0.1}, None)
         self.assertTrue(all(math.isfinite(v) for v in result.acceleration[0]))
+
+
+class ThePressureLaw(unittest.TestCase):
+    """pressure_sph: an isothermal SPH pressure law, built so T-0008's Jeans
+    scale can exist. See the plugin's own docstring for why it is isothermal
+    and not adiabatic."""
+
+    def test_the_kernel_is_normalised(self):
+        """The cubic spline integrates to 1 over all space, checked by a
+        composite Simpson's rule rather than asserted from the formula."""
+        h = 1.3
+        n = 4000
+        r0, r1 = 0.0, 2.0 * h
+        dr = (r1 - r0) / n
+        total = 0.0
+        for k in range(n + 1):
+            r = r0 + k * dr
+            value = 4.0 * math.pi * r * r * pressure_sph.kernel(r, h)
+            weight = 1 if k in (0, n) else (4 if k % 2 == 1 else 2)
+            total += weight * value
+        total *= dr / 3.0
+        self.assertAlmostEqual(total, 1.0, places=6)
+
+    def test_the_kernel_vanishes_at_and_beyond_twice_the_smoothing_length(self):
+        h = 0.7
+        self.assertEqual(pressure_sph.kernel(2.0 * h, h), 0.0)
+        self.assertEqual(pressure_sph.kernel(3.0 * h, h), 0.0)
+        self.assertEqual(pressure_sph.kernel_dwdr(2.0 * h, h), 0.0)
+
+    def test_the_derivative_matches_a_finite_difference(self):
+        h = 0.9
+        for r in (0.1, 0.4, 0.8, 1.2, 1.5):
+            eps = 1e-6
+            numeric = ((pressure_sph.kernel(r + eps, h) - pressure_sph.kernel(r - eps, h))
+                      / (2 * eps))
+            self.assertAlmostEqual(pressure_sph.kernel_dwdr(r, h), numeric, places=5)
+
+    def test_a_non_positive_smoothing_length_is_refused(self):
+        with self.assertRaises(ValueError):
+            pressure_sph.kernel(0.5, 0.0)
+        with self.assertRaises(ValueError):
+            pressure_sph.kernel_dwdr(0.5, -1.0)
+
+    def test_two_close_parcels_are_pushed_apart(self):
+        """The whole point of a pressure force: it must be repulsive, and
+        exactly antisymmetric by construction (the pair shares one smoothing
+        length), which is what makes it conserve momentum without a
+        correction."""
+        state = State(cell_size=1.0)
+        state.add(position=(0.0, 0.0, 0.0), velocity=(0, 0, 0), mass=1.0, support=0.5)
+        state.add(position=(0.2, 0.0, 0.0), velocity=(0, 0, 0), mass=1.0, support=0.5)
+        view = View(state, pressure_sph.MANIFEST["reads"], "pressure_sph")
+        result = pressure_sph.contribute(view, {"sound_speed": 1.0}, None)
+        ax = result.acceleration[0]
+        self.assertLess(ax[0], 0.0, "parcel 0 was not pushed away from parcel 1")
+        self.assertGreater(ax[1], 0.0, "parcel 1 was not pushed away from parcel 0")
+        self.assertAlmostEqual(ax[0], -ax[1], places=12)
+
+    def test_zero_sound_speed_exerts_no_force(self):
+        state = State(cell_size=1.0)
+        state.add(position=(0.0, 0.0, 0.0), velocity=(0, 0, 0), mass=1.0, support=0.5)
+        state.add(position=(0.2, 0.0, 0.0), velocity=(0, 0, 0), mass=1.0, support=0.5)
+        view = View(state, pressure_sph.MANIFEST["reads"], "pressure_sph")
+        result = pressure_sph.contribute(view, {"sound_speed": 0.0}, None)
+        for component in result.acceleration:
+            for value in component:
+                self.assertEqual(value, 0.0)
+
+    def test_a_negative_sound_speed_is_refused(self):
+        state = State(cell_size=1.0)
+        state.add(position=(0.0, 0.0, 0.0), velocity=(0, 0, 0), mass=1.0, support=0.5)
+        view = View(state, pressure_sph.MANIFEST["reads"], "pressure_sph")
+        with self.assertRaises(ValueError):
+            pressure_sph.contribute(view, {"sound_speed": -1.0}, None)
+
+    def test_momentum_is_conserved_to_machine_precision_on_a_random_cloud(self):
+        scenario = Scenario({
+            "name": "gas", "cell_size": 0.5,
+            "plugins": [{"module": "engine.plugins.pressure_sph",
+                        "parameters": {"sound_speed": 0.7}}],
+            "generate": {"kind": "cold_sphere", "count": 40, "radius": 1.0,
+                        "total_mass": 1.0, "seed": 7},
+        }).state()
+        for i in range(len(scenario)):
+            scenario.support[i] = 0.4
+        view = View(scenario, pressure_sph.MANIFEST["reads"], "pressure_sph")
+        result = pressure_sph.contribute(view, {"sound_speed": 0.7}, None)
+        self.assertAlmostEqual(math.fsum(result.acceleration[0][i] * scenario.mass[i]
+                                        for i in range(len(scenario))), 0.0, places=12)
+        self.assertAlmostEqual(math.fsum(result.acceleration[1][i] * scenario.mass[i]
+                                        for i in range(len(scenario))), 0.0, places=12)
+        self.assertAlmostEqual(math.fsum(result.acceleration[2][i] * scenario.mass[i]
+                                        for i in range(len(scenario))), 0.0, places=12)
+
+    def test_gravity_and_pressure_together_conserve_momentum_through_the_engine(self):
+        scenario = Scenario({
+            "name": "gas", "cell_size": 0.5, "tick_duration": 0.001,
+            "plugins": [
+                {"module": "engine.plugins.gravity_newton",
+                "parameters": {"G": 1.0, "softening": 0.02}},
+                {"module": "engine.plugins.pressure_sph",
+                "parameters": {"sound_speed": 0.3}},
+            ],
+            "generate": {"kind": "cold_sphere", "count": 40, "radius": 1.0,
+                        "total_mass": 1.0, "seed": 3},
+        })
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "gas")
+        engine.run(10)
+        drift = engine.drift()
+        for key in ("momentum_x", "momentum_y", "momentum_z"):
+            self.assertLess(abs(drift[key]), 1e-9, "%s drifted by %.3e" % (key, drift[key]))
+
+    def test_jeans_length_grows_with_sound_speed_and_shrinks_with_density(self):
+        base = pressure_sph.jeans_length(1.0, 1.0)
+        self.assertGreater(pressure_sph.jeans_length(2.0, 1.0), base)
+        self.assertLess(pressure_sph.jeans_length(1.0, 4.0), base)
+
+    def test_jeans_mass_is_the_mass_in_a_sphere_of_that_diameter(self):
+        length = pressure_sph.jeans_length(1.0, 1.0)
+        expected = (4.0 / 3.0) * math.pi * (length / 2.0) ** 3 * 1.0
+        self.assertAlmostEqual(pressure_sph.jeans_mass(1.0, 1.0), expected, places=12)
+
+    def test_jeans_helpers_refuse_non_positive_arguments(self):
+        for bad in (0.0, -1.0):
+            with self.assertRaises(ValueError):
+                pressure_sph.jeans_length(bad, 1.0)
+            with self.assertRaises(ValueError):
+                pressure_sph.jeans_length(1.0, bad)
 
 
 if __name__ == "__main__":

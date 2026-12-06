@@ -33,7 +33,7 @@ install step in the pipeline.
 | [`contract.py`](contract.py) | what a plugin must declare, and the view that holds it to it |
 | [`scenario.py`](scenario.py) | reading a scenario, and the guard that stops it changing a law |
 | [`snapshot.py`](snapshot.py) | saving a run and resuming it exactly, including what a scenario never set |
-| [`plugins/`](plugins) | one module per law. Two so far, and they are the same law twice |
+| [`plugins/`](plugins) | one module per law. Three so far: two are the same law twice, and the third is a different regime |
 | [`scenarios/`](scenarios) | initial conditions |
 
 ## Two laws, one physics
@@ -47,6 +47,24 @@ parameter and a reference limit; the exact plugin **is** the limit, and
 [`analysis/tree_accuracy.py`](../analysis/tree_accuracy.py) checks that at an
 opening angle of zero the tree reproduces it to 8 x 10^-16. Without that check
 the angle would be a number with nothing behind it.
+
+## A third law, a second regime
+
+`pressure_sph` ([T-0008](../tasks/T-0008.md)) is gravity's gas-pressure counterpart,
+not a variant of it: D-0002 keeps a scenario from changing a law, so a new
+regime is a new plugin, never a parameter on an old one. It reads `support`,
+state version 2's own per-parcel smoothing length, for the standard
+symmetric SPH force, and the shared smoothing length a pair uses
+(`0.5 * (support_i + support_j)`) is exactly what makes that force
+antisymmetric, and so momentum-conserving, without a separate correction.
+
+It is deliberately isothermal: one sound speed, no `internal_energy_rate`.
+Nothing in `engine.py` yet integrates that contribution into
+`state.internal_energy` the way `_kick` integrates an acceleration into
+momentum, so an adiabatic law has no engine to run on yet
+([T-0009](../tasks/T-0009.md)). An isothermal gas is still a real test
+problem in its own right (it is the usual first SPH validation case), not a
+placeholder for one.
 
 ## What the engine guarantees, and how each one was seen to fail
 
