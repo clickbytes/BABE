@@ -27,12 +27,11 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## What is happening now
 
-- Last closed iteration: [I-0004](iterations/I-0004.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
+- Last closed iteration: [I-0005](iterations/I-0005.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
   - Question: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
-  - Decision: **No claim recorded, and Q-0007 is not answered.** This iteration moved sourcing forward on three of four measurements, but did not attempt the variant-by-variant comparison Q-0007's own closing condition requires, and one of the three rea…
+  - Decision: **No claim recorded.
   - Direction of its changes: neutral
-- Under way: [I-0005](iterations/I-0005.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them? · running · on the branch `version/0.5`
-- Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+- Recommended next: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
   - Needs: data
   - To be worked on the branch `version/0.6`
 

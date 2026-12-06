@@ -11,10 +11,10 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Claims | 27: 8 assumed, 2 computed, 16 open, 1 refuted |
 | Questions | 5 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 5: 1 running, 4 closed |
-| Sources | 11: 11 abstract |
+| Iterations | 5: 5 closed |
+| Sources | 12: 12 abstract |
 | Open tasks | 5, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 0 for, 20 neutral |
+| Changes, by the way each cut | 2 against, 0 for, 21 neutral |
 
 ## What has been overturned
 
@@ -61,7 +61,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Iterations under way
 
-- [I-0005](../iterations/I-0005.md) · running · Which measurements must any variant of the primordial-field idea reproduce, and can any of them? · on Q-0007
+None.
 
 ## What waits for a decision or for someone outside
 
