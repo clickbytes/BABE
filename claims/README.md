@@ -31,3 +31,5 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 | [C-0023](../claims/C-0023.md) | Space expands as the standard account has it, and the primordial field is matter within that expanding space, not a replacement for it | assumption | assumed | known | not compared |
 | [C-0024](../claims/C-0024.md) | The hot early phase of the standard account took place, and the primordial field is the matter it left | assumption | assumed | known | not compared |
 | [C-0025](../claims/C-0025.md) | A cold, pressureless, uniform sphere shows no stable size-dependent fragmentation under gravity alone | computation | computed | unknown | not compared |
+| [C-0026](../claims/C-0026.md) | A first-generation star's remnant accretes continuously at the full Eddington rate, once it exists | assumption | assumed | known | not compared |
+| [C-0027](../claims/C-0027.md) | Eddington-limited growth is taken at a radiative efficiency of 0.1, the conventional value, rather than this project's own measured 0.16 | assumption | assumed | known | not compared |

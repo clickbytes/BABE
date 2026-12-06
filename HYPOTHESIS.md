@@ -72,4 +72,4 @@ What the simulator can reach: C-0001 to C-0007, C-0013, and the mechanism of C-0
 3. Audit and reproduce the historical GENESIS material before accepting its results (T-0002).
 4. Specify the engine and the plugin contract (T-0004; the draft is in [docs/ENGINE.md](docs/ENGINE.md)). The GPU backend is measured (T-0005).
 5. Establish reference models, conservation tests and convergence experiments before testing any scenario of the family: the number of collapse centres (Q-0002), the effect of a supernova on the gas around it (Q-0003), similarity between levels (Q-0006).
-6. By reading, beside the simulator: whether the remnant of a first star can seed a galaxy (Q-0004) and which observation would tell the idea from the standard account (Q-0005), with the sources they need (T-0006).
+6. ~~By reading: whether the remnant of a first star can seed a galaxy (Q-0004).~~ Answered 2026-12-06 by [I-0003](iterations/I-0003.md): no, not for an ordinary remnant ([C-0017](claims/C-0017.md)); [C-0018](claims/C-0018.md)'s restriction to heavy seeds stands. Which observation would tell the idea from the standard account (Q-0005) remains, with the sources it needs (T-0006).

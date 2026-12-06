@@ -8,13 +8,13 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 | | |
 | --- | --- |
-| Claims | 25: 6 assumed, 2 computed, 16 open, 1 refuted |
-| Questions | 6 open or proposed, of 7 |
+| Claims | 27: 8 assumed, 2 computed, 16 open, 1 refuted |
+| Questions | 5 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 3: 1 running, 2 closed |
-| Sources | 4: 4 abstract |
+| Iterations | 3: 3 closed |
+| Sources | 6: 6 abstract |
 | Open tasks | 5, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 0 for, 18 neutral |
+| Changes, by the way each cut | 2 against, 0 for, 19 neutral |
 
 ## What has been overturned
 
@@ -46,6 +46,8 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 - [C-0023](../claims/C-0023.md) · assumption, assumed · Space itself expands, as the standard cosmological account has it, and the primordial field this project's idea proposes is matter distributed within that expanding space, not a static alternative to it. Carrying C-0015 or C-0016 would withdraw this assumptio…
 - [C-0024](../claims/C-0024.md) · assumption, assumed · The hot early phase described by the standard cosmological account -- the sequence from quarks through nucleosynthesis to recombination -- actually took place, and the primordial field this project's idea proposes is understood as the matter that phase left b…
 - [C-0025](../claims/C-0025.md) · computation, computed · A cold (zero initial velocity), uniform-density sphere, collapsing under Newtonian gravity alone to 0.8 of its own free-fall time, forms no reliably multi-centred structure: the number of friends-of-friends overdensities found (`analysis/collapse_centres.py`,…
+- [C-0026](../claims/C-0026.md) · assumption, assumed · C-0017's growth calculation assumes that once a first-generation star's remnant exists, it accretes without interruption at exactly the Eddington rate (`eddington_ratio=1.0`, `duty_cycle=1.0` in `analysis/eddington_growth.py`), from the earliest time such a r…
+- [C-0027](../claims/C-0027.md) · assumption, assumed · C-0017's headline shortfall uses a radiative efficiency of 0.1, "the value in common use" (`analysis/eddington_growth.py`), giving an e-folding time of 50.1 Myr. S-0004's own Soltan-argument measurement of 0.16 is also computed by the script (85.8 Myr) but is…
 
 ## Open questions
 
@@ -53,14 +55,13 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | --- | --- | --- | --- | --- |
 | [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | open | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
-| [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
 | [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | proposed | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
 | [Q-0007](../questions/Q-0007.md) | Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | proposed | data | For each variant, one of two outcomes, written per variant and not for the family as a whole: - the variant states what it predicts for each of the four measurements, with a number where the measurement has one, and the… |
 
 ## Iterations under way
 
-- [I-0003](../iterations/I-0003.md) · running · Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? · on Q-0004
+None.
 
 ## What waits for a decision or for someone outside
 
