@@ -326,17 +326,10 @@ def contribute(view, parameters, active=None):
     if active is None:
         potential = 0.5 * math.fsum(mass[i] * phi[i] for i in range(n))
     else:
-        terms = []
-        for i in range(n):
-            if phi[i] == 0.0 and i not in set(wanted):
-                _, _, _, p, did, saw = _walk(root, i, positions, mass, g, e2,
-                                             theta, order)
-                work += did
-                visits += saw
-                terms.append(mass[i] * p)
-            else:
-                terms.append(mass[i] * phi[i])
-        potential = 0.5 * math.fsum(terms)
+        # Not computed, and said so: see gravity_newton for why. Walking the tree
+        # for the parcels that were not asked about would cost the whole saving of
+        # asking about only some of them.
+        potential = None
 
     return Contribution(acceleration=(ax, ay, az), potential_energy=potential,
                         work=work, visits=visits)

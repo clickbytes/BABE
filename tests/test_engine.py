@@ -211,6 +211,118 @@ class TheLedger(unittest.TestCase):
         self.assertEqual(led["baryon_number"], 0.0)
 
 
+class TheTwoIntegrators(unittest.TestCase):
+    """Both are kick-drift-kick for a parcel's own step. They differ in what the
+    other parcels are doing while it takes that step, and that difference is
+    worth about a hundredfold in conservation under mixed levels."""
+
+    def drift(self, name, integrator, ticks=628):
+        scenario = read(os.path.join(SCENARIOS, name + ".json"))
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, name, integrator=integrator)
+        engine.run(ticks)
+        self.assertTrue(engine.synchronized,
+                        "the ledger of a block run is only meaningful where every "
+                        "parcel has just reached a boundary")
+        return engine.worst_drift()[1]
+
+    def test_the_two_agree_under_uniform_levels(self):
+        """The check that matters most. A scheme for mixed levels that changed
+        the answer for uniform ones would be a different scheme, not a better
+        one, and every figure measured under the old one would be stale."""
+        paired = self.drift("two_body", "paired")
+        block = self.drift("two_body", "block")
+        self.assertLess(abs(paired), 1e-13, "%.3e" % paired)
+        self.assertLess(abs(block), 1e-13, "%.3e" % block)
+
+    def test_the_block_integrator_conserves_far_better_under_mixed_levels(self):
+        paired = self.drift("two_body_mixed_levels", "paired")
+        block = self.drift("two_body_mixed_levels", "block")
+        self.assertGreater(abs(paired / block), 20.0,
+                           "only %.1f times better: %.3e against %.3e"
+                           % (abs(paired / block), block, paired))
+
+    def test_mixed_levels_still_cost_something(self):
+        """The residue is the irreducible price of stepping parcels separately:
+        the force on a slow parcel is out of date whatever the scheme. A run
+        showing no price at all would mean the levels are being ignored."""
+        uniform = self.drift("two_body", "block")
+        mixed = self.drift("two_body_mixed_levels", "block")
+        self.assertGreater(abs(mixed), abs(uniform) * 10.0,
+                           "mixed levels cost nothing: %.3e against %.3e"
+                           % (mixed, uniform))
+
+    def test_grading_the_levels_saves_force_work(self):
+        """And saves no more than the level distribution allows, which is the
+        check that would catch parcels being skipped rather than stepped."""
+        def run(max_level):
+            scenario = Scenario({
+                "name": "graded", "cell_size": 0.5, "tick_duration": 0.002,
+                "plugins": [{"module": "engine.plugins.gravity_tree",
+                             "parameters": {"theta": 0.5, "group_size": 16}}],
+                "generate": {"kind": "plummer", "count": 128, "seed": 20261206,
+                             "max_level": max_level},
+            })
+            state = scenario.state()
+            engine = Engine(state, scenario.load_plugins(),
+                            scenario.tick_duration, "graded", integrator="block")
+            before = engine.work
+            engine.run(16)
+            return engine.work - before, state.level
+
+        uniform, flat = run(0)
+        graded, levels = run(4)
+        self.assertEqual(set(flat), {0})
+        self.assertGreater(len(set(levels)), 1, "the levels were not graded")
+        self.assertLess(graded, uniform)
+        ceiling = len(levels) / math.fsum(1.0 / 2 ** l for l in levels)
+        self.assertLessEqual(uniform / graded, ceiling * 1.05,
+                             "saved %.2fx, which is more than the %.2fx the level "
+                             "distribution allows" % (uniform / graded, ceiling))
+
+    def test_the_ledger_costs_a_full_force_evaluation_and_is_charged_for_it(self):
+        """So that the cost of measuring shows up in the measurement rather than
+        hiding in it. A run that read its ledger every tick would save nothing by
+        stepping parcels separately, and this is what makes that visible."""
+        scenario = read(os.path.join(SCENARIOS, "two_body_mixed_levels.json"))
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "cost", integrator="block")
+        engine.run(4)
+        before = engine.work
+        engine.read_ledger()
+        self.assertGreater(engine.work, before,
+                           "reading the ledger was not charged for")
+
+    def test_an_unknown_integrator_is_refused(self):
+        scenario = read(os.path.join(SCENARIOS, "two_body.json"))
+        with self.assertRaises(ValueError):
+            Engine(scenario.state(), scenario.load_plugins(),
+                   scenario.tick_duration, "x", integrator="runge_kutta")
+
+    def test_a_legitimate_energy_exchange_is_not_counted_as_drift(self):
+        """Kinetic energy rising as potential falls is the system working. A
+        conservation test that counted it would report every collapsing cloud as
+        a broken integrator, so the parts stay in the report and out of the test.
+        """
+        scenario = Scenario({
+            "name": "exchange", "cell_size": 0.5, "tick_duration": 0.004,
+            "plugins": [{"module": "engine.plugins.gravity_newton",
+                         "parameters": {"G": 1.0, "softening": 0.05}}],
+            "generate": {"kind": "plummer", "count": 64, "seed": 20261206},
+        })
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "exchange")
+        engine.run(24)
+        drift = engine.drift()
+        self.assertGreater(abs(drift["energy_kinetic"]), 1e-6,
+                           "the cloud did not exchange any energy, so this test "
+                           "proves nothing")
+        self.assertNotIn("energy_kinetic", Engine.CONSERVED)
+        part, worst = engine.worst_drift()
+        self.assertIn(part, Engine.CONSERVED)
+        self.assertLess(abs(worst), abs(drift["energy_kinetic"]))
+
+
 class TheContract(unittest.TestCase):
     def test_a_plugin_cannot_read_an_undeclared_field(self):
         _, state, _ = build("two_body.json")

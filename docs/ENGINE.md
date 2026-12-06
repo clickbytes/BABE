@@ -63,6 +63,10 @@ An open point: D4 is a process and the others are kinds of state. The slots may 
 1. Time is in physical units. The legacy program has model units and no mapping to physical time.
 2. Simulation time is an integer count of the smallest tick. It does not lose precision however long the run.
 3. Each parcel has its own step, a power of two of the tick, set by the fastest thing happening to it: sound crossing it, gravity pulling it, a reaction changing it. All parcels meet at the same instants.
+
+   **Every parcel drifts every tick; only the parcels taking a step have their force recomputed.** Measured on 2026-12-06 ([T-0004](../tasks/T-0004.md)): drifting only the parcels taking a step leaves a slow one a whole step ahead of the fast ones, which then feel a force from its future, and that costs a factor of about 104 in conservation. Drifting everybody costs three multiplications a parcel, and the force is the expensive part. The two schemes agree exactly when all levels are the same, which is the check that keeps the earlier figures good.
+
+   **The saving from individual steps is smaller than it looks.** It is one over the sum of (fraction of parcels at level L) / 2^L, so it is governed by how many parcels remain at the **finest** level, not by the density contrast. With half the parcels at the finest level it cannot pass 2, at any contrast. Measured on a relaxed cloud: 1.39 times against a ceiling of 1.49. This pulls against putting resolution where structure forms, which creates parcels exactly where the steps are finest, and the trade has not been measured on a collapse.
 4. A process faster than the step is integrated inside the step by its plugin.
 5. Three clocks are kept apart: simulation time, display time, wall time.
 
@@ -78,6 +82,11 @@ The engine, not the plugins, sums at every step, in 64-bit precision:
 - the amount of each species, against what the reactions declare.
 
 The drift of each is written to the output and shown in the interface. A run whose drift passes the tolerance of its scenario is marked, not hidden. The legacy ledger leaves out the energy of motion and of gravity; this one does not.
+
+Two things about reading it, both settled by measurement on 2026-12-06:
+
+- **The separate energy parts are reported and are not part of the conservation test.** Kinetic energy rising as potential falls is the system doing what it does, and a test that ranked the parts would report every collapsing cloud as a broken integrator. What is tested is the total, the momenta, the angular momenta and the counted quantities.
+- **Reading the ledger costs a full force evaluation**, because the potential energy of the whole state needs every parcel and a step asks the plugins only about the parcels that are moving. The counters are charged for it, so a run that read its ledger every tick would see its saving from individual steps disappear into the measurement. That is the right way round: the cost of measuring belongs in the measurement.
 
 ## A plugin
 
