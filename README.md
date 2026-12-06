@@ -23,7 +23,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.6.0**, released 2026-12-06.
+**Version 0.7.0**, in progress, draft: this is not a release. The last released version is 0.6.0, on 2026-12-06.
 
 ## What is happening now
 
@@ -31,9 +31,10 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
   - Question: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
   - Decision: Q-0007 **moves to `answered`**, `answered_by: [C-0015, C-0016]` (the two it actually decided; the other three keep their own prior status, confirmed rather than changed).
   - Direction of its changes: neutral
-- Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+- Under way: [I-0007](iterations/I-0007.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature? · running · on the branch `version/0.7`
+- Recommended next: [Q-0003](questions/Q-0003.md) Does a supernova in the model start or stop star formation in the gas around it, and at what distance?
   - Needs: data
-  - To be worked on the branch `version/0.7`
+  - To be worked on the branch `version/0.8`
 
 ## What has been overturned
 
