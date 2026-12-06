@@ -27,7 +27,7 @@ Can a common multiscale representation of matter, with local transitions constra
 
 ## Candidate state representation (8D + F)
 
-D1 proton composition; D2 neutron composition; D3 nuclear quantum/excitation state; D4 reaction kinetics; D5 electronic and chemical state; D6 thermodynamic state; D7 external interactions; D8 elementary constituents and antiparticle sectors. F denotes measured hierarchical organization or fractal scaling, not an imposed fractal. These are descriptive domains, not eight independent spatial coordinates. Regime-specific state variables, fields, position, momentum and time must be formally specified. Binding energy and rates are generally derived, not arbitrary independent variables.
+D1 proton composition; D2 neutron composition; D3 nuclear quantum/excitation state; D4 reaction kinetics; D5 electronic and chemical state; D6 thermodynamic state; D7 external interactions; D8 elementary constituents and antiparticle sectors. F denotes measured hierarchical organization or fractal scaling, not an imposed fractal. These are descriptive domains, not eight independent spatial coordinates. Each is one plugin slot; seven are active at first and D8 is added last (D-0004). Space has three dimensions and time one. The number of spatial dimensions is a declared field of the state description, so that another number can be tried later as a scenario without rewriting the engine. Regime-specific state variables, fields, position, momentum and time must be formally specified. Binding energy and rates are generally derived, not arbitrary independent variables.
 
 Represent a computational parcel by position, momentum, volume/support scale, weighted species populations, internal energy, radiation and provenance. Distinguish rest-mass changes from conserved quantum numbers and full energy accounting. Charge, baryon number and other invariants must be specified per reaction and physical approximation. Refine or coarsen using conservative operators; do not identify a superparticle with an individual quark or star.
 
@@ -43,7 +43,19 @@ Represent a computational parcel by position, momentum, volume/support scale, we
 
 ## Experimental architecture
 
-Physical specification and units are the source of truth. The simulator is one engine with physics plugins, one per regime, each with a version and a range of validity. A scenario pins the versions it uses and cannot change a law, and the engine, not the plugin, keeps the conservation ledger (D-0002; the specification is owed in T-0004). A readable reference implementation in Python is the authority. The GPU backend is the main way to run at high resolution and counts only after parity with the reference; the whole state lives in host memory and the GPU holds what it is working on (D-0003; the measurements are owed in T-0005). JavaScript stays a candidate for an interactive laboratory. Existing GENESIS RenderFrame v1 is a candidate visualization contract, not the full physical state. Separate mass, spatial, time, field and display resolution; rendering must never change physical evolution. Preserve checkpoints, deterministic random seeds where feasible, provenance and versioned binary schemas. Compare numerical convergence statistically when trajectories are chaotic.
+Physical specification and units are the source of truth. The simulator is one engine with physics plugins, one per regime, each with a version and a range of validity. A scenario pins the versions it uses and cannot change a law, and the engine, not the plugin, keeps the conservation ledger (D-0002; the specification is owed in T-0004). A readable reference implementation in Python is the authority. The GPU backend is the main way to run at high resolution and counts only after parity with the reference; the whole state lives in host memory and the GPU holds what it is working on (D-0003; the measurements are owed in T-0005). The engine is written in Rust with CUDA kernels, for NVIDIA cards only for now, and its interface is a native window in the same program; time is in physical units, kept as an integer count of ticks, with a step per parcel (D-0004). Existing GENESIS RenderFrame v1 is a candidate visualization contract, not the full physical state. Separate mass, spatial, time, field and display resolution; rendering must never change physical evolution. Preserve checkpoints, deterministic random seeds where feasible, provenance and versioned binary schemas. Compare numerical convergence statistically when trajectories are chaotic.
+
+## What the model does not contain yet
+
+From the design and from a reading of the legacy source on 2026-12-06. Each line is a limit on what a result may be said to show.
+
+- **Light with a direction and a colour.** Radiation is one number per parcel: no direction, no spectrum.
+- **Magnetic fields.** None.
+- **Expanding or curved space.** Space is flat and fixed, and gravity acts at once at any distance.
+- **Dark matter.** None.
+- **Black holes that grow.** A remnant is a label on a point mass.
+- **The motion of neutrinos.** They are counted and do not travel.
+- **Quantum behaviour.** Only its averaged effects, through the effective laws.
 
 ## Research roadmap (20 equally counted work packages)
 
