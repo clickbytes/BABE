@@ -6,6 +6,8 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.6.0 (2026-12-06)
+
 - [neutral] **Q-0007 is answered: the kept-outside variant family is sorted.** [I-0006](iterations/I-0006.md) compares each of [D-0006](decisions/D-0006.md)'s five kept-outside claims against the sources read across I-0004, I-0005 and this project's prior sourcing work, applying each claim's own pre-existing "What would end it" criterion rather than a new one. [C-0010](claims/C-0010.md), [C-0012](claims/C-0012.md) and [C-0014](claims/C-0014.md) stay open: each needs a stated prediction this project has never produced, and sourcing the measurements they would need to explain did not supply one. [C-0015](claims/C-0015.md) (expansion as local motion) and [C-0016](claims/C-0016.md) (redshift from another cause, "tired light") are **refuted**: both named, in advance, the measurements that would end them, and [S-0007](sources/S-0007.md), [S-0008](sources/S-0008.md), [S-0010](sources/S-0010.md) and [S-0011](sources/S-0011.md) read exactly as each said would end it. [HYPOTHESIS.md](HYPOTHESIS.md) is updated: its expanding-space assumption ([C-0023](claims/C-0023.md)) no longer stands only conditionally. None of the five was part of the carried formulation, so this narrows the wider family the author's idea could have been, not the formulation itself.
 
 ## 0.5.0 (2026-12-06)
