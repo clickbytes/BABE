@@ -8,4 +8,4 @@ One row per released version, newest first. Computed from `CHANGELOG.md`, the it
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0.1.0 | 2026-12-06 | [I-0001](iterations/I-0001.md) | Q-0001 What is the hypothesis, stated so that an observation could refute it? | D-0006: the author explicitly delegated the choice of T-0007 to this project's recommendation. | yes | against | [v0.1.0](https://github.com/clickbytes/BABE/tree/v0.1.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.1.0) |
 
-No version is in progress.
+In progress: version 0.2.0, on the branch `version/0.2`; not released.
