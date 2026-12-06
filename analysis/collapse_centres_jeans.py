@@ -36,6 +36,12 @@ Standard library only.
 
     python analysis/collapse_centres_jeans.py
     python analysis/collapse_centres_jeans.py --self-test
+    python analysis/collapse_centres_jeans.py --seed-spread
+
+[I-0008](../iterations/I-0008.md) added `--seed-spread`: more seeds at the
+super-Jeans point only, by N, because I-0007's own two seeds were not enough
+to say whether 7 and 3 centres sat inside a stable range or were themselves
+the noisy extreme.
 """
 
 import argparse
@@ -90,6 +96,19 @@ RESOLUTION_SWEEP_MASS = 10.0
 RESOLUTION_SWEEP_N = (150, 300, 600)
 
 SEEDS = (20261206, 20261207)
+
+#: I-0008: more seeds at the super-Jeans point only (RESOLUTION_SWEEP_MASS,
+#: which is also MASS_SWEEP's own super-Jeans point), to see whether the two
+#: seeds above sit inside a stable range or were themselves the noisy
+#: extreme. Kept separate from SEEDS, not merged into it, so the original
+#: mass and resolution sweeps stay exactly as C-0007's evidence cites them.
+SEED_SPREAD_N = (150, 300, 600)
+SEED_SPREAD_EXTRA_SEEDS = (20261208, 20261209, 20261210, 20261211,
+                           20261212, 20261213)
+#: N=600 is slow; four extra seeds there and at N=150, not all six, keeps
+#: --seed-spread's own running time reasonable while still tripling the N=150
+#: and N=600 sample sizes (from two seeds to six).
+SEED_SPREAD_EXTRA_SEEDS_SMALL = SEED_SPREAD_EXTRA_SEEDS[:4]
 
 
 def mass_to_jeans_ratio(mass, radius=RADIUS, cs=SOUND_SPEED, g=G):
@@ -166,6 +185,22 @@ def resolution_sweep():
            for n in RESOLUTION_SWEEP_N for seed in SEEDS]
 
 
+def seed_spread():
+    """More seeds at the super-Jeans point, by N: I-0008.
+
+    Runs every N in SEED_SPREAD_N at RESOLUTION_SWEEP_MASS, SEEDS plus the
+    extra seeds for that N, so each N's sample includes the two seeds the
+    original resolution_sweep() already used.
+    """
+    rows = []
+    for n in SEED_SPREAD_N:
+        extra = (SEED_SPREAD_EXTRA_SEEDS if n == MASS_SWEEP_N
+                else SEED_SPREAD_EXTRA_SEEDS_SMALL)
+        for seed in SEEDS + extra:
+            rows.append(run_configuration(n, RESOLUTION_SWEEP_MASS, seed))
+    return rows
+
+
 def _median(values):
     values = sorted(values)
     n = len(values)
@@ -187,6 +222,35 @@ def _by_key(rows, key):
         if r["eligible"]:
             out.setdefault(r[key], []).append(r["centres"])
     return {k: _median(v) for k, v in sorted(out.items())}
+
+
+def _spread_stats(rows):
+    by_n = {}
+    for r in rows:
+        if r["eligible"]:
+            by_n.setdefault(r["count"], []).append(r["centres"])
+    out = {}
+    for n, counts in sorted(by_n.items()):
+        out[n] = {"n_seeds": len(counts), "counts": sorted(counts),
+                  "median": _median(counts),
+                  "mean": sum(counts) / len(counts),
+                  "min": min(counts), "max": max(counts)}
+    return out
+
+
+def report_seed_spread(stream=sys.stdout):
+    w = stream.write
+    w("Q-0002, I-0008: more seeds at the super-Jeans point\n")
+    w("=====================================================\n\n")
+    w("  Predicted before any run (I-0008): every seed stays nonzero; the\n")
+    w("  median by N does not resolve into a clean climb.\n\n")
+    rows = seed_spread()
+    _report_rows(w, rows)
+    w("\n")
+    for n, stats in sorted(_spread_stats(rows).items()):
+        w("  N=%-4d seeds=%d counts=%s median=%.1f mean=%.2f range=[%d, %d]\n"
+          % (n, stats["n_seeds"], stats["counts"], stats["median"],
+             stats["mean"], stats["min"], stats["max"]))
 
 
 def report(stream=sys.stdout):
@@ -240,9 +304,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--self-test", action="store_true",
                         help="run the checks instead of the report")
+    parser.add_argument("--seed-spread", action="store_true",
+                        help="I-0008: more seeds at the super-Jeans point, instead "
+                             "of the full report")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
+    if args.seed_spread:
+        report_seed_spread()
+        return 0
     report()
     return 0
 

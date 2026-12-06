@@ -2,7 +2,7 @@
 
 # Brief
 
-**Version 0.7.0** · a research programme, not peer reviewed
+**Version 0.8.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
@@ -11,10 +11,10 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Claims | 27: 8 assumed, 2 computed, 14 open, 3 refuted |
 | Questions | 4 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 7: 7 closed |
+| Iterations | 8: 8 closed |
 | Sources | 12: 12 abstract |
 | Open tasks | 4, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 1 for, 22 neutral |
+| Changes, by the way each cut | 2 against, 1 for, 23 neutral |
 
 ## What has been overturned
 
@@ -69,6 +69,6 @@ None.
 
 ## Latest released changes
 
-**0.7.0 (2026-12-06)**
+**0.8.0 (2026-12-06)**
 
-- [for] **A super-Jeans cloud forms several collapse centres, not simply one, in this model's first real test of that with a real Jeans scale.** [I-0007](iterations/I-0007.md) re-asks [Q-0002](questions/Q-0002.md) now that [T-0008](tasks/T-0008.md) has given the model an isothermal pressure law and a Jeans mass to measure against. A cloud at about 5.3 times its own Jeans mass formed 2 to 7 collapse centres across two seeds and three resolutions (N = 150, 300, 600); clouds at or below the Jeans mass formed none. The count did not climb with resolution, which rules out the specific artefact Q-0002 named from the start, though two seeds per point is not enough to call the relationship settled. [C-0007](claims/C-0007.md) (many first stars form independently) gains its first computational evidence and stays `open`: supportive, not conclusive. A later-time instability in the same plugin, found while fixing the run's stop time, is raised as [T-0010](tasks/T-0010.md) rather than chased here.
+- [neutral] **Q-0002's super-Jeans result gets fourteen more seeds, and holds.** [I-0008](iterations/I-0008.md) reruns [I-0007](iterations/I-0007.md)'s exact configuration at more seeds, to see whether 7 and 3 collapse centres (I-0007's own two seeds at M/M_J = 5.299) sat inside a stable range or were the noisy extreme. They were not: twenty runs now, never zero, median 2.5/6.0/2.0 by N = 150/300/600 -- a real spread, not a single lucky draw, and still not a clean climb with resolution. [C-0007](claims/C-0007.md) gains this as further evidence and stays `open`; this strengthens a result already recorded, not a new one. [T-0009](tasks/T-0009.md) (teaching the engine to integrate `internal_energy_rate`, needed before a cooling or adiabatic pressure law is buildable) also closes `done` in this version, built after [T-0010](tasks/T-0010.md) diagnosed why the isothermal plugin cannot be trusted past a clean collapse.
