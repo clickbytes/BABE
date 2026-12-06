@@ -23,7 +23,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.1.0**, in progress, draft: this is not a release. No version has been released yet.
+**Version 0.1.0**, released 2026-12-06.
 
 ## What is happening now
 
@@ -79,7 +79,9 @@ No claim is derived yet.
 
 ## Recent versions
 
-No version has been released yet.
+| Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.1.0 | 2026-12-06 | [I-0001](iterations/I-0001.md) | Q-0001 What is the hypothesis, stated so that an observation could refute it? | D-0006: the author explicitly delegated the choice of T-0007 to this project's recommendation. | yes | against | [v0.1.0](https://github.com/clickbytes/BABE/tree/v0.1.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.1.0) |
 
 ## What to read
 
