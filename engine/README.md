@@ -65,8 +65,19 @@ momentum ([T-0009](../tasks/T-0009.md), closed). An isothermal gas is still a
 real test problem in its own right (it is the usual first SPH validation
 case), not a placeholder for one; what it cannot do is settle a collapse past
 the point where the compressional work it does not track matters
-([T-0010](../tasks/T-0010.md)), which is what an adiabatic law, now
-buildable, would be for.
+([T-0010](../tasks/T-0010.md)).
+
+`pressure_adiabatic` ([T-0011](../tasks/T-0011.md)) is that other regime: the
+same symmetric SPH force, but pressure follows each parcel's own
+`internal_energy` (an ideal-gas polytrope, `P = (gamma - 1) * rho * u`)
+instead of one fixed sound speed, and it contributes `internal_energy_rate`
+too -- the standard, energy-conserving SPH pair (Monaghan 1992): the
+mechanical work the acceleration does and the heating the energy equation
+gives are exact opposites by construction, not a correction bolted on
+afterward. Checked by convergence (`tests/test_engine.py`'s
+`TheAdiabaticPressureLaw`): `energy_total` drift shrinks by about 10x for a
+10x smaller timestep, which is what a genuine closed exchange should do and a
+formula error would not.
 
 ## What the engine guarantees, and how each one was seen to fail
 

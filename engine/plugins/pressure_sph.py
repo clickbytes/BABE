@@ -20,11 +20,12 @@ speed held by assumption. An isothermal gas is a completely standard first SPH
 test problem in its own right (Bate & Burkert 1997's isothermal collapse test
 is the usual citation), and needed nothing from the engine beyond what
 `gravity_newton` already used. This plugin's own `valid_when` still says so
-("no internal-energy bookkeeping"), and an adiabatic plugin, now buildable,
-does not replace it -- it is a different, harder regime with its own manifest.
-[T-0010](../../tasks/T-0010.md) found the concrete reason that regime matters:
-run past a clean collapse, this isothermal law has nothing to radiate
-compressional work away as heat, and the cloud rebounds rather than settling.
+("no internal-energy bookkeeping"), and [`pressure_adiabatic`](pressure_adiabatic.py)
+([T-0011](../../tasks/T-0011.md)) does not replace it -- it is a different,
+harder regime with its own manifest. [T-0010](../../tasks/T-0010.md) found the
+concrete reason that regime matters: run past a clean collapse, this
+isothermal law has nothing to radiate compressional work away as heat, and
+the cloud rebounds rather than settling.
 
 **Smoothing length is `support`**, state version 2's own field for "the size
 over which the parcel is spread" (docs/ENGINE.md): exactly what an SPH

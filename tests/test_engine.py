@@ -34,6 +34,7 @@ from engine import contract, snapshot                        # noqa: E402
 from engine.contract import PluginError, View               # noqa: E402
 from engine.plugins import gravity_newton, gravity_tree     # noqa: E402
 from engine.plugins import pressure_sph                      # noqa: E402
+from engine.plugins import pressure_adiabatic                 # noqa: E402
 from engine.scenario import Scenario, ScenarioError         # noqa: E402
 from engine.state import parcel_bytes, hot_bytes            # noqa: E402
 
@@ -1715,6 +1716,100 @@ class TheInternalEnergyKick(unittest.TestCase):
         self.assertEqual(data["energy_rate"], list(engine._energy_rate))
         self.assertTrue(any(r != 0.0 for r in data["energy_rate"]),
                         "the round trip is trivial unless the rate is nonzero")
+
+
+def _cold_random_cloud(n, seed, support=0.3, internal_energy=1.0):
+    state = State(cell_size=1.0)
+    rng = random.Random(seed)
+    for _ in range(n):
+        state.add(position=(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)),
+                  velocity=(rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05),
+                           rng.uniform(-0.05, 0.05)),
+                  mass=1.0, support=support, internal_energy=internal_energy)
+    return state
+
+
+class TheAdiabaticPressureLaw(unittest.TestCase):
+    """pressure_adiabatic: T-0011. The companion `pressure_sph` is isothermal
+    by construction; this plugin lets pressure follow each parcel's own
+    internal_energy instead, now that T-0009 gave the engine a second kick to
+    integrate it. Checked against the same momentum-conservation guarantee
+    the isothermal plugin has (same force law, same antisymmetric
+    construction), plus the energy-conservation guarantee the isothermal
+    plugin's own docstring explicitly disclaims and this one does not."""
+
+    def test_two_close_parcels_are_pushed_apart(self):
+        """Same force law as pressure_sph, so the same first check applies."""
+        state = State(cell_size=1.0)
+        state.add(position=(0.0, 0.0, 0.0), velocity=(0, 0, 0), mass=1.0,
+                  support=0.5, internal_energy=1.0)
+        state.add(position=(0.2, 0.0, 0.0), velocity=(0, 0, 0), mass=1.0,
+                  support=0.5, internal_energy=1.0)
+        view = View(state, pressure_adiabatic.MANIFEST["reads"], "pressure_adiabatic")
+        result = pressure_adiabatic.contribute(view, {"gamma": 5.0 / 3.0}, None)
+        ax = result.acceleration[0]
+        self.assertLess(ax[0], 0.0)
+        self.assertGreater(ax[1], 0.0)
+        self.assertAlmostEqual(ax[0], -ax[1], places=12)
+
+    def test_gamma_equal_to_or_below_one_is_refused(self):
+        state = _cold_random_cloud(4, 1)
+        view = View(state, pressure_adiabatic.MANIFEST["reads"], "pressure_adiabatic")
+        for bad in (1.0, 0.5, 0.0, -1.0):
+            with self.assertRaises(ValueError):
+                pressure_adiabatic.contribute(view, {"gamma": bad}, None)
+
+    def test_parcels_at_rest_have_zero_heating_rate(self):
+        """du_i/dt depends only on relative velocity (v_i - v_j); a static
+        configuration does no PdV work on itself, however steep its pressure
+        gradient, which is the correct SPH property, not a missing term."""
+        state = _cold_random_cloud(10, 2)
+        for i in range(len(state)):
+            state.px[i] = state.py[i] = state.pz[i] = 0.0
+        view = View(state, pressure_adiabatic.MANIFEST["reads"], "pressure_adiabatic")
+        result = pressure_adiabatic.contribute(view, {"gamma": 5.0 / 3.0}, None)
+        for rate in result.internal_energy_rate:
+            self.assertAlmostEqual(rate, 0.0, places=12)
+        # Confirm the test is not vacuous: the force itself is nonzero.
+        self.assertTrue(any(abs(a) > 1e-9 for a in result.acceleration[0]))
+
+    def test_momentum_is_conserved_through_the_engine(self):
+        state = _cold_random_cloud(24, 3)
+        plugin = contract.Plugin(pressure_adiabatic, {"gamma": 5.0 / 3.0})
+        engine = Engine(state, [plugin], 0.001, "adiabatic", integrator="paired")
+        engine.run(50)
+        drift = engine.drift()
+        for key in ("momentum_x", "momentum_y", "momentum_z"):
+            self.assertLess(abs(drift[key]), 1e-9, "%s drifted by %.3e" % (key, drift[key]))
+
+    def test_energy_total_conserves_better_as_the_timestep_shrinks(self):
+        """The regime pressure_sph's own docstring explicitly disclaims: a
+        closed mechanical/internal exchange, so energy_total should converge
+        to conserved as dt -> 0, not merely stay bounded. Checked by
+        convergence, as T-0010's own timestep check was, not by asserting a
+        single tolerance that might hide a formula error large at any dt."""
+        def drift_at(dt, ticks):
+            state = _cold_random_cloud(16, 4)
+            plugin = contract.Plugin(pressure_adiabatic, {"gamma": 5.0 / 3.0})
+            engine = Engine(state, [plugin], dt, "adiabatic", integrator="paired")
+            first = engine.read_ledger().energy_total
+            engine.run(ticks)
+            return abs(engine.read_ledger().energy_total - first)
+
+        total_time = 0.2
+        coarse = drift_at(total_time / 200, 200)
+        fine = drift_at(total_time / 2000, 2000)
+        self.assertGreater(coarse, 0.0, "the test is vacuous if there is no drift to shrink")
+        self.assertLess(fine, coarse / 5.0,
+                        "energy drift did not shrink with a 10x smaller timestep: "
+                        "coarse=%.3e fine=%.3e" % (coarse, fine))
+
+    def test_a_plugin_version_mismatch_with_state_is_refused(self):
+        state = State(cell_size=1.0)
+        state.version = 999
+        plugin = contract.Plugin(pressure_adiabatic, {"gamma": 5.0 / 3.0})
+        with self.assertRaises(PluginError):
+            plugin.check_against(state)
 
 
 if __name__ == "__main__":
