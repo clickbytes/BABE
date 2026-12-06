@@ -23,7 +23,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.2.0**, in progress, draft: this is not a release. The last released version is 0.1.0, on 2026-12-06.
+**Version 0.2.0**, released 2026-12-06.
 
 ## What is happening now
 
@@ -82,6 +82,7 @@ No claim is derived yet.
 
 | Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.2.0 | 2026-12-06 | [I-0002](iterations/I-0002.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | No decision record: no part of HYPOTHESIS.md's formulation changes. | no | against | [v0.2.0](https://github.com/clickbytes/BABE/tree/v0.2.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.2.0) |
 | 0.1.0 | 2026-12-06 | [I-0001](iterations/I-0001.md) | Q-0001 What is the hypothesis, stated so that an observation could refute it? | D-0006: the author explicitly delegated the choice of T-0007 to this project's recommendation. | yes | against | [v0.1.0](https://github.com/clickbytes/BABE/tree/v0.1.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.1.0) |
 
 ## What to read
