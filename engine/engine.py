@@ -61,7 +61,8 @@ class Engine:
     INTEGRATORS = ("paired", "block")
 
     def __init__(self, state, plugins, tick_duration, scenario_name="(none)",
-                 integrator="block", adaptive_eta=None, adaptive_max_level=20):
+                 integrator="block", adaptive_eta=None, adaptive_max_level=20,
+                 _resume=None):
         if not tick_duration > 0.0:
             raise ValueError("a tick must have a positive duration")
         self.state = state
@@ -90,6 +91,24 @@ class Engine:
         #: can trade one for the other; see engine/contract.py.
         self.work = 0
         self.visits = 0
+        if _resume is not None:
+            # A snapshot already carries a leapfrog-staggered, already-leveled
+            # state and the exact per-parcel acceleration each one was last
+            # kicked with. Recomputing that acceleration fresh here, as a plain
+            # construction does, would make it current rather than the (possibly
+            # stale, for a parcel not at a step boundary) value the forward kick
+            # actually used -- which read_ledger's backward half-kick depends on
+            # being exact. So resuming restores it instead of asking for it, and
+            # none of the derivation below runs. See engine/snapshot.py.
+            self._ax = list(_resume["ax"])
+            self._ay = list(_resume["ay"])
+            self._az = list(_resume["az"])
+            self._potential = _resume["potential"]
+            self.tick = _resume["tick"]
+            self.work = _resume["work"]
+            self.visits = _resume["visits"]
+            self.first_ledger = _resume["first_ledger"]
+            return
         self._ax = [0.0] * len(state)
         self._ay = [0.0] * len(state)
         self._az = [0.0] * len(state)

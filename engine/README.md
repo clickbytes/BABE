@@ -11,6 +11,8 @@ output names every version that produced it.
 ```sh
 python -m engine engine/scenarios/two_body.json --ticks 628
 python -m engine engine/scenarios/plummer.json --ticks 4 --ledger
+python -m engine engine/scenarios/plummer.json --ticks 20 --snapshot run.json
+python -m engine --resume run.json --ticks 20
 python -m unittest tests.test_engine
 python analysis/tree_accuracy.py
 ```
@@ -30,6 +32,7 @@ install step in the pipeline.
 | [`engine.py`](engine.py) | the clock, the kick-drift-kick step, per-parcel step levels, and the drift report |
 | [`contract.py`](contract.py) | what a plugin must declare, and the view that holds it to it |
 | [`scenario.py`](scenario.py) | reading a scenario, and the guard that stops it changing a law |
+| [`snapshot.py`](snapshot.py) | saving a run and resuming it exactly, including what a scenario never set |
 | [`plugins/`](plugins) | one module per law. Two so far, and they are the same law twice |
 | [`scenarios/`](scenarios) | initial conditions |
 

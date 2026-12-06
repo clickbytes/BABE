@@ -10,6 +10,8 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 - [neutral] Softening is per-parcel. State version 2's `support` field -- each parcel's own physical extent, set by density -- now reaches both gravity plugins, combined in quadrature with the scenario-wide `softening` floor. `gravity_tree` carries a node's largest member support upward alongside its mass, so a summarised group is never softened less than its most spread-out member would need. At `support = 0` everywhere, which every existing scenario has, this is exactly the previous law; checked against the direct sum at theta = 0 on a cloud of varied support. No scientific result; the formulation is unchanged.
 
+- [neutral] A run can be stopped and resumed exactly (`engine/snapshot.py`, `--snapshot`/`--resume`). The first version resumed by recomputing each parcel's acceleration fresh, which matched a straight run's positions to the bit but not its ledger: a stale, not-at-a-step-boundary parcel's acceleration is exactly what the ledger's backward half-kick must undo, and a fresh recompute is not that. Fixed by saving the acceleration array itself and restoring it directly on resume, checked by requiring a split run's ledger to equal a straight run's exactly. No scientific result; the formulation is unchanged.
+
 ## 0.1.0 (2026-12-06)
 
 

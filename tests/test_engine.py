@@ -30,7 +30,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from engine import Engine, State, read                      # noqa: E402
-from engine import contract                                 # noqa: E402
+from engine import contract, snapshot                        # noqa: E402
 from engine.contract import PluginError, View               # noqa: E402
 from engine.plugins import gravity_newton, gravity_tree     # noqa: E402
 from engine.scenario import Scenario, ScenarioError         # noqa: E402
@@ -1289,6 +1289,125 @@ class TheEngineSetsItsOwnLevels(unittest.TestCase):
         with open(os.path.join(SCENARIOS, "two_body.json")) as handle:
             data = json.load(handle)
         self.assertIsNone(Scenario(data).adaptive())
+
+
+class SnapshotAndResume(unittest.TestCase):
+    """A resumed run must continue as if it had never stopped: same ticks,
+    same cost counters, and -- the part that is easy to get wrong -- the same
+    ledger, because read_ledger's backward half-kick depends on the exact,
+    possibly-stale acceleration each parcel was last kicked with."""
+
+    def scenario(self, count=128, max_level=4):
+        return Scenario({
+            "name": "snap", "cell_size": 0.5, "tick_duration": 0.002,
+            "plugins": [{"module": "engine.plugins.gravity_tree",
+                        "parameters": {"G": 1.0, "softening": 0.05, "theta": 0.6,
+                                        "group_size": 8}}],
+            "generate": {"kind": "plummer", "count": count, "seed": 20261206,
+                        "max_level": max_level},
+        })
+
+    def path(self):
+        handle, path = tempfile.mkstemp(suffix=".json")
+        os.close(handle)
+        self.addCleanup(os.remove, path)
+        return path
+
+    def test_a_split_run_matches_a_straight_one_exactly(self):
+        scenario = self.scenario()
+        straight = Engine(scenario.state(), scenario.load_plugins(),
+                          scenario.tick_duration, "snap", adaptive_eta=0.3)
+        straight.run(40)
+
+        split = Engine(scenario.state(), scenario.load_plugins(),
+                       scenario.tick_duration, "snap", adaptive_eta=0.3)
+        split.run(20)
+        path = self.path()
+        snapshot.save(split, path)
+        resumed = snapshot.load(path)
+        resumed.run(20)
+
+        self.assertEqual(resumed.tick, straight.tick)
+        self.assertEqual(resumed.work, straight.work)
+        self.assertEqual(resumed.visits, straight.visits)
+        self.assertEqual(resumed.state.level, straight.state.level)
+        self.assertEqual(resumed.read_ledger().values, straight.read_ledger().values)
+
+    def test_this_also_holds_for_the_paired_integrator(self):
+        scenario = self.scenario(count=48, max_level=0)
+        straight = Engine(scenario.state(), scenario.load_plugins(),
+                          scenario.tick_duration, "snap", integrator="paired")
+        straight.run(12)
+
+        split = Engine(scenario.state(), scenario.load_plugins(),
+                       scenario.tick_duration, "snap", integrator="paired")
+        split.run(6)
+        path = self.path()
+        snapshot.save(split, path)
+        resumed = snapshot.load(path)
+        resumed.run(6)
+
+        self.assertEqual(resumed.read_ledger().values, straight.read_ledger().values)
+
+    def test_a_tuned_parameter_survives_the_round_trip(self):
+        scenario = self.scenario(count=96, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        engine.tune_parameter("gravity_tree", "theta",
+                              candidates=[0.6, 0.5, 0.4], target_rms=1e-2)
+        theta = engine.plugins[0].parameters["theta"]
+        path = self.path()
+        snapshot.save(engine, path)
+        resumed = snapshot.load(path)
+        self.assertEqual(resumed.plugins[0].parameters["theta"], theta)
+
+    def test_a_plugin_version_mismatch_is_refused(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        data = snapshot.to_dict(engine)
+        data["plugins"][0]["version"] = "999"
+        with self.assertRaises(ValueError):
+            snapshot.from_dict(data)
+
+    def test_a_state_version_mismatch_is_refused(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        data = snapshot.to_dict(engine)
+        data["state"]["version"] = 999
+        with self.assertRaises(ValueError):
+            snapshot.from_dict(data)
+
+    def test_an_unknown_snapshot_version_is_refused(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        data = snapshot.to_dict(engine)
+        data["snapshot_version"] = 2
+        with self.assertRaises(ValueError):
+            snapshot.from_dict(data)
+
+    def test_a_mismatched_array_length_is_refused(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        data = snapshot.to_dict(engine)
+        data["state"]["mass"].append(1.0)
+        with self.assertRaises(ValueError):
+            snapshot.from_dict(data)
+
+    def test_it_round_trips_through_an_actual_file(self):
+        scenario = self.scenario(count=16, max_level=0)
+        engine = Engine(scenario.state(), scenario.load_plugins(),
+                        scenario.tick_duration, "snap")
+        engine.run(3)
+        path = self.path()
+        snapshot.save(engine, path)
+        with open(path) as handle:
+            json.load(handle)  # must be valid JSON
+        resumed = snapshot.load(path)
+        self.assertEqual(resumed.tick, engine.tick)
 
 
 class WhatTheLawRefusesToAnswer(unittest.TestCase):
