@@ -2,7 +2,7 @@
 
 # Brief
 
-**Version 0.2.0** · a research programme, not peer reviewed
+**Version 0.3.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
@@ -11,7 +11,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Claims | 25: 6 assumed, 2 computed, 16 open, 1 refuted |
 | Questions | 6 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 2: 2 closed |
+| Iterations | 3: 1 running, 2 closed |
 | Sources | 4: 4 abstract |
 | Open tasks | 5, of which 2 wait for a decision or for someone outside |
 | Changes, by the way each cut | 2 against, 0 for, 18 neutral |
@@ -60,7 +60,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Iterations under way
 
-None.
+- [I-0003](../iterations/I-0003.md) · running · Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? · on Q-0004
 
 ## What waits for a decision or for someone outside
 
