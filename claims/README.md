@@ -24,3 +24,9 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 | [C-0016](../claims/C-0016.md) | The redshift of distant galaxies has a cause other than recession | conjecture | open | known | not compared |
 | [C-0017](../claims/C-0017.md) | The remnant of an ordinary first-generation star cannot be the seed of the earliest observed quasars | computation | computed | known | found in part |
 | [C-0018](../claims/C-0018.md) | The seed of a galaxy's central black hole was a single object far heavier than any first-generation star | conjecture | open | known | not compared |
+| [C-0019](../claims/C-0019.md) | The simulated region is a local cloud in flat space that does not expand | assumption | assumed | known | not compared |
+| [C-0020](../claims/C-0020.md) | Gravity is Newtonian and acts at once at any distance | assumption | assumed | known | not compared |
+| [C-0021](../claims/C-0021.md) | Each regime is described by an effective law with a stated range of validity, and no single law spans from quarks to gravity | assumption | assumed | known | not compared |
+| [C-0022](../claims/C-0022.md) | A parcel is a population of matter, not a single elementary particle | assumption | assumed | known | not compared |
+| [C-0023](../claims/C-0023.md) | Space expands as the standard account has it, and the primordial field is matter within that expanding space, not a replacement for it | assumption | assumed | known | not compared |
+| [C-0024](../claims/C-0024.md) | The hot early phase of the standard account took place, and the primordial field is the matter it left | assumption | assumed | known | not compared |

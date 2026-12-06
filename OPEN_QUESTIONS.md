@@ -4,12 +4,6 @@
 
 Generated from the question records in `questions/`: where the thinking forks, what would close each fork, and what it needs.
 
-## Q-0001 · What is the hypothesis, stated so that an observation could refute it?
-
-**Status:** open · **Needs:** author · [record](questions/Q-0001.md)
-
-**What would close it.** A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by naming that decision in `answered_by`.
-
 ## Q-0002 · How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
 
 **Status:** proposed · **Needs:** data · [record](questions/Q-0002.md)
@@ -48,4 +42,4 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 ## Settled
 
-None yet.
+- [Q-0001](questions/Q-0001.md) · What is the hypothesis, stated so that an observation could refute it? · answered by D-0006

@@ -27,6 +27,7 @@ The idea is then taken apart into pieces that can fail one at a time: whether a 
 | [D-0003](../decisions/D-0003.md) | The main compute backend is the GPU with host memory as the larger store, and the reference implementation stays the authority | 2026-12-06 |
 | [D-0004](../decisions/D-0004.md) | The simulator is a Rust engine with CUDA kernels on NVIDIA hardware, a native window, a Python reference and eight plugin slots | 2026-12-06 |
 | [D-0005](../decisions/D-0005.md) | Speed is bought by algorithm and by data placement, and every speed-up carries a parameter and a reference | 2026-12-06 |
+| [D-0006](../decisions/D-0006.md) | The author delegates the choice of which primordial-field variants to carry; the formulation is adopted | 2026-12-06 |
 
 ## 2. Claims and their evidence
 
@@ -52,6 +53,12 @@ Every claim of this paper is listed here with its type, its status, whether it w
 | [C-0016](../claims/C-0016.md) | The redshift of distant galaxies has a cause other than recession | conjecture | open | known | not compared |
 | [C-0017](../claims/C-0017.md) | The remnant of an ordinary first-generation star cannot be the seed of the earliest observed quasars | computation | computed | known | found in part |
 | [C-0018](../claims/C-0018.md) | The seed of a galaxy's central black hole was a single object far heavier than any first-generation star | conjecture | open | known | not compared |
+| [C-0019](../claims/C-0019.md) | The simulated region is a local cloud in flat space that does not expand | assumption | assumed | known | not compared |
+| [C-0020](../claims/C-0020.md) | Gravity is Newtonian and acts at once at any distance | assumption | assumed | known | not compared |
+| [C-0021](../claims/C-0021.md) | Each regime is described by an effective law with a stated range of validity, and no single law spans from quarks to gravity | assumption | assumed | known | not compared |
+| [C-0022](../claims/C-0022.md) | A parcel is a population of matter, not a single elementary particle | assumption | assumed | known | not compared |
+| [C-0023](../claims/C-0023.md) | Space expands as the standard account has it, and the primordial field is matter within that expanding space, not a replacement for it | assumption | assumed | known | not compared |
+| [C-0024](../claims/C-0024.md) | The hot early phase of the standard account took place, and the primordial field is the matter it left | assumption | assumed | known | not compared |
 
 ## 3. What is open
 
@@ -59,7 +66,6 @@ The questions this work has not settled, each with what would close it and what 
 
 | Id | Question | Status | Needs | What would close it |
 | --- | --- | --- | --- | --- |
-| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | open | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
 | [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | proposed | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |

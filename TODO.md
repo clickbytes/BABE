@@ -7,7 +7,6 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 ## Needs a decision
 
 - [T-0001](tasks/T-0001.md) · Write the first formulation of the hypothesis and choose the question of the first iteration · needs author · raised in 0.1.0
-- [T-0007](tasks/T-0007.md) · Prune the primordial-field family: which variants the project carries · needs author · raised in 0.1.0
 
 ## Work the project can do unaided
 
@@ -24,4 +23,4 @@ Nothing.
 
 ## Closed
 
-1 done, 1 superseded.
+2 done, 1 superseded.

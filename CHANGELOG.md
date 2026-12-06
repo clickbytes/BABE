@@ -6,6 +6,10 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.1.0 (2026-12-06)
+
+
+- [neutral] **The formulation is adopted.** T-0007 left the choice of which primordial-field variants to carry to the author; asked directly, the author explicitly delegated that choice to this project's own recommendation, and D-0006 records the delegation and carries it out. Carried into HYPOTHESIS.md: C-0011 (the shared premise), C-0007 (many first stars from one large field), C-0013 (matter cycling through more than one generation of centres), C-0008 (one supernova, one galaxy) and, in place of the refuted C-0009, C-0018 (the restricted single-seed form). Kept recorded and open but outside the formulation, pending Q-0007: C-0010, C-0012, C-0014, C-0015, C-0016. The six candidate assumptions HYPOTHESIS.md held as prose became claims of type `assumption` (C-0019 through C-0024). Q-0001 closes, naming D-0006; I-0001 closes, its prediction met by a research specification rather than a confirmation, which is what it asked for. No physical result; this is what the project will spend work on, not a finding about the Universe.
 
 - [neutral] The repository starts from the research boilerplate: records, one validator, generated views (D-0001). `main` is an index and each iteration is one branch `version/0.Y`; the README is compiled from the records and `VERSIONS.md` lists the released versions.
 

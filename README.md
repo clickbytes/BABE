@@ -7,7 +7,7 @@ This is a research compendium. What the project knows is held in records, one fi
 
 ## What the project proposes
 
-BABE has two parts. Both are proposed for author review and neither is adopted.
+BABE has two parts, both adopted by [D-0006](decisions/D-0006.md).
 
 **The instrument.** BABE investigates whether local, conservation-constrained transformations of weighted matter populations can describe the evolution of matter across elementary, nuclear, atomic, chemical, thermodynamic, stellar and gravitational regimes, with observables that converge under numerical refinement.
 
@@ -15,7 +15,7 @@ BABE has two parts. Both are proposed for author review and neither is adopted.
 
 The mechanism first offered for the seed is already refuted. [C-0009](claims/C-0009.md) said the seed was the remnant of one first-generation star; a calculation on 2026-12-06 ([C-0017](claims/C-0017.md)) showed it falls short by a factor of at least about 250 for the earliest observed quasars, and [C-0018](claims/C-0018.md) now carries the restricted form, a single object of about 10^4 solar masses. That object is what the standard account already proposes, so on the seed the two accounts have converged, and this part of the idea no longer distinguishes them.
 
-The shared premise is not itself a departure from the standard account, which also has no atoms in the early state. What departs from it are the variants on how many centres there were, whether the field had a beginning, and what the observed expansion is. Those are recorded as separate claims, each with what would end it, and the wider ones stay **outside** this statement until [Q-0007](questions/Q-0007.md) says whether each can state a prediction: [C-0010](claims/C-0010.md), [C-0012](claims/C-0012.md), [C-0014](claims/C-0014.md), [C-0015](claims/C-0015.md), [C-0016](claims/C-0016.md). Which variants the project carries is the author's choice ([T-0007](tasks/T-0007.md)).
+The shared premise is not itself a departure from the standard account, which also has no atoms in the early state. What departs from it are the variants on how many centres there were, whether the field had a beginning, and what the observed expansion is. Those are recorded as separate claims, each with what would end it, and the wider ones stay **outside** this statement until [Q-0007](questions/Q-0007.md) says whether each can state a prediction: [C-0010](claims/C-0010.md), [C-0012](claims/C-0012.md), [C-0014](claims/C-0014.md), [C-0015](claims/C-0015.md), [C-0016](claims/C-0016.md). Which variants the project carries was the author's choice, exercised by explicit delegation in [D-0006](decisions/D-0006.md) ([T-0007](tasks/T-0007.md)).
 
 No part has evidence yet.
 
@@ -23,12 +23,14 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.1.0**, in progress, draft: this is not a release. No version has been released yet.
+**Version 0.1.0**, released 2026-12-06.
 
 ## What is happening now
 
-- No iteration has been closed yet.
-- Under way: [I-0001](iterations/I-0001.md) Define the initial falsifiable BABE formulation · running · on the branch `version/0.1`
+- Last closed iteration: [I-0001](iterations/I-0001.md) Define the initial falsifiable BABE formulation
+  - Question: [Q-0001](questions/Q-0001.md) What is the hypothesis, stated so that an observation could refute it?
+  - Decision: D-0006: the author explicitly delegated the choice of T-0007 to this project's recommendation.
+  - Direction of its changes: against
 - Recommended next: [Q-0007](questions/Q-0007.md) Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
   - Needs: data
   - To be worked on the branch `version/0.2`
@@ -39,7 +41,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## What stands
 
-17 claims stand: 1 computed, 16 open.
+23 claims stand: 6 assumed, 1 computed, 16 open.
 
 No claim is derived yet.
 
@@ -60,6 +62,12 @@ No claim is derived yet.
 - [C-0016](claims/C-0016.md) · conjecture, open · The redshift of light from distant galaxies has a cause other than recession, so a redshift is not evidence of expansion.
 - [C-0017](claims/C-0017.md) · computation, computed · The remnant of a first-generation star of ordinary mass cannot be the seed of the central black hole of either of the two earliest observed quasars, even accreting at the Eddington limit without interruption from the earliest time such a s…
 - [C-0018](claims/C-0018.md) · conjecture, open · The seed of a galaxy's central black hole was one object formed in the primordial field, but one far heavier than any first-generation star: at least about 10^4 solar masses.
+- [C-0019](claims/C-0019.md) · assumption, assumed · The region this project simulates is treated as a local patch of flat space that does not itself expand: a cloud of matter inside a fixed background, not a model of the whole Universe's geometry.
+- [C-0020](claims/C-0020.md) · assumption, assumed · The gravitational force between two parcels in the engine's reference implementation and its plugins is Newtonian: it acts instantaneously and its magnitude falls as the inverse square of the separation, softened at short range.
+- [C-0021](claims/C-0021.md) · assumption, assumed · No single law is assumed to hold from the quark scale to the gravitational scale.
+- [C-0022](claims/C-0022.md) · assumption, assumed · A parcel in the engine's state (`engine/state.py`) represents a population of matter with a mass, a composition and kinematic state, not a single elementary particle; this is true regardless of how small a mass a scenario gives it.
+- [C-0023](claims/C-0023.md) · assumption, assumed · Space itself expands, as the standard cosmological account has it, and the primordial field this project's idea proposes is matter distributed within that expanding space, not a static alternative to it.
+- [C-0024](claims/C-0024.md) · assumption, assumed · The hot early phase described by the standard cosmological account -- the sequence from quarks through nucleosynthesis to recombination -- actually took place, and the primordial field this project's idea proposes is understood as the matt…
 
 ## What is open, and who has to move it
 
@@ -67,11 +75,13 @@ No claim is derived yet.
 | --- | --- |
 | data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0004 Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
 | access | T-0002 Import and checksum the historical GENESIS source, checkpoints and reports |
-| author | Q-0001 What is the hypothesis, stated so that an observation could refute it?<br>T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration<br>T-0007 Prune the primordial-field family: which variants the project carries |
+| author | T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
 
 ## Recent versions
 
-No version has been released yet.
+| Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.1.0 | 2026-12-06 | [I-0001](iterations/I-0001.md) | Q-0001 What is the hypothesis, stated so that an observation could refute it? | D-0006: the author explicitly delegated the choice of T-0007 to this project's recommendation. | yes | against | [v0.1.0](https://github.com/clickbytes/BABE/tree/v0.1.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.1.0) |
 
 ## What to read
 
