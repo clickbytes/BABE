@@ -40,6 +40,12 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 **What would close it.** 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and the same density profile. 3. The range of scales is stated, with several seeds and resolutions. - The model differs from the null model over a stated range, and the difference holds under refinement: a finite-range similarity is a result. - It does not: the patterns are what random data of that size gives. Either way no claim is made about scales outside the range measured.
 
+## Q-0007 · Which measurements must any variant of the primordial-field idea reproduce, and can any of them?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0007.md)
+
+**What would close it.** For each variant, one of two outcomes, written per variant and not for the family as a whole: - the variant states what it predicts for each of the four measurements, with a number where the measurement has one, and the comparison is recorded: it is testable, and it may then be carried into the formulation or refuted; - it cannot state a prediction for at least one of them: it is untestable as it stands and is recorded as such, outside the formulation, as C-0010 is now. The question closes when every variant in T-0003 has one of those two outcomes. Closing it will not mean the idea is right; it will mean the family has been sorted into what can be tested and what cannot.
+
 ## Settled
 
 None yet.

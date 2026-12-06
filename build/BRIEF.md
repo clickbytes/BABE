@@ -8,13 +8,13 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 | | |
 | --- | --- |
-| Claims | 10: 10 open |
-| Questions | 6 open or proposed, of 6 |
+| Claims | 16: 16 open |
+| Questions | 7 open or proposed, of 7 |
 | Decisions | 4 in force, 0 superseded |
 | Iterations | 1: 1 running |
 | Sources | 0: none |
 | Open tasks | 6, of which 3 wait for a decision or for someone outside |
-| Changes, by the way each cut | 0 against, 0 for, 7 neutral |
+| Changes, by the way each cut | 0 against, 0 for, 8 neutral |
 
 ## What has been overturned
 
@@ -32,6 +32,12 @@ Nothing yet.
 - [C-0008](../claims/C-0008.md) · conjecture, open · Each supernova of a first-generation star leads to the formation of one galaxy.
 - [C-0009](../claims/C-0009.md) · conjecture, open · The central black hole of a galaxy grew from the remnant of one first-generation star, and the galaxy gathered around it.
 - [C-0010](../claims/C-0010.md) · conjecture, open · The region observed as the Universe is one of many comparable regions of a larger primordial field.
+- [C-0011](../claims/C-0011.md) · conjecture, open · The early state of the region now observed held only subatomic constituents, with no atoms and no nuclei. Nuclei and then atoms formed later, as the matter cooled.
+- [C-0012](../claims/C-0012.md) · conjecture, open · The primordial field had no beginning. What appear as beginnings are local events within a field that was already there, so there is no single origin of all matter.
+- [C-0013](../claims/C-0013.md) · conjecture, open · Matter in the field passes through more than one cycle: centres form and ignite, return their matter when they end, and later centres form from the enriched remains.
+- [C-0014](../claims/C-0014.md) · conjecture, open · What is called the Big Bang was a local event at a scale far above a stellar one, of the same kind as the ignition or collapse of a centre, rather than an event involving all of space.
+- [C-0015](../claims/C-0015.md) · conjecture, open · The observed recession of distant galaxies is the motion of matter away from a local centre, and space itself does not expand.
+- [C-0016](../claims/C-0016.md) · conjecture, open · The redshift of light from distant galaxies has a cause other than recession, so a redshift is not evidence of expansion.
 
 ## Open questions
 
@@ -43,6 +49,7 @@ Nothing yet.
 | [Q-0004](../questions/Q-0004.md) | Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? | proposed | data | A reading and a calculation, no simulation: 1. Source records for the observed masses and times of early black holes, with their uncertainties. 2. The growth calculation as a script, with its assumptions written as clai… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
 | [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | proposed | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
+| [Q-0007](../questions/Q-0007.md) | Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | proposed | data | For each variant, one of two outcomes, written per variant and not for the family as a whole: - the variant states what it predicts for each of the four measurements, with a number where the measurement has one, and the… |
 
 ## Iterations under way
 
@@ -52,7 +59,7 @@ Nothing yet.
 
 - [T-0001](../tasks/T-0001.md) · decide · needs author · Write the first formulation of the hypothesis and choose the question of the first iteration
 - [T-0002](../tasks/T-0002.md) · work · needs access · Import and checksum the historical GENESIS source, checkpoints and reports
-- [T-0003](../tasks/T-0003.md) · decide · needs author · Choose the variant of the multi-centre hypothesis
+- [T-0007](../tasks/T-0007.md) · decide · needs author · Prune the primordial-field family: which variants the project carries
 
 ## Latest released changes
 

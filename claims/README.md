@@ -16,3 +16,9 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 | [C-0008](../claims/C-0008.md) | Each first-generation supernova leads to the formation of one galaxy | conjecture | open | unknown | not compared |
 | [C-0009](../claims/C-0009.md) | The central black hole of a galaxy grew from the remnant of one first-generation star | conjecture | open | unknown | not compared |
 | [C-0010](../claims/C-0010.md) | The observed Universe is one of many comparable regions of a larger primordial field | conjecture | open | unknown | not compared |
+| [C-0011](../claims/C-0011.md) | The early state held only subatomic constituents, and atoms formed later as matter cooled | conjecture | open | known | not compared |
+| [C-0012](../claims/C-0012.md) | The primordial field had no beginning: what look like beginnings are local events within it | conjecture | open | unknown | not compared |
+| [C-0013](../claims/C-0013.md) | Matter cycles in the field: centres ignite, return their matter, and later centres form from the enriched remains | conjecture | open | unknown | not compared |
+| [C-0014](../claims/C-0014.md) | What is called the Big Bang was a local event at a scale far above a stellar one, not a global one | conjecture | open | unknown | not compared |
+| [C-0015](../claims/C-0015.md) | The observed expansion is motion of matter away from a local centre, not expansion of space | conjecture | open | unknown | not compared |
+| [C-0016](../claims/C-0016.md) | The redshift of distant galaxies has a cause other than recession | conjecture | open | known | not compared |
