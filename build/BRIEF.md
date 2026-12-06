@@ -2,7 +2,7 @@
 
 # Brief
 
-**Version 0.4.0** · a research programme, not peer reviewed
+**Version 0.5.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
@@ -11,7 +11,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Claims | 27: 8 assumed, 2 computed, 16 open, 1 refuted |
 | Questions | 5 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 4: 4 closed |
+| Iterations | 5: 1 running, 4 closed |
 | Sources | 11: 11 abstract |
 | Open tasks | 5, of which 2 wait for a decision or for someone outside |
 | Changes, by the way each cut | 2 against, 0 for, 20 neutral |
@@ -61,7 +61,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Iterations under way
 
-None.
+- [I-0005](../iterations/I-0005.md) · running · Which measurements must any variant of the primordial-field idea reproduce, and can any of them? · on Q-0007
 
 ## What waits for a decision or for someone outside
 
