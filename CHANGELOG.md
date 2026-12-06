@@ -6,6 +6,8 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.7.0 (2026-12-06)
+
 - [for] **A super-Jeans cloud forms several collapse centres, not simply one, in this model's first real test of that with a real Jeans scale.** [I-0007](iterations/I-0007.md) re-asks [Q-0002](questions/Q-0002.md) now that [T-0008](tasks/T-0008.md) has given the model an isothermal pressure law and a Jeans mass to measure against. A cloud at about 5.3 times its own Jeans mass formed 2 to 7 collapse centres across two seeds and three resolutions (N = 150, 300, 600); clouds at or below the Jeans mass formed none. The count did not climb with resolution, which rules out the specific artefact Q-0002 named from the start, though two seeds per point is not enough to call the relationship settled. [C-0007](claims/C-0007.md) (many first stars form independently) gains its first computational evidence and stays `open`: supportive, not conclusive. A later-time instability in the same plugin, found while fixing the run's stop time, is raised as [T-0010](tasks/T-0010.md) rather than chased here.
 
 ## 0.6.0 (2026-12-06)
