@@ -6,6 +6,8 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.5.0 (2026-12-06)
+
 - [neutral] **Statement 10 of T-0006 is confirmed in part.** [I-0005](iterations/I-0005.md), continuing directly from I-0004's own recommendation, reads [S-0012](sources/S-0012.md) (Cyburt, Fields, Olive & Yeh 2016), which states that observed deuterium "are consistent with the Standard Model and the Planck baryon density" and groups helium-4 with deuterium as agreeing, by contrast with lithium-7's documented disagreement -- confirming that both abundances are accounted for by a hot early phase. The statement's second half, that stars cannot produce that much helium while destroying deuterium, is still not sourced: two further abstracts were checked and neither stated it, reported as a continuing gap rather than assumed from memory. Q-0007 stays open.
 
 ## 0.4.0 (2026-12-06)
