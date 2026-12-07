@@ -6,6 +6,10 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.12.0 (2026-12-07)
+
+- [neutral] **The black-hole occupation fraction can count against the author's seed mass, but not tell it from the standard account.** [I-0012](iterations/I-0012.md) searched for what each account predicts for the fraction of dwarf galaxies holding a central black hole, and read four more abstracts ([S-0017](sources/S-0017.md) to [S-0020](sources/S-0020.md)). The fraction separates heavy-seed from light-seed models, within the standard account, and the sources read disagree on which the data favour. [C-0018](claims/C-0018.md)'s seed is a heavy seed, which the standard account already contains, so a light-seed result would count against it and a heavy-seed one would not distinguish it ([C-0029](claims/C-0029.md)). No source names a prediction from a first-star or multi-centre account for either this fraction or early-galaxy counts. [Q-0005](questions/Q-0005.md) stays `open`; the prediction was written after the abstracts were read, and says so.
+
 ## 0.11.0 (2026-12-07)
 
 - [neutral] **The cooled collapse's correlation structure is matched by a null with the same radial profile.** [I-0011](iterations/I-0011.md) measures the correlation dimension of [T-0012](tasks/T-0012.md)'s cooled collapse against an isotropic null with the same radial density profile, after testing the measure on a line, a plane and a ball. At N = 600 the two agree within 0.12 in every scale window over 0.03 to 1.0 ([C-0028](claims/C-0028.md)); the gap is up to 0.36 at N = 150. Two of the four pre-registered predictions were wrong: the model has a straight stretch of about a decade (slope 2.5 to 2.8), and it is not lower than the null by more than 0.3. [Q-0006](questions/Q-0006.md) stays open: the null's own scaling range was not measured.

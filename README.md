@@ -23,17 +23,17 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.11.0**, released 2026-12-07.
+**Version 0.12.0**, released 2026-12-07.
 
 ## What is happening now
 
-- Last closed iteration: [I-0011](iterations/I-0011.md) Is the similarity between levels in the model more than a null model gives?
-  - Question: [Q-0006](questions/Q-0006.md) Is the similarity between levels in the model more than a null model gives?
-  - Decision: Q-0006 moves from `proposed` to `open` with a dated entry and is **not** answered: over the range 0.03 to 1.0 and N up to 600, the model's correlation structure is not distinguishable from an isotropic null with the same radial profile, bu…
+- Last closed iteration: [I-0012](iterations/I-0012.md) Which observation would tell galaxies seeded by first stars apart from the standard account?
+  - Question: [Q-0005](questions/Q-0005.md) Which observation would tell galaxies seeded by first stars apart from the standard account?
+  - Decision: Q-0005 stays `open`, with a dated entry.
   - Direction of its changes: neutral
 - Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Needs: data
-  - To be worked on the branch `version/0.12`
+  - To be worked on the branch `version/0.13`
 
 ## What has been overturned
 
@@ -43,7 +43,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## What stands
 
-25 claims stand: 8 assumed, 3 computed, 14 open.
+26 claims stand: 8 assumed, 3 computed, 15 open.
 
 No claim is derived yet.
 
@@ -72,6 +72,7 @@ No claim is derived yet.
 - [C-0026](claims/C-0026.md) · assumption, assumed · C-0017's growth calculation assumes that once a first-generation star's remnant exists, it accretes without interruption at exactly the Eddington rate (`eddington_ratio=1.0`, `duty_cycle=1.0` in `analysis/eddington_growth.py`), from the ea…
 - [C-0027](claims/C-0027.md) · assumption, assumed · C-0017's headline shortfall uses a radiative efficiency of 0.1, "the value in common use" (`analysis/eddington_growth.py`), giving an e-folding time of 50.1 Myr.
 - [C-0028](claims/C-0028.md) · computation, computed · The cooled collapse of T-0012 (`pressure_adiabatic` with `cooling_relax`, tau = 0.5 free-fall times, M/M_J = 5.299, stopped at 4 free-fall times), has a correlation integral whose local slope D2 differs from that of an isotropic null with…
+- [C-0029](claims/C-0029.md) · conjecture, open · The black-hole occupation fraction of dwarf galaxies (the fraction of galaxies at M* ~ 10^8 to 10^10 solar masses that hold a central black hole) is an observable that separates heavy-seed from light-seed formation models, for a survey dee…
 
 ## What is open, and who has to move it
 
@@ -85,13 +86,13 @@ No claim is derived yet.
 
 | Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.12.0 | 2026-12-07 | [I-0012](iterations/I-0012.md) | Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account? | Q-0005 stays `open`, with a dated entry. | no | neutral | [v0.12.0](https://github.com/clickbytes/BABE/tree/v0.12.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.12.0) |
 | 0.11.0 | 2026-12-07 | [I-0011](iterations/I-0011.md) | Q-0006 Is the similarity between levels in the model more than a null model gives? | Q-0006 moves from `proposed` to `open` with a dated entry and is **not** answered: over the range 0.03 to 1.0 and N up to 600, the model's correlation structure is not distinguishable from an isotropic null with the same radial profile, bu… | no | neutral | [v0.11.0](https://github.com/clickbytes/BABE/tree/v0.11.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.11.0) |
 | 0.10.0 | 2026-12-07 | [I-0010](iterations/I-0010.md) | Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account? | Q-0005 stays `open`, with a dated entry: the black-hole occupation fraction is the one candidate with a measured value and no prediction from either account yet; the other two candidates have not been searched for. | no | neutral | [v0.10.0](https://github.com/clickbytes/BABE/tree/v0.10.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.10.0) |
 | 0.9.0 | 2026-12-07 | [I-0009](iterations/I-0009.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | C-0007 stays `open`: it gains a dated evidence entry. | no | neutral | [v0.9.0](https://github.com/clickbytes/BABE/tree/v0.9.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.9.0) |
 | 0.8.0 | 2026-12-06 | [I-0008](iterations/I-0008.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | C-0007 gains this iteration's script in its evidence list already (I-0007 added it); no new claim is warranted, because this iteration strengthens I-0007's own finding rather than establishing a new one. | no | neutral | [v0.8.0](https://github.com/clickbytes/BABE/tree/v0.8.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.8.0) |
-| 0.7.0 | 2026-12-06 | [I-0007](iterations/I-0007.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | **No claim's status changes**, but C-0007 (many first stars form independently in a field large enough) gains its first computational evidence: `evidence: [analysis/collapse_centres_jeans.py]`, `sources: []` unchanged (nothing here is lite… | no | for | [v0.7.0](https://github.com/clickbytes/BABE/tree/v0.7.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.7.0) |
 
-The 5 newest of 11. All of them: [VERSIONS.md](VERSIONS.md).
+The 5 newest of 12. All of them: [VERSIONS.md](VERSIONS.md).
 
 ## What to read
 
