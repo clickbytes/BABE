@@ -19,7 +19,7 @@ behaves. A result reached with this law says what happens when heat can leave
 at *some* rate, not what happens in the early Universe; a real cooling law
 needs a source record first.
 
-**The floor holds by construction, if the step is short enough.** Explicit
+**The cooling term alone never crosses the floor, if the step is short enough; the parcel's energy can still fall below it.** `pressure_adiabatic` removes energy from an expanding parcel, and this plugin does not put it back: in the cooled collapse run ([`analysis/collapse_cooled.py`](../../analysis/collapse_cooled.py)) the mean specific energy reaches 0.012 of its start against a floor of 0.05. The floor stops this plugin's cooling, not the pressure law's. For the plugin's own term: Explicit
 integration of the rate above gives `u_new = u - (dt / tau) * (u - u_floor)`,
 which stays at or above `u_floor` exactly when `dt <= tau`. That condition is
 this plugin's `valid_when`; the plugin cannot enforce it, because it does not

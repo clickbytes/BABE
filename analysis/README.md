@@ -35,6 +35,8 @@ One table row per calculation, with these columns: the claim, the script, its in
 
 | [C-0007](../claims/C-0007.md), and [Q-0002](../questions/Q-0002.md) with an adiabatic law | [`collapse_adiabatic_rebound.py`](collapse_adiabatic_rebound.py) | a cold, uniform sphere from `cold_sphere` under `gravity_newton` and `pressure_adiabatic` (gamma 5/3), at the masses, seeds and stop times fixed in [I-0009](../iterations/I-0009.md)'s Method; no file read | `python analysis/collapse_adiabatic_rebound.py` for the radius series, `--centres` for the centre counts, `--convergence` for the timestep check at the trough, `--self-test` for the checks | RMS radius against time for both laws, centre counts under the adiabatic law, and that the energy drift and the trough radius change as the step shrinks; the self-test checks the helper formulas |
 
+| [T-0012](../tasks/T-0012.md), a first reading, no claim yet | [`collapse_cooled.py`](collapse_cooled.py) | a cold, uniform sphere under `gravity_newton`, `pressure_adiabatic` and `cooling_relax`, seed 20261206, N = 300, M = 10; no file read | `python analysis/collapse_cooled.py`, and `--self-test` for the checks | RMS radius, clump count and the energy of the densest core (E < 0 is bound) at 4 and 8 free-fall times, with and without cooling; the self-test checks a tiny run is finite, cooled and momentum-conserving |
+
 The first calculation takes no seed and no random number, so it needs no seed value. It works backwards from the measured mass to the seed required, which is why it cannot be tuned to a wanted answer.
 
 
