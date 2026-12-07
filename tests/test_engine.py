@@ -35,6 +35,7 @@ from engine.contract import PluginError, View               # noqa: E402
 from engine.plugins import gravity_newton, gravity_tree     # noqa: E402
 from engine.plugins import pressure_sph                      # noqa: E402
 from engine.plugins import pressure_adiabatic                 # noqa: E402
+from engine.plugins import cooling_relax                      # noqa: E402
 from engine.scenario import Scenario, ScenarioError         # noqa: E402
 from engine.state import parcel_bytes, hot_bytes            # noqa: E402
 
@@ -1810,6 +1811,91 @@ class TheAdiabaticPressureLaw(unittest.TestCase):
         plugin = contract.Plugin(pressure_adiabatic, {"gamma": 5.0 / 3.0})
         with self.assertRaises(PluginError):
             plugin.check_against(state)
+
+
+class TheRelaxationCooling(unittest.TestCase):
+    """T-0012: a model cooling law, tested against its own analytic solution
+    and for the properties a heat sink must have: it never pushes a parcel
+    below its floor, it leaves momentum alone, and it vanishes at the floor."""
+
+    @staticmethod
+    def _hot_state(count, u0):
+        state = _resting_state(count)
+        for i in range(count):
+            state.internal_energy[i] = state.mass[i] * u0
+        return state
+
+    def _specific(self, engine):
+        return engine.state.internal_energy[0] / engine.state.mass[0]
+
+    def test_it_follows_the_analytic_exponential_decay(self):
+        tau, u0, floor, total = 1.0, 3.0, 1.0, 2.0
+        for integrator in ("block", "paired"):
+            ticks = 2000
+            engine = Engine(self._hot_state(3, u0),
+                            [contract.Plugin(cooling_relax, {"tau": tau, "u_floor": floor})],
+                            total / ticks, "cooling", integrator=integrator)
+            engine.run(ticks)
+            engine.read_ledger()
+            expected = floor + (u0 - floor) * math.exp(-total / tau)
+            reported = engine.read_ledger()["energy_internal"] / 3.0
+            self.assertAlmostEqual(reported, expected, delta=2e-3,
+                                   msg="%s: %r vs %r" % (integrator, reported, expected))
+
+    def test_the_error_shrinks_with_the_step(self):
+        tau, u0, total = 1.0, 3.0, 2.0
+        expected = u0 * math.exp(-total / tau)
+
+        def error(ticks):
+            engine = Engine(self._hot_state(1, u0),
+                            [contract.Plugin(cooling_relax, {"tau": tau, "u_floor": 0.0})],
+                            total / ticks, "cooling", integrator="paired")
+            engine.run(ticks)
+            return abs(engine.read_ledger()["energy_internal"] - expected)
+
+        self.assertLess(error(1000), error(100) / 5.0)
+
+    def test_the_floor_holds_when_the_step_is_within_tau(self):
+        engine = Engine(self._hot_state(2, 5.0),
+                        [contract.Plugin(cooling_relax, {"tau": 0.5, "u_floor": 2.0})],
+                        0.5, "cooling", integrator="paired")
+        for _ in range(60):
+            engine.run(1)
+            self.assertGreaterEqual(self._specific(engine), 2.0 - 1e-12)
+
+    def test_a_parcel_at_or_below_the_floor_does_not_cool(self):
+        engine = Engine(self._hot_state(2, 1.0),
+                        [contract.Plugin(cooling_relax, {"tau": 1.0, "u_floor": 1.0})],
+                        0.1, "cooling", integrator="block")
+        engine.run(20)
+        self.assertAlmostEqual(engine.read_ledger()["energy_internal"], 2.0, places=12)
+
+    def test_momentum_is_untouched(self):
+        engine = Engine(self._hot_state(3, 4.0),
+                        [contract.Plugin(cooling_relax, {"tau": 1.0})],
+                        0.05, "cooling", integrator="block")
+        engine.run(50)
+        self.assertEqual((sum(engine.state.px), sum(engine.state.py), sum(engine.state.pz)),
+                         (0.0, 0.0, 0.0))
+
+    def test_it_composes_with_the_adiabatic_pressure_law(self):
+        """Cooling must remove energy the adiabatic law would otherwise keep:
+        the same cloud ends with less internal energy than without it."""
+        def final_internal(with_cooling):
+            plugins = [contract.Plugin(pressure_adiabatic, {"gamma": 5.0 / 3.0})]
+            if with_cooling:
+                plugins.append(contract.Plugin(cooling_relax, {"tau": 0.2, "u_floor": 0.0}))
+            engine = Engine(_cold_random_cloud(16, 4), plugins, 0.002, "adiabatic",
+                            integrator="paired")
+            engine.run(100)
+            return engine.read_ledger()["energy_internal"]
+        self.assertLess(final_internal(True), final_internal(False))
+
+    def test_invalid_parameters_are_refused(self):
+        for params in ({"tau": 0.0, "u_floor": 0.0}, {"tau": 1.0, "u_floor": -1.0}):
+            with self.assertRaises(ValueError):
+                Engine(self._hot_state(1, 1.0), [contract.Plugin(cooling_relax, params)],
+                       0.1, "cooling", integrator="block")
 
 
 if __name__ == "__main__":

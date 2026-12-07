@@ -79,6 +79,15 @@ afterward. Checked by convergence (`tests/test_engine.py`'s
 10x smaller timestep, which is what a genuine closed exchange should do and a
 formula error would not.
 
+`cooling_relax` (T-0012) is a heat sink to pair with it: each parcel's specific
+internal energy relaxes to a floor over a cooling time, a negative
+`internal_energy_rate` with no acceleration. It is a **model law**, with no
+sourced rate and no density dependence, so a result reached with it says what
+happens when heat can leave at some rate, not what the early Universe does.
+Checked against its analytic exponential decay under both integrators, by
+convergence in the step, for the floor holding, and for momentum being
+untouched (`TheRelaxationCooling`).
+
 ## What the engine guarantees, and how each one was seen to fail
 
 A guarantee nobody has watched fail is not a guarantee. Each of these has a test
