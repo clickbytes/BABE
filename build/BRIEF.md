@@ -2,19 +2,19 @@
 
 # Brief
 
-**Version 0.13.0** · a research programme, not peer reviewed
+**Version 0.14.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
 | | |
 | --- | --- |
-| Claims | 30: 8 assumed, 4 computed, 15 open, 3 refuted |
-| Questions | 5 open or proposed, of 8 |
-| Decisions | 6 in force, 0 superseded |
-| Iterations | 13: 13 closed |
-| Sources | 20: 20 abstract |
-| Open tasks | 4, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 1 for, 28 neutral |
+| Claims | 31: 8 assumed, 5 computed, 15 open, 3 refuted |
+| Questions | 5 open or proposed, of 9 |
+| Decisions | 7 in force, 0 superseded |
+| Iterations | 14: 14 closed |
+| Sources | 21: 21 abstract |
+| Open tasks | 8, of which 2 wait for a decision or for someone outside |
+| Changes, by the way each cut | 2 against, 1 for, 29 neutral |
 
 ## What has been overturned
 
@@ -51,6 +51,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 - [C-0028](../claims/C-0028.md) · computation, computed · The cooled collapse of T-0012 (`pressure_adiabatic` with `cooling_relax`, tau = 0.5 free-fall times, M/M_J = 5.299, stopped at 4 free-fall times), has a correlation integral whose local slope D2 differs from that of an isotropic null with the same count and t…
 - [C-0029](../claims/C-0029.md) · conjecture, open · The black-hole occupation fraction of dwarf galaxies (the fraction of galaxies at M* ~ 10^8 to 10^10 solar masses that hold a central black hole) is an observable that separates heavy-seed from light-seed formation models, for a survey deep enough, within the…
 - [C-0030](../claims/C-0030.md) · computation, computed · A cold uniform sphere (R = 1, M = 10, G = 1, softening 0.02) collapsing under gravity alone is matched by a spherical-shell model (400 equal-mass shells, tick 0.005 t_ff): the radii enclosing 10%, 50% and 90% of the mass agree with the exact solution r = r0 c…
+- [C-0031](../claims/C-0031.md) · computation, computed · A five-term liquid-drop formula (volume, surface, Coulomb, neutron-proton imbalance, pairing), fitted by unweighted least squares to the experimental total binding energies of the AME2020 table for A >= 16 (2 484 nuclides; estimated `#` values excluded), has…
 
 ## Open questions
 
@@ -73,6 +74,6 @@ None.
 
 ## Latest released changes
 
-**0.13.0 (2026-12-07)**
+**0.14.0 (2026-12-07)**
 
-- [neutral] **A spherical-shell model of a cold collapse is exact, and the 3D cloud follows it only in its inner part.** [I-0013](iterations/I-0013.md) takes the first rung of a ladder of simplifications ([Q-0008](questions/Q-0008.md)): a shell model of a cold uniform sphere matches the exact free-fall solution to 0.41% and is compared with the 3D cloud at N = 150, 300, 600. The 3D outer radius is 2% to 3% larger by 0.4 free-fall times and 6% to 11% by 0.6 ([C-0030](claims/C-0030.md)); the inner radius stays within the seed spread to 0.9. Two of four pre-registered predictions were wrong (the 3D cloud was not inside the seed spread to 0.6 free-fall times, and the inner-radius excess was inside it at 0.9). Cause not isolated; gravity only. No claim about the hypothesis changes.
+- [neutral] **The first rung of the ladder from the pre-atomic state: a liquid-drop formula against the measured nuclear binding energies.** [I-0014](iterations/I-0014.md) fits a five-term formula to the AME2020 mass table ([S-0021](sources/S-0021.md)). The residual is 3.3 MeV in the root mean square, below 1% of the binding energy for almost every nucleus above A of 60 and wrong in individual cases below A of 16, with shell structure left in it ([C-0031](claims/C-0031.md)). Five of six pre-registered predictions were right; the wrong one was how bad the formula is on light nuclei, by a small margin in the median. [D-0007](decisions/D-0007.md) records the ladder of nine rungs, the rule for resolution and the validation matrix; [T-0013](tasks/T-0013.md) to [T-0016](tasks/T-0016.md) are the next rungs. The simulation reads the table, not the formula. [Q-0009](questions/Q-0009.md) is answered. No claim about the hypothesis changes.

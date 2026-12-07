@@ -6,6 +6,10 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.14.0 (2026-12-07)
+
+- [neutral] **The first rung of the ladder from the pre-atomic state: a liquid-drop formula against the measured nuclear binding energies.** [I-0014](iterations/I-0014.md) fits a five-term formula to the AME2020 mass table ([S-0021](sources/S-0021.md)). The residual is 3.3 MeV in the root mean square, below 1% of the binding energy for almost every nucleus above A of 60 and wrong in individual cases below A of 16, with shell structure left in it ([C-0031](claims/C-0031.md)). Five of six pre-registered predictions were right; the wrong one was how bad the formula is on light nuclei, by a small margin in the median. [D-0007](decisions/D-0007.md) records the ladder of nine rungs, the rule for resolution and the validation matrix; [T-0013](tasks/T-0013.md) to [T-0016](tasks/T-0016.md) are the next rungs. The simulation reads the table, not the formula. [Q-0009](questions/Q-0009.md) is answered. No claim about the hypothesis changes.
+
 ## 0.13.0 (2026-12-07)
 
 - [neutral] **A spherical-shell model of a cold collapse is exact, and the 3D cloud follows it only in its inner part.** [I-0013](iterations/I-0013.md) takes the first rung of a ladder of simplifications ([Q-0008](questions/Q-0008.md)): a shell model of a cold uniform sphere matches the exact free-fall solution to 0.41% and is compared with the 3D cloud at N = 150, 300, 600. The 3D outer radius is 2% to 3% larger by 0.4 free-fall times and 6% to 11% by 0.6 ([C-0030](claims/C-0030.md)); the inner radius stays within the seed spread to 0.9. Two of four pre-registered predictions were wrong (the 3D cloud was not inside the seed spread to 0.6 free-fall times, and the inner-radius excess was inside it at 0.9). Cause not isolated; gravity only. No claim about the hypothesis changes.

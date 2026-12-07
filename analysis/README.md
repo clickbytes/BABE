@@ -41,6 +41,8 @@ One table row per calculation, with these columns: the claim, the script, its in
 
 | [C-0030](../claims/C-0030.md), and [Q-0008](../questions/Q-0008.md) | [`shell_collapse.py`](shell_collapse.py) | a cold uniform sphere (R = 1, M = 10) in 400 spherical shells, and from `cold_sphere` under `gravity_newton`, N = 150, 300, 600, seeds 20261206 to 20261213 (600: to 20261209); no file read | `python analysis/shell_collapse.py --count 150` (300, 600), and `--self-test` | the radii enclosing 10%, 50%, 90% of the mass against time, shell model against exact solution and against the 3D mean with its seed standard deviation; the self-test checks the analytic solution, the radius helper, a small shell run and a small 3D run |
 
+| [C-0031](../claims/C-0031.md), and [Q-0009](../questions/Q-0009.md) | [`binding_energy.py`](binding_energy.py) | the AME2020 mass table, `external/ame2020/mass_1.mas20.txt` ([S-0021](../sources/S-0021.md); source, size and SHA-256 in [`data/inputs.tsv`](../data/inputs.tsv)), whose checksum the script verifies | `python analysis/binding_energy.py`, and `--self-test` for the checks | a five-term liquid-drop fit to the experimental binding energies (A >= 16 and A >= 60), the RMS residual, shell structure in the residual, the location of the B/A maximum and the error on light nuclei; the self-test checks the parser on rows copied from the table, that a fit recovers coefficients it generated, and that a file with another checksum is refused |
+
 The first calculation takes no seed and no random number, so it needs no seed value. It works backwards from the measured mass to the seed required, which is why it cannot be tuned to a wanted answer.
 
 

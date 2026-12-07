@@ -39,3 +39,4 @@ Generated from the question records in `questions/`: where the thinking forks, w
 - [Q-0001](questions/Q-0001.md) · What is the hypothesis, stated so that an observation could refute it? · answered by D-0006
 - [Q-0004](questions/Q-0004.md) · Can the remnant of a first star grow fast enough to be the seed of a galaxy's central black hole? · answered by C-0017
 - [Q-0007](questions/Q-0007.md) · Which measurements must any variant of the primordial-field idea reproduce, and can any of them? · answered by C-0015, C-0016
+- [Q-0009](questions/Q-0009.md) · How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop? · answered by C-0031
