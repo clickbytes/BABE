@@ -2,19 +2,19 @@
 
 # Brief
 
-**Version 0.11.0** · a research programme, not peer reviewed
+**Version 0.12.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
 | | |
 | --- | --- |
-| Claims | 28: 8 assumed, 3 computed, 14 open, 3 refuted |
+| Claims | 29: 8 assumed, 3 computed, 15 open, 3 refuted |
 | Questions | 4 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 11: 11 closed |
-| Sources | 16: 16 abstract |
+| Iterations | 12: 12 closed |
+| Sources | 20: 20 abstract |
 | Open tasks | 4, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 1 for, 26 neutral |
+| Changes, by the way each cut | 2 against, 1 for, 27 neutral |
 
 ## What has been overturned
 
@@ -49,6 +49,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 - [C-0026](../claims/C-0026.md) · assumption, assumed · C-0017's growth calculation assumes that once a first-generation star's remnant exists, it accretes without interruption at exactly the Eddington rate (`eddington_ratio=1.0`, `duty_cycle=1.0` in `analysis/eddington_growth.py`), from the earliest time such a r…
 - [C-0027](../claims/C-0027.md) · assumption, assumed · C-0017's headline shortfall uses a radiative efficiency of 0.1, "the value in common use" (`analysis/eddington_growth.py`), giving an e-folding time of 50.1 Myr. S-0004's own Soltan-argument measurement of 0.16 is also computed by the script (85.8 Myr) but is…
 - [C-0028](../claims/C-0028.md) · computation, computed · The cooled collapse of T-0012 (`pressure_adiabatic` with `cooling_relax`, tau = 0.5 free-fall times, M/M_J = 5.299, stopped at 4 free-fall times), has a correlation integral whose local slope D2 differs from that of an isotropic null with the same count and t…
+- [C-0029](../claims/C-0029.md) · conjecture, open · The black-hole occupation fraction of dwarf galaxies (the fraction of galaxies at M* ~ 10^8 to 10^10 solar masses that hold a central black hole) is an observable that separates heavy-seed from light-seed formation models, for a survey deep enough, within the…
 
 ## Open questions
 
@@ -70,6 +71,6 @@ None.
 
 ## Latest released changes
 
-**0.11.0 (2026-12-07)**
+**0.12.0 (2026-12-07)**
 
-- [neutral] **The cooled collapse's correlation structure is matched by a null with the same radial profile.** [I-0011](iterations/I-0011.md) measures the correlation dimension of [T-0012](tasks/T-0012.md)'s cooled collapse against an isotropic null with the same radial density profile, after testing the measure on a line, a plane and a ball. At N = 600 the two agree within 0.12 in every scale window over 0.03 to 1.0 ([C-0028](claims/C-0028.md)); the gap is up to 0.36 at N = 150. Two of the four pre-registered predictions were wrong: the model has a straight stretch of about a decade (slope 2.5 to 2.8), and it is not lower than the null by more than 0.3. [Q-0006](questions/Q-0006.md) stays open: the null's own scaling range was not measured.
+- [neutral] **The black-hole occupation fraction can count against the author's seed mass, but not tell it from the standard account.** [I-0012](iterations/I-0012.md) searched for what each account predicts for the fraction of dwarf galaxies holding a central black hole, and read four more abstracts ([S-0017](sources/S-0017.md) to [S-0020](sources/S-0020.md)). The fraction separates heavy-seed from light-seed models, within the standard account, and the sources read disagree on which the data favour. [C-0018](claims/C-0018.md)'s seed is a heavy seed, which the standard account already contains, so a light-seed result would count against it and a heavy-seed one would not distinguish it ([C-0029](claims/C-0029.md)). No source names a prediction from a first-star or multi-centre account for either this fraction or early-galaxy counts. [Q-0005](questions/Q-0005.md) stays `open`; the prediction was written after the abstracts were read, and says so.

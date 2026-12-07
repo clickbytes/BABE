@@ -4,7 +4,7 @@
 
 clickbytes
 
-**Version 0.11.0** · a research programme, not peer reviewed
+**Version 0.12.0** · a research programme, not peer reviewed
 
 ## Abstract
 
@@ -63,6 +63,7 @@ Every claim of this paper is listed here with its type, its status, whether it w
 | [C-0026](../claims/C-0026.md) | A first-generation star's remnant accretes continuously at the full Eddington rate, once it exists | assumption | assumed | known | not compared |
 | [C-0027](../claims/C-0027.md) | Eddington-limited growth is taken at a radiative efficiency of 0.1, the conventional value, rather than this project's own measured 0.16 | assumption | assumed | known | not compared |
 | [C-0028](../claims/C-0028.md) | The cooled collapse's correlation structure over 0.03 to 1.0 is, at N = 600, within about 0.1 of an isotropic null with the same radial profile | computation | computed | unknown | not compared |
+| [C-0029](../claims/C-0029.md) | The occupation fraction of black holes in dwarf galaxies separates heavy-seed from light-seed models, and so can count against the author's seed mass but not tell it from the standard heavy-seed branch | conjecture | open | unknown | not compared |
 
 ## 3. What is open
 

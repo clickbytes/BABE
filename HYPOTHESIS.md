@@ -1,6 +1,6 @@
 # BABE — Beyond Atoms, Before Everything: the hypothesis
 
-**Version:** 0.11.0
+**Version:** 0.12.0
 
 **Status:** adopted on 2026-12-06 by [D-0006](decisions/D-0006.md), which exercised the author's explicit delegation of [T-0007](tasks/T-0007.md). A research programme, not a confirmed theory. Unpublished and not peer reviewed.
 
