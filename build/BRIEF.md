@@ -2,7 +2,7 @@
 
 # Brief
 
-**Version 0.13.0** · a research programme, not peer reviewed
+**Version 0.14.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
@@ -11,7 +11,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Claims | 30: 8 assumed, 4 computed, 15 open, 3 refuted |
 | Questions | 6 open or proposed, of 9 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 13: 13 closed |
+| Iterations | 14: 1 running, 13 closed |
 | Sources | 21: 21 abstract |
 | Open tasks | 4, of which 2 wait for a decision or for someone outside |
 | Changes, by the way each cut | 2 against, 1 for, 28 neutral |
@@ -65,7 +65,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Iterations under way
 
-None.
+- [I-0014](../iterations/I-0014.md) · running · How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop? · on Q-0009
 
 ## What waits for a decision or for someone outside
 

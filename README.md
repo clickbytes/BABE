@@ -23,7 +23,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.13.0**, released 2026-12-07.
+**Version 0.14.0**, in progress, draft: this is not a release. The last released version is 0.13.0, on 2026-12-07.
 
 ## What is happening now
 
@@ -31,9 +31,10 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
   - Question: [Q-0008](questions/Q-0008.md) At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread?
   - Decision: No claim on the hypothesis changes.
   - Direction of its changes: neutral
+- Under way: [I-0014](iterations/I-0014.md) How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop? · running · on the branch `version/0.14`
 - Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Needs: data
-  - To be worked on the branch `version/0.14`
+  - To be worked on the branch `version/0.15`
 
 ## What has been overturned
 

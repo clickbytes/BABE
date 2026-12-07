@@ -10,5 +10,4 @@ authors:
   - name: "clickbytes"
 repository-code: "https://github.com/clickbytes/BABE"
 license: CC-BY-4.0
-version: "0.13.0"
-date-released: "2026-12-07"
+version: "0.14.0"
