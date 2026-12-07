@@ -23,17 +23,17 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.8.0**, released 2026-12-06.
+**Version 0.9.0**, released 2026-12-07.
 
 ## What is happening now
 
-- Last closed iteration: [I-0008](iterations/I-0008.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
+- Last closed iteration: [I-0009](iterations/I-0009.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Question: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
-  - Decision: C-0007 gains this iteration's script in its evidence list already (I-0007 added it); no new claim is warranted, because this iteration strengthens I-0007's own finding rather than establishing a new one.
+  - Decision: C-0007 stays `open`: it gains a dated evidence entry.
   - Direction of its changes: neutral
 - Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Needs: data
-  - To be worked on the branch `version/0.9`
+  - To be worked on the branch `version/0.10`
 
 ## What has been overturned
 
@@ -76,7 +76,7 @@ No claim is derived yet.
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
+| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded<br>T-0012 Build a radiative cooling plugin, so a collapsing cloud can settle into bound cores |
 | access | T-0002 Import and checksum the historical GENESIS source, checkpoints and reports |
 | author | T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
 
@@ -84,13 +84,13 @@ No claim is derived yet.
 
 | Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.9.0 | 2026-12-07 | [I-0009](iterations/I-0009.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | C-0007 stays `open`: it gains a dated evidence entry. | no | neutral | [v0.9.0](https://github.com/clickbytes/BABE/tree/v0.9.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.9.0) |
 | 0.8.0 | 2026-12-06 | [I-0008](iterations/I-0008.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | C-0007 gains this iteration's script in its evidence list already (I-0007 added it); no new claim is warranted, because this iteration strengthens I-0007's own finding rather than establishing a new one. | no | neutral | [v0.8.0](https://github.com/clickbytes/BABE/tree/v0.8.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.8.0) |
 | 0.7.0 | 2026-12-06 | [I-0007](iterations/I-0007.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | **No claim's status changes**, but C-0007 (many first stars form independently in a field large enough) gains its first computational evidence: `evidence: [analysis/collapse_centres_jeans.py]`, `sources: []` unchanged (nothing here is lite… | no | for | [v0.7.0](https://github.com/clickbytes/BABE/tree/v0.7.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.7.0) |
 | 0.6.0 | 2026-12-06 | [I-0006](iterations/I-0006.md) | Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | Q-0007 **moves to `answered`**, `answered_by: [C-0015, C-0016]` (the two it actually decided; the other three keep their own prior status, confirmed rather than changed). | no | neutral | [v0.6.0](https://github.com/clickbytes/BABE/tree/v0.6.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.6.0) |
 | 0.5.0 | 2026-12-06 | [I-0005](iterations/I-0005.md) | Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | **No claim recorded. | no | neutral | [v0.5.0](https://github.com/clickbytes/BABE/tree/v0.5.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.5.0) |
-| 0.4.0 | 2026-12-06 | [I-0004](iterations/I-0004.md) | Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | **No claim recorded, and Q-0007 is not answered.** This iteration moved sourcing forward on three of four measurements, but did not attempt the variant-by-variant comparison Q-0007's own closing condition requires, and one of the three rea… | no | neutral | [v0.4.0](https://github.com/clickbytes/BABE/tree/v0.4.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.4.0) |
 
-The 5 newest of 8. All of them: [VERSIONS.md](VERSIONS.md).
+The 5 newest of 9. All of them: [VERSIONS.md](VERSIONS.md).
 
 ## What to read
 
