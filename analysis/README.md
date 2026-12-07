@@ -37,6 +37,8 @@ One table row per calculation, with these columns: the claim, the script, its in
 
 | [T-0012](../tasks/T-0012.md), a first reading, no claim yet | [`collapse_cooled.py`](collapse_cooled.py) | a cold, uniform sphere under `gravity_newton`, `pressure_adiabatic` and `cooling_relax`, seed 20261206, N = 300, M = 10; no file read | `python analysis/collapse_cooled.py`, and `--self-test` for the checks | RMS radius, clump count and the energy of the densest core (E < 0 is bound) at 4 and 8 free-fall times, with and without cooling; the self-test checks a tiny run is finite, cooled and momentum-conserving |
 
+| [C-0028](../claims/C-0028.md), and [Q-0006](../questions/Q-0006.md) | [`level_similarity.py`](level_similarity.py) | the cooled collapse of [T-0012](../tasks/T-0012.md) at 4 free-fall times, N = 150, 300, 600, seeds 20261206 to 20261208, and an isotropic null of 20 draws per snapshot; no file read | `python analysis/level_similarity.py`, `--synthetic` for step 1, `--self-test` for the checks | the correlation dimension D2 in three scale windows, model against null; that the measure returns 1, 2, 3 on a line, a plane and a ball within 0.15; that the null keeps every parcel's distance from the centre; that a pure power law has a scaling range |
+
 The first calculation takes no seed and no random number, so it needs no seed value. It works backwards from the measured mass to the seed required, which is why it cannot be tuned to a wanted answer.
 
 

@@ -6,6 +6,10 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.11.0 (2026-12-07)
+
+- [neutral] **The cooled collapse's correlation structure is matched by a null with the same radial profile.** [I-0011](iterations/I-0011.md) measures the correlation dimension of [T-0012](tasks/T-0012.md)'s cooled collapse against an isotropic null with the same radial density profile, after testing the measure on a line, a plane and a ball. At N = 600 the two agree within 0.12 in every scale window over 0.03 to 1.0 ([C-0028](claims/C-0028.md)); the gap is up to 0.36 at N = 150. Two of the four pre-registered predictions were wrong: the model has a straight stretch of about a decade (slope 2.5 to 2.8), and it is not lower than the null by more than 0.3. [Q-0006](questions/Q-0006.md) stays open: the null's own scaling range was not measured.
+
 ## 0.10.0 (2026-12-07)
 
 - [neutral] **Four sources are added, and one of Q-0005's candidate observables gains a measurement but not a verdict.** [I-0010](iterations/I-0010.md) reads [S-0013](sources/S-0013.md) to [S-0016](sources/S-0016.md) against [Q-0005](questions/Q-0005.md). [S-0014](sources/S-0014.md) measures how many local galaxies hold a central black hole (above 93% at the massive end, about 66% and 33% toward dwarfs), but neither the standard account's nor the author's prediction for that fraction is recorded, so no discriminating observable is named; the question stays `open`. [C-0016](claims/C-0016.md) gains a second source for its `known` novelty, with the nuance that its abstract does not name "tired light" itself. [T-0006](tasks/T-0006.md) records statements 3, 6 and 12 as sourced and 1 and 2 as searched for and not found. [T-0012](tasks/T-0012.md) closes as well: a model cooling law, with a first reading that a cooled collapse forms a bound core, not recorded as evidence.
