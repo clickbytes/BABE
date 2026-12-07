@@ -34,6 +34,12 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 **What would close it.** The first rung only: a spherical-shell (1D) cold collapse compared with the analytic free-fall solution of a uniform sphere, and with the existing 3D cold sphere, on one observable (the radii that enclose fixed mass fractions) over time in free-fall units. The comparison is made against the spread between 3D seeds, not against zero. - The 3D cloud follows the shell model to within its own seed spread up to some time: the 1D rung is usable up to that time, and the time is the result. - It departs earlier or by more than that spread: the 3D structure (clumping from the Poisson noise of the parcels) matters before collapse, and the 1D rung is not a substitute. Matching measurement uncertainties from sources comes after, once a quantity the model produces has one. None is chosen here.
 
+## Q-0009 · How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0009.md)
+
+**What would close it.** Fit the five coefficients of the formula to the experimental (not extrapolated) binding energies of the AME2020 table (S-0021 once recorded), then compare. The comparison is fixed before the fit is run: - The root-mean-square residual of the total binding energy, over all nuclides and by mass range. - Whether the residuals have structure: the formula has no shell effects, so the table should be more bound than the formula at certain neutron numbers. - Whether the formula reproduces where the binding energy per nucleon peaks. The outcome that decides it is stated with the prediction in the iteration.
+
 ## Settled
 
 - [Q-0001](questions/Q-0001.md) · What is the hypothesis, stated so that an observation could refute it? · answered by D-0006
