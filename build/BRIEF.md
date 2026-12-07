@@ -2,7 +2,7 @@
 
 # Brief
 
-**Version 0.12.0** · a research programme, not peer reviewed
+**Version 0.13.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
@@ -11,7 +11,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Claims | 29: 8 assumed, 3 computed, 15 open, 3 refuted |
 | Questions | 5 open or proposed, of 8 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 12: 12 closed |
+| Iterations | 13: 1 running, 12 closed |
 | Sources | 20: 20 abstract |
 | Open tasks | 4, of which 2 wait for a decision or for someone outside |
 | Changes, by the way each cut | 2 against, 1 for, 27 neutral |
@@ -63,7 +63,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Iterations under way
 
-None.
+- [I-0013](../iterations/I-0013.md) · running · At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread? · on Q-0008
 
 ## What waits for a decision or for someone outside
 

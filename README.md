@@ -23,7 +23,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.12.0**, released 2026-12-07.
+**Version 0.13.0**, in progress, draft: this is not a release. The last released version is 0.12.0, on 2026-12-07.
 
 ## What is happening now
 
@@ -31,9 +31,10 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
   - Question: [Q-0005](questions/Q-0005.md) Which observation would tell galaxies seeded by first stars apart from the standard account?
   - Decision: Q-0005 stays `open`, with a dated entry.
   - Direction of its changes: neutral
+- Under way: [I-0013](iterations/I-0013.md) At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread? · running · on the branch `version/0.13`
 - Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Needs: data
-  - To be worked on the branch `version/0.13`
+  - To be worked on the branch `version/0.14`
 
 ## What has been overturned
 
