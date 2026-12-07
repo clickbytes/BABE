@@ -8,13 +8,13 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 | | |
 | --- | --- |
-| Claims | 29: 8 assumed, 3 computed, 15 open, 3 refuted |
+| Claims | 30: 8 assumed, 4 computed, 15 open, 3 refuted |
 | Questions | 5 open or proposed, of 8 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 13: 1 running, 12 closed |
+| Iterations | 13: 13 closed |
 | Sources | 20: 20 abstract |
 | Open tasks | 4, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 1 for, 27 neutral |
+| Changes, by the way each cut | 2 against, 1 for, 28 neutral |
 
 ## What has been overturned
 
@@ -50,6 +50,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 - [C-0027](../claims/C-0027.md) · assumption, assumed · C-0017's headline shortfall uses a radiative efficiency of 0.1, "the value in common use" (`analysis/eddington_growth.py`), giving an e-folding time of 50.1 Myr. S-0004's own Soltan-argument measurement of 0.16 is also computed by the script (85.8 Myr) but is…
 - [C-0028](../claims/C-0028.md) · computation, computed · The cooled collapse of T-0012 (`pressure_adiabatic` with `cooling_relax`, tau = 0.5 free-fall times, M/M_J = 5.299, stopped at 4 free-fall times), has a correlation integral whose local slope D2 differs from that of an isotropic null with the same count and t…
 - [C-0029](../claims/C-0029.md) · conjecture, open · The black-hole occupation fraction of dwarf galaxies (the fraction of galaxies at M* ~ 10^8 to 10^10 solar masses that hold a central black hole) is an observable that separates heavy-seed from light-seed formation models, for a survey deep enough, within the…
+- [C-0030](../claims/C-0030.md) · computation, computed · A cold uniform sphere (R = 1, M = 10, G = 1, softening 0.02) collapsing under gravity alone is matched by a spherical-shell model (400 equal-mass shells, tick 0.005 t_ff): the radii enclosing 10%, 50% and 90% of the mass agree with the exact solution r = r0 c…
 
 ## Open questions
 
@@ -63,7 +64,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Iterations under way
 
-- [I-0013](../iterations/I-0013.md) · running · At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread? · on Q-0008
+None.
 
 ## What waits for a decision or for someone outside
 
@@ -72,6 +73,6 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 ## Latest released changes
 
-**0.12.0 (2026-12-07)**
+**0.13.0 (2026-12-07)**
 
-- [neutral] **The black-hole occupation fraction can count against the author's seed mass, but not tell it from the standard account.** [I-0012](iterations/I-0012.md) searched for what each account predicts for the fraction of dwarf galaxies holding a central black hole, and read four more abstracts ([S-0017](sources/S-0017.md) to [S-0020](sources/S-0020.md)). The fraction separates heavy-seed from light-seed models, within the standard account, and the sources read disagree on which the data favour. [C-0018](claims/C-0018.md)'s seed is a heavy seed, which the standard account already contains, so a light-seed result would count against it and a heavy-seed one would not distinguish it ([C-0029](claims/C-0029.md)). No source names a prediction from a first-star or multi-centre account for either this fraction or early-galaxy counts. [Q-0005](questions/Q-0005.md) stays `open`; the prediction was written after the abstracts were read, and says so.
+- [neutral] **A spherical-shell model of a cold collapse is exact, and the 3D cloud follows it only in its inner part.** [I-0013](iterations/I-0013.md) takes the first rung of a ladder of simplifications ([Q-0008](questions/Q-0008.md)): a shell model of a cold uniform sphere matches the exact free-fall solution to 0.41% and is compared with the 3D cloud at N = 150, 300, 600. The 3D outer radius is 2% to 3% larger by 0.4 free-fall times and 6% to 11% by 0.6 ([C-0030](claims/C-0030.md)); the inner radius stays within the seed spread to 0.9. Two of four pre-registered predictions were wrong (the 3D cloud was not inside the seed spread to 0.6 free-fall times, and the inner-radius excess was inside it at 0.9). Cause not isolated; gravity only. No claim about the hypothesis changes.

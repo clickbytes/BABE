@@ -39,6 +39,8 @@ One table row per calculation, with these columns: the claim, the script, its in
 
 | [C-0028](../claims/C-0028.md), and [Q-0006](../questions/Q-0006.md) | [`level_similarity.py`](level_similarity.py) | the cooled collapse of [T-0012](../tasks/T-0012.md) at 4 free-fall times, N = 150, 300, 600, seeds 20261206 to 20261208, and an isotropic null of 20 draws per snapshot; no file read | `python analysis/level_similarity.py`, `--synthetic` for step 1, `--self-test` for the checks | the correlation dimension D2 in three scale windows, model against null; that the measure returns 1, 2, 3 on a line, a plane and a ball within 0.15; that the null keeps every parcel's distance from the centre; that a pure power law has a scaling range |
 
+| [C-0030](../claims/C-0030.md), and [Q-0008](../questions/Q-0008.md) | [`shell_collapse.py`](shell_collapse.py) | a cold uniform sphere (R = 1, M = 10) in 400 spherical shells, and from `cold_sphere` under `gravity_newton`, N = 150, 300, 600, seeds 20261206 to 20261213 (600: to 20261209); no file read | `python analysis/shell_collapse.py --count 150` (300, 600), and `--self-test` | the radii enclosing 10%, 50%, 90% of the mass against time, shell model against exact solution and against the 3D mean with its seed standard deviation; the self-test checks the analytic solution, the radius helper, a small shell run and a small 3D run |
+
 The first calculation takes no seed and no random number, so it needs no seed value. It works backwards from the measured mass to the seed required, which is why it cannot be tuned to a wanted answer.
 
 
