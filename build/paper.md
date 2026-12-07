@@ -4,7 +4,7 @@
 
 clickbytes
 
-**Version 0.12.0** · a research programme, not peer reviewed
+**Version 0.13.0** · a research programme, not peer reviewed
 
 ## Abstract
 
@@ -64,6 +64,7 @@ Every claim of this paper is listed here with its type, its status, whether it w
 | [C-0027](../claims/C-0027.md) | Eddington-limited growth is taken at a radiative efficiency of 0.1, the conventional value, rather than this project's own measured 0.16 | assumption | assumed | known | not compared |
 | [C-0028](../claims/C-0028.md) | The cooled collapse's correlation structure over 0.03 to 1.0 is, at N = 600, within about 0.1 of an isotropic null with the same radial profile | computation | computed | unknown | not compared |
 | [C-0029](../claims/C-0029.md) | The occupation fraction of black holes in dwarf galaxies separates heavy-seed from light-seed models, and so can count against the author's seed mass but not tell it from the standard heavy-seed branch | conjecture | open | unknown | not compared |
+| [C-0030](../claims/C-0030.md) | A spherical-shell model of a cold uniform collapse matches the exact solution, and the 3D cloud leaves it first in its outer radius, by 6 to 11 percent at 0.6 free-fall times | computation | computed | unknown | not compared |
 
 ## 3. What is open
 
@@ -75,3 +76,4 @@ The questions this work has not settled, each with what would close it and what 
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
 | [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | open | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
+| [Q-0008](../questions/Q-0008.md) | At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread? | proposed | data | The first rung only: a spherical-shell (1D) cold collapse compared with the analytic free-fall solution of a uniform sphere, and with the existing 3D cold sphere, on one observable (the radii that enclose fixed mass fra… |

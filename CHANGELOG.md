@@ -6,6 +6,10 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.13.0 (2026-12-07)
+
+- [neutral] **A spherical-shell model of a cold collapse is exact, and the 3D cloud follows it only in its inner part.** [I-0013](iterations/I-0013.md) takes the first rung of a ladder of simplifications ([Q-0008](questions/Q-0008.md)): a shell model of a cold uniform sphere matches the exact free-fall solution to 0.41% and is compared with the 3D cloud at N = 150, 300, 600. The 3D outer radius is 2% to 3% larger by 0.4 free-fall times and 6% to 11% by 0.6 ([C-0030](claims/C-0030.md)); the inner radius stays within the seed spread to 0.9. Two of four pre-registered predictions were wrong (the 3D cloud was not inside the seed spread to 0.6 free-fall times, and the inner-radius excess was inside it at 0.9). Cause not isolated; gravity only. No claim about the hypothesis changes.
+
 ## 0.12.0 (2026-12-07)
 
 - [neutral] **The black-hole occupation fraction can count against the author's seed mass, but not tell it from the standard account.** [I-0012](iterations/I-0012.md) searched for what each account predicts for the fraction of dwarf galaxies holding a central black hole, and read four more abstracts ([S-0017](sources/S-0017.md) to [S-0020](sources/S-0020.md)). The fraction separates heavy-seed from light-seed models, within the standard account, and the sources read disagree on which the data favour. [C-0018](claims/C-0018.md)'s seed is a heavy seed, which the standard account already contains, so a light-seed result would count against it and a heavy-seed one would not distinguish it ([C-0029](claims/C-0029.md)). No source names a prediction from a first-star or multi-centre account for either this fraction or early-galaxy counts. [Q-0005](questions/Q-0005.md) stays `open`; the prediction was written after the abstracts were read, and says so.
