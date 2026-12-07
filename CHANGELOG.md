@@ -6,6 +6,10 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.10.0 (2026-12-07)
+
+- [neutral] **Four sources are added, and one of Q-0005's candidate observables gains a measurement but not a verdict.** [I-0010](iterations/I-0010.md) reads [S-0013](sources/S-0013.md) to [S-0016](sources/S-0016.md) against [Q-0005](questions/Q-0005.md). [S-0014](sources/S-0014.md) measures how many local galaxies hold a central black hole (above 93% at the massive end, about 66% and 33% toward dwarfs), but neither the standard account's nor the author's prediction for that fraction is recorded, so no discriminating observable is named; the question stays `open`. [C-0016](claims/C-0016.md) gains a second source for its `known` novelty, with the nuance that its abstract does not name "tired light" itself. [T-0006](tasks/T-0006.md) records statements 3, 6 and 12 as sourced and 1 and 2 as searched for and not found. [T-0012](tasks/T-0012.md) closes as well: a model cooling law, with a first reading that a cooled collapse forms a bound core, not recorded as evidence.
+
 ## 0.9.0 (2026-12-07)
 
 - [neutral] **Under an adiabatic pressure law, a super-Jeans cloud forms fewer centres, and the isothermal rebound is not runaway.** [I-0009](iterations/I-0009.md) repeats [I-0007](iterations/I-0007.md)'s cloud (M/M_J = 5.299) with [`pressure_adiabatic`](engine/plugins/pressure_adiabatic.py), which tracks the compressional heating the isothermal law omits. At 1.5 free-fall times eight seeds gave a median of 2 centres against 6, and one seed gave none, which the pre-registered prediction said would not happen; below the Jeans mass none form, as before. After that time the adiabatic cloud oscillates in size (trough near 4 free-fall times) and the isothermal one overshoots its start and plateaus, rather than growing without limit as the earlier reading said. [C-0007](claims/C-0007.md) gains a dated entry and stays `open`. [T-0012](tasks/T-0012.md) (radiative cooling) is raised, since an adiabatic cloud does not settle.

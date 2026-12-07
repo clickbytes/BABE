@@ -2,7 +2,7 @@
 
 # Brief
 
-**Version 0.7.0** · a research programme, not peer reviewed
+**Version 0.10.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
@@ -11,10 +11,10 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Claims | 27: 8 assumed, 2 computed, 14 open, 3 refuted |
 | Questions | 4 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 7: 7 closed |
+| Iterations | 10: 10 closed |
 | Sources | 16: 16 abstract |
 | Open tasks | 4, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 1 for, 22 neutral |
+| Changes, by the way each cut | 2 against, 1 for, 25 neutral |
 
 ## What has been overturned
 
@@ -69,6 +69,6 @@ None.
 
 ## Latest released changes
 
-**0.7.0 (2026-12-06)**
+**0.10.0 (2026-12-07)**
 
-- [for] **A super-Jeans cloud forms several collapse centres, not simply one, in this model's first real test of that with a real Jeans scale.** [I-0007](iterations/I-0007.md) re-asks [Q-0002](questions/Q-0002.md) now that [T-0008](tasks/T-0008.md) has given the model an isothermal pressure law and a Jeans mass to measure against. A cloud at about 5.3 times its own Jeans mass formed 2 to 7 collapse centres across two seeds and three resolutions (N = 150, 300, 600); clouds at or below the Jeans mass formed none. The count did not climb with resolution, which rules out the specific artefact Q-0002 named from the start, though two seeds per point is not enough to call the relationship settled. [C-0007](claims/C-0007.md) (many first stars form independently) gains its first computational evidence and stays `open`: supportive, not conclusive. A later-time instability in the same plugin, found while fixing the run's stop time, is raised as [T-0010](tasks/T-0010.md) rather than chased here.
+- [neutral] **Four sources are added, and one of Q-0005's candidate observables gains a measurement but not a verdict.** [I-0010](iterations/I-0010.md) reads [S-0013](sources/S-0013.md) to [S-0016](sources/S-0016.md) against [Q-0005](questions/Q-0005.md). [S-0014](sources/S-0014.md) measures how many local galaxies hold a central black hole (above 93% at the massive end, about 66% and 33% toward dwarfs), but neither the standard account's nor the author's prediction for that fraction is recorded, so no discriminating observable is named; the question stays `open`. [C-0016](claims/C-0016.md) gains a second source for its `known` novelty, with the nuance that its abstract does not name "tired light" itself. [T-0006](tasks/T-0006.md) records statements 3, 6 and 12 as sourced and 1 and 2 as searched for and not found. [T-0012](tasks/T-0012.md) closes as well: a model cooling law, with a first reading that a cooled collapse forms a bound core, not recorded as evidence.

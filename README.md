@@ -23,17 +23,17 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.9.0**, released 2026-12-07.
+**Version 0.10.0**, released 2026-12-07.
 
 ## What is happening now
 
-- Last closed iteration: [I-0009](iterations/I-0009.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
-  - Question: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
-  - Decision: C-0007 stays `open`: it gains a dated evidence entry.
+- Last closed iteration: [I-0010](iterations/I-0010.md) Which observation would tell galaxies seeded by first stars apart from the standard account?
+  - Question: [Q-0005](questions/Q-0005.md) Which observation would tell galaxies seeded by first stars apart from the standard account?
+  - Decision: Q-0005 stays `open`, with a dated entry: the black-hole occupation fraction is the one candidate with a measured value and no prediction from either account yet; the other two candidates have not been searched for.
   - Direction of its changes: neutral
 - Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Needs: data
-  - To be worked on the branch `version/0.10`
+  - To be worked on the branch `version/0.11`
 
 ## What has been overturned
 
@@ -84,13 +84,13 @@ No claim is derived yet.
 
 | Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.10.0 | 2026-12-07 | [I-0010](iterations/I-0010.md) | Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account? | Q-0005 stays `open`, with a dated entry: the black-hole occupation fraction is the one candidate with a measured value and no prediction from either account yet; the other two candidates have not been searched for. | no | neutral | [v0.10.0](https://github.com/clickbytes/BABE/tree/v0.10.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.10.0) |
 | 0.9.0 | 2026-12-07 | [I-0009](iterations/I-0009.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | C-0007 stays `open`: it gains a dated evidence entry. | no | neutral | [v0.9.0](https://github.com/clickbytes/BABE/tree/v0.9.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.9.0) |
 | 0.8.0 | 2026-12-06 | [I-0008](iterations/I-0008.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | C-0007 gains this iteration's script in its evidence list already (I-0007 added it); no new claim is warranted, because this iteration strengthens I-0007's own finding rather than establishing a new one. | no | neutral | [v0.8.0](https://github.com/clickbytes/BABE/tree/v0.8.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.8.0) |
 | 0.7.0 | 2026-12-06 | [I-0007](iterations/I-0007.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | **No claim's status changes**, but C-0007 (many first stars form independently in a field large enough) gains its first computational evidence: `evidence: [analysis/collapse_centres_jeans.py]`, `sources: []` unchanged (nothing here is lite… | no | for | [v0.7.0](https://github.com/clickbytes/BABE/tree/v0.7.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.7.0) |
 | 0.6.0 | 2026-12-06 | [I-0006](iterations/I-0006.md) | Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | Q-0007 **moves to `answered`**, `answered_by: [C-0015, C-0016]` (the two it actually decided; the other three keep their own prior status, confirmed rather than changed). | no | neutral | [v0.6.0](https://github.com/clickbytes/BABE/tree/v0.6.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.6.0) |
-| 0.5.0 | 2026-12-06 | [I-0005](iterations/I-0005.md) | Q-0007 Which measurements must any variant of the primordial-field idea reproduce, and can any of them? | **No claim recorded. | no | neutral | [v0.5.0](https://github.com/clickbytes/BABE/tree/v0.5.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.5.0) |
 
-The 5 newest of 9. All of them: [VERSIONS.md](VERSIONS.md).
+The 5 newest of 10. All of them: [VERSIONS.md](VERSIONS.md).
 
 ## What to read
 
