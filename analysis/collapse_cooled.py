@@ -6,14 +6,22 @@ added, and reports the RMS radius and the centre count at several stop times,
 against the same run without cooling. A model cooling law, not a physical one:
 the result says what happens when heat leaves at some rate.
 
-First reading (seed 20261206, one seed, tick 0.005 t_ff): with cooling, 1 to 4
-clumps are still counted at every stop time up to 8 t_ff, where the uncooled
-cloud has 0; but the RMS radius grows to 1.7 to 2.1 at tau = 0.1 t_ff, so the
-radius does not show a settled cloud and is probably dominated by ejected
-parcels. No check yet that a counted clump is gravitationally bound.
+Reading (seed 20261206, one seed, N=300, tick 0.005 t_ff, stops 4 and 8 t_ff).
+The densest core (parcels within 0.15 of the most crowded parcel; energy =
+kinetic in its own centre-of-mass frame + internal + its own softened
+potential, E < 0 bound):
 
-    python analysis/collapse_cooled.py              # report
-    python analysis/collapse_cooled.py --self-test
+- without cooling: 25 and 10 parcels, E = +3.6 and +1.3, unbound, no clump
+  counted at either time;
+- with cooling (tau = 0.5 and 0.1 t_ff): 83 to 90 parcels, 2.8 to 3.0 of the
+  10 units of mass, E = -21 to -30, bound, at both times, and the clump count
+  is 1 to 3.
+
+So heat leaving does give a bound core that persists to 8 t_ff, where the
+adiabatic cloud has none. The RMS radius still grows (1.1 to 2.1), because
+the rest of the cloud is ejected or expands; it is not a measure of the core.
+Limits: one seed, a model cooling law with an arbitrary floor, a core defined
+by a fixed radius of 0.15, and no check yet at other N or seeds.
 """
 
 import math
@@ -33,12 +41,43 @@ from engine.scenario import Scenario                              # noqa: E402
 SEED = 20261206
 MASS = 10.0
 COUNT = 300
-STOPS = (2.5, 4.0, 6.0, 8.0)
+STOPS = (4.0, 8.0)
 #: Cooling time as a fraction of the free-fall time, and the floor as a
 #: fraction of the starting specific energy. The tick is 0.005 t_ff, so
 #: tau >= tick holds for both.
 TAU_FRACTIONS = (0.5, 0.1)
 FLOOR_FRACTION = 0.05
+
+
+CORE_RADIUS = 0.15
+
+
+def densest_core(engine, g, softening, radius=CORE_RADIUS):
+    """The parcels within `radius` of the parcel with the most neighbours there,
+    and whether that group is bound: kinetic energy in its own centre-of-mass
+    frame, plus its internal energy, plus its own softened potential energy.
+    Returns (members, mass, energy); energy < 0 means bound."""
+    st = engine.state
+    n = len(st)
+    pos = [st.position(i) for i in range(n)]
+    best, best_group = -1, []
+    for i in range(n):
+        group = [j for j in range(n) if math.dist(pos[i], pos[j]) <= radius]
+        if len(group) > best:
+            best, best_group = len(group), group
+    m = [st.mass[j] for j in best_group]
+    mt = math.fsum(m)
+    vel = [st.velocity(j) for j in best_group]
+    vc = [math.fsum(m[k] * vel[k][c] for k in range(len(m))) / mt for c in range(3)]
+    kin = math.fsum(0.5 * m[k] * sum((vel[k][c] - vc[c]) ** 2 for c in range(3))
+                    for k in range(len(m)))
+    therm = math.fsum(st.internal_energy[j] for j in best_group)
+    pot = 0.0
+    for a in range(len(best_group)):
+        for b in range(a + 1, len(best_group)):
+            d = math.dist(pos[best_group[a]], pos[best_group[b]])
+            pot -= g * m[a] * m[b] / math.sqrt(d * d + softening * softening)
+    return len(best_group), mt, kin + therm + pot
 
 
 def run(stop_t_ff, tau_fraction=None, seed=SEED, count=COUNT, mass=MASS):
@@ -77,7 +116,8 @@ def run(stop_t_ff, tau_fraction=None, seed=SEED, count=COUNT, mass=MASS):
                             density_factor=DENSITY_FACTOR)
     # The mass-weighted mean specific internal energy, as a fraction of the start.
     thermal = math.fsum(engine.state.internal_energy) / math.fsum(engine.state.mass) / u0
-    return {"radius": car.cloud_radius(engine), "centres": centres, "thermal": thermal,
+    core = densest_core(engine, car.G, car.SOFTENING)
+    return {"core": core, "radius": car.cloud_radius(engine), "centres": centres, "thermal": thermal,
             "momentum_drift": max(abs(drift["momentum_x"]), abs(drift["momentum_y"]),
                                   abs(drift["momentum_z"]))}
 
@@ -87,13 +127,14 @@ def report(stream=sys.stdout):
     w("T-0012: cooled adiabatic collapse, N=%d, M=%.1f (M/M_J=5.299), seed %d\n"
       % (COUNT, MASS, SEED))
     w("floor = %.2f of the start specific energy; tau as a fraction of t_ff\n\n" % FLOOR_FRACTION)
-    w("  %6s %10s %9s %8s %9s %10s\n" % ("t_ff", "tau/t_ff", "radius", "centres", "u/u0", "p-drift"))
+    w("  %6s %10s %9s %8s %9s %6s %8s %10s\n" % ("t_ff", "tau/t_ff", "radius", "centres", "u/u0", "core", "mass", "E_core"))
     for stop in STOPS:
         for tau in (None,) + TAU_FRACTIONS:
             r = run(stop, tau)
-            w("  %6.2f %10s %9.4f %8d %9.3f %10.1e\n"
+            members, cmass, cenergy = r["core"]
+            w("  %6.2f %10s %9.4f %8d %9.3f %6d %8.3f %10.3f\n"
               % (stop, "none" if tau is None else "%.2f" % tau, r["radius"],
-                 r["centres"], r["thermal"], r["momentum_drift"]))
+                 r["centres"], r["thermal"], members, cmass, cenergy))
             stream.flush()
 
 
