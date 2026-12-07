@@ -23,15 +23,14 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## State
 
-**Version 0.14.0**, in progress, draft: this is not a release. The last released version is 0.13.0, on 2026-12-07.
+**Version 0.14.0**, released 2026-12-07.
 
 ## What is happening now
 
-- Last closed iteration: [I-0013](iterations/I-0013.md) At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread?
-  - Question: [Q-0008](questions/Q-0008.md) At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread?
+- Last closed iteration: [I-0014](iterations/I-0014.md) How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop?
+  - Question: [Q-0009](questions/Q-0009.md) How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop?
   - Decision: No claim on the hypothesis changes.
   - Direction of its changes: neutral
-- Under way: [I-0014](iterations/I-0014.md) How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop? · running · on the branch `version/0.14`
 - Recommended next: [Q-0002](questions/Q-0002.md) How many independent collapse centres does a cloud form, as a function of its size, density and temperature?
   - Needs: data
   - To be worked on the branch `version/0.15`
@@ -44,7 +43,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 ## What stands
 
-27 claims stand: 8 assumed, 4 computed, 15 open.
+28 claims stand: 8 assumed, 5 computed, 15 open.
 
 No claim is derived yet.
 
@@ -75,12 +74,13 @@ No claim is derived yet.
 - [C-0028](claims/C-0028.md) · computation, computed · The cooled collapse of T-0012 (`pressure_adiabatic` with `cooling_relax`, tau = 0.5 free-fall times, M/M_J = 5.299, stopped at 4 free-fall times), has a correlation integral whose local slope D2 differs from that of an isotropic null with…
 - [C-0029](claims/C-0029.md) · conjecture, open · The black-hole occupation fraction of dwarf galaxies (the fraction of galaxies at M* ~ 10^8 to 10^10 solar masses that hold a central black hole) is an observable that separates heavy-seed from light-seed formation models, for a survey dee…
 - [C-0030](claims/C-0030.md) · computation, computed · A cold uniform sphere (R = 1, M = 10, G = 1, softening 0.02) collapsing under gravity alone is matched by a spherical-shell model (400 equal-mass shells, tick 0.005 t_ff): the radii enclosing 10%, 50% and 90% of the mass agree with the exa…
+- [C-0031](claims/C-0031.md) · computation, computed · A five-term liquid-drop formula (volume, surface, Coulomb, neutron-proton imbalance, pairing), fitted by unweighted least squares to the experimental total binding energies of the AME2020 table for A >= 16 (2 484 nuclides; estimated `#` va…
 
 ## What is open, and who has to move it
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>Q-0008 At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread?<br>Q-0009 How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded |
+| data (the project can do these unaided) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature?<br>Q-0003 Does a supernova in the model start or stop star formation in the gas around it, and at what distance?<br>Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account?<br>Q-0006 Is the similarity between levels in the model more than a null model gives?<br>Q-0008 At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread?<br>T-0005 Measure the GPU backend against the reference: memory per parcel, time per step, parity<br>T-0006 Read sources on first stars, black-hole seeds and early galaxies before any claim is recorded<br>T-0013 Rung 0 and 2: the expansion background and big-bang nucleosynthesis against the primordial helium and deuterium abundances<br>T-0014 Rungs 3 to 5: recombination, primordial chemistry and a sourced cooling function to replace cooling_relax<br>T-0015 Rung 6 checks: shock-tube, point-explosion and free-fall tests of the gas plugin on the GPU, and the memory budget as a scenario field<br>T-0016 Rung 1 follow-up: reaction energies (Q-values) from the mass table, and the table as the input of the reaction network |
 | access | T-0002 Import and checksum the historical GENESIS source, checkpoints and reports |
 | author | T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
 
@@ -88,13 +88,13 @@ No claim is derived yet.
 
 | Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.14.0 | 2026-12-07 | [I-0014](iterations/I-0014.md) | Q-0009 How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop? | No claim on the hypothesis changes. | no | neutral | [v0.14.0](https://github.com/clickbytes/BABE/tree/v0.14.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.14.0) |
 | 0.13.0 | 2026-12-07 | [I-0013](iterations/I-0013.md) | Q-0008 At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread? | No claim on the hypothesis changes. | no | neutral | [v0.13.0](https://github.com/clickbytes/BABE/tree/v0.13.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.13.0) |
 | 0.12.0 | 2026-12-07 | [I-0012](iterations/I-0012.md) | Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account? | Q-0005 stays `open`, with a dated entry. | no | neutral | [v0.12.0](https://github.com/clickbytes/BABE/tree/v0.12.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.12.0) |
 | 0.11.0 | 2026-12-07 | [I-0011](iterations/I-0011.md) | Q-0006 Is the similarity between levels in the model more than a null model gives? | Q-0006 moves from `proposed` to `open` with a dated entry and is **not** answered: over the range 0.03 to 1.0 and N up to 600, the model's correlation structure is not distinguishable from an isotropic null with the same radial profile, bu… | no | neutral | [v0.11.0](https://github.com/clickbytes/BABE/tree/v0.11.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.11.0) |
 | 0.10.0 | 2026-12-07 | [I-0010](iterations/I-0010.md) | Q-0005 Which observation would tell galaxies seeded by first stars apart from the standard account? | Q-0005 stays `open`, with a dated entry: the black-hole occupation fraction is the one candidate with a measured value and no prediction from either account yet; the other two candidates have not been searched for. | no | neutral | [v0.10.0](https://github.com/clickbytes/BABE/tree/v0.10.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.10.0) |
-| 0.9.0 | 2026-12-07 | [I-0009](iterations/I-0009.md) | Q-0002 How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | C-0007 stays `open`: it gains a dated evidence entry. | no | neutral | [v0.9.0](https://github.com/clickbytes/BABE/tree/v0.9.0) | [notes](https://github.com/clickbytes/BABE/releases/tag/v0.9.0) |
 
-The 5 newest of 13. All of them: [VERSIONS.md](VERSIONS.md).
+The 5 newest of 14. All of them: [VERSIONS.md](VERSIONS.md).
 
 ## What to read
 

@@ -28,6 +28,7 @@ The idea is then taken apart into pieces that can fail one at a time: whether a 
 | [D-0004](../decisions/D-0004.md) | The simulator is a Rust engine with CUDA kernels on NVIDIA hardware, a native window, a Python reference and eight plugin slots | 2026-12-06 |
 | [D-0005](../decisions/D-0005.md) | Speed is bought by algorithm and by data placement, and every speed-up carries a parameter and a reference | 2026-12-06 |
 | [D-0006](../decisions/D-0006.md) | The author delegates the choice of which primordial-field variants to carry; the formulation is adopted | 2026-12-06 |
+| [D-0007](../decisions/D-0007.md) | The ladder of simplifications from the pre-atomic state, its resolution rule and its validation matrix | 2026-12-07 |
 
 ## 2. Claims and their evidence
 
@@ -65,6 +66,7 @@ Every claim of this paper is listed here with its type, its status, whether it w
 | [C-0028](../claims/C-0028.md) | The cooled collapse's correlation structure over 0.03 to 1.0 is, at N = 600, within about 0.1 of an isotropic null with the same radial profile | computation | computed | unknown | not compared |
 | [C-0029](../claims/C-0029.md) | The occupation fraction of black holes in dwarf galaxies separates heavy-seed from light-seed models, and so can count against the author's seed mass but not tell it from the standard heavy-seed branch | conjecture | open | unknown | not compared |
 | [C-0030](../claims/C-0030.md) | A spherical-shell model of a cold uniform collapse matches the exact solution, and the 3D cloud leaves it first in its outer radius, by 6 to 11 percent at 0.6 free-fall times | computation | computed | unknown | not compared |
+| [C-0031](../claims/C-0031.md) | A five-term liquid-drop formula fitted to the AME2020 binding energies has an RMS residual of 3.3 MeV, leaves shell structure, and is below 1 percent of B only above A of about 60 | computation | computed | unknown | not compared |
 
 ## 3. What is open
 
@@ -77,4 +79,3 @@ The questions this work has not settled, each with what would close it and what 
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
 | [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | open | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
 | [Q-0008](../questions/Q-0008.md) | At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread? | proposed | data | The first rung only: a spherical-shell (1D) cold collapse compared with the analytic free-fall solution of a uniform sphere, and with the existing 3D cold sphere, on one observable (the radii that enclose fixed mass fra… |
-| [Q-0009](../questions/Q-0009.md) | How well does a liquid-drop formula reproduce the measured nuclear binding energies, and where does it stop? | proposed | data | Fit the five coefficients of the formula to the experimental (not extrapolated) binding energies of the AME2020 table (S-0021 once recorded), then compare. The comparison is fixed before the fit is run: - The root-mean-… |
