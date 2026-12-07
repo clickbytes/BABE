@@ -173,7 +173,7 @@ CASES = {
                    "manuscript/99-stray.md"),
     "generated": (lambda r: write(r, "TODO.md", read(r, "TODO.md") + "\n- a line typed by hand\n"), "TODO.md"),
     # the repository is in progress at 0.1.0; a branch that is another version must refuse it
-    "branch": (released, "pyproject.toml", {"RESEARCH_BRANCH": "version/0.9"}),
+    "branch": (released, "pyproject.toml", {"RESEARCH_BRANCH": "version/0.98"}),
     "readme": (lambda r: write(r, "tools/readme-template.md", read(r, "tools/readme-template.md") + "\nIt has 37 claims.\n"),
                "tools/readme-template.md"),
 }
@@ -188,7 +188,7 @@ MORE = [
      "CITATION.cff"),
     ("fields", lambda r: add(r, "iterations/I-9001.md", ITERATION.replace("version: 0.1", "version: one"), "I-9001"),
      "iterations/I-9001.md"),
-    ("version", lambda r: add(r, "iterations/I-9001.md", ITERATION.replace("version: 0.1", "version: 0.9"), "I-9001"),
+    ("version", lambda r: add(r, "iterations/I-9001.md", ITERATION.replace("version: 0.1", "version: 0.98"), "I-9001"),
      "iterations/I-9001.md"),
     ("readme", lambda r: write(r, "tools/readme-template.md",
                                read(r, "tools/readme-template.md").replace("<!-- open -->\n", "")), "tools/readme-template.md"),

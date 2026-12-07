@@ -6,6 +6,10 @@ Version numbers: `0.Y.Z`, where `Y` is the iteration and `Z` an erratum to it. W
 
 ## Unreleased
 
+## 0.9.0 (2026-12-07)
+
+- [neutral] **Under an adiabatic pressure law, a super-Jeans cloud forms fewer centres, and the isothermal rebound is not runaway.** [I-0009](iterations/I-0009.md) repeats [I-0007](iterations/I-0007.md)'s cloud (M/M_J = 5.299) with [`pressure_adiabatic`](engine/plugins/pressure_adiabatic.py), which tracks the compressional heating the isothermal law omits. At 1.5 free-fall times eight seeds gave a median of 2 centres against 6, and one seed gave none, which the pre-registered prediction said would not happen; below the Jeans mass none form, as before. After that time the adiabatic cloud oscillates in size (trough near 4 free-fall times) and the isothermal one overshoots its start and plateaus, rather than growing without limit as the earlier reading said. [C-0007](claims/C-0007.md) gains a dated entry and stays `open`. [T-0012](tasks/T-0012.md) (radiative cooling) is raised, since an adiabatic cloud does not settle.
+
 ## 0.8.0 (2026-12-06)
 
 - [neutral] **Q-0002's super-Jeans result gets fourteen more seeds, and holds.** [I-0008](iterations/I-0008.md) reruns [I-0007](iterations/I-0007.md)'s exact configuration at more seeds, to see whether 7 and 3 collapse centres (I-0007's own two seeds at M/M_J = 5.299) sat inside a stable range or were the noisy extreme. They were not: twenty runs now, never zero, median 2.5/6.0/2.0 by N = 150/300/600 -- a real spread, not a single lucky draw, and still not a clean climb with resolution. [C-0007](claims/C-0007.md) gains this as further evidence and stays `open`; this strengthens a result already recorded, not a new one. [T-0009](tasks/T-0009.md) (teaching the engine to integrate `internal_energy_rate`, needed before a cooling or adiabatic pressure law is buildable) also closes `done` in this version, built after [T-0010](tasks/T-0010.md) diagnosed why the isothermal plugin cannot be trusted past a clean collapse.
