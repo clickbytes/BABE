@@ -24,7 +24,7 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 ## Q-0006 · Is the similarity between levels in the model more than a null model gives?
 
-**Status:** proposed · **Needs:** data · [record](questions/Q-0006.md)
+**Status:** open · **Needs:** data · [record](questions/Q-0006.md)
 
 **What would close it.** 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and the same density profile. 3. The range of scales is stated, with several seeds and resolutions. - The model differs from the null model over a stated range, and the difference holds under refinement: a finite-range similarity is a result. - It does not: the patterns are what random data of that size gives. Either way no claim is made about scales outside the range measured.
 

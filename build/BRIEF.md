@@ -2,19 +2,19 @@
 
 # Brief
 
-**Version 0.10.0** · a research programme, not peer reviewed
+**Version 0.11.0** · a research programme, not peer reviewed
 
 The state of the project in computed numbers, for a reviewer or an agent that starts cold. Nothing here is typed by hand.
 
 | | |
 | --- | --- |
-| Claims | 27: 8 assumed, 2 computed, 14 open, 3 refuted |
+| Claims | 28: 8 assumed, 3 computed, 14 open, 3 refuted |
 | Questions | 4 open or proposed, of 7 |
 | Decisions | 6 in force, 0 superseded |
-| Iterations | 10: 10 closed |
+| Iterations | 11: 11 closed |
 | Sources | 16: 16 abstract |
 | Open tasks | 4, of which 2 wait for a decision or for someone outside |
-| Changes, by the way each cut | 2 against, 1 for, 25 neutral |
+| Changes, by the way each cut | 2 against, 1 for, 26 neutral |
 
 ## What has been overturned
 
@@ -48,6 +48,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 - [C-0025](../claims/C-0025.md) · computation, computed · A cold (zero initial velocity), uniform-density sphere, collapsing under Newtonian gravity alone to 0.8 of its own free-fall time, forms no reliably multi-centred structure: the number of friends-of-friends overdensities found (`analysis/collapse_centres.py`,…
 - [C-0026](../claims/C-0026.md) · assumption, assumed · C-0017's growth calculation assumes that once a first-generation star's remnant exists, it accretes without interruption at exactly the Eddington rate (`eddington_ratio=1.0`, `duty_cycle=1.0` in `analysis/eddington_growth.py`), from the earliest time such a r…
 - [C-0027](../claims/C-0027.md) · assumption, assumed · C-0017's headline shortfall uses a radiative efficiency of 0.1, "the value in common use" (`analysis/eddington_growth.py`), giving an e-folding time of 50.1 Myr. S-0004's own Soltan-argument measurement of 0.16 is also computed by the script (85.8 Myr) but is…
+- [C-0028](../claims/C-0028.md) · computation, computed · The cooled collapse of T-0012 (`pressure_adiabatic` with `cooling_relax`, tau = 0.5 free-fall times, M/M_J = 5.299, stopped at 4 free-fall times), has a correlation integral whose local slope D2 differs from that of an isotropic null with the same count and t…
 
 ## Open questions
 
@@ -56,7 +57,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | [Q-0002](../questions/Q-0002.md) | How many independent collapse centres does a cloud form, as a function of its size, density and temperature? | open | data | Runs at fixed physical parameters over a range of cloud sizes, at three resolutions or more and several seeds. The number of centres is compared with an estimate fixed before the runs: the mass of the cloud divided by t… |
 | [Q-0003](../questions/Q-0003.md) | Does a supernova in the model start or stop star formation in the gas around it, and at what distance? | proposed | data | Controlled runs: one supernova in gas of a set density and temperature, against the same gas with no supernova, same seed. Measured: the time to the next collapse and its distance from the explosion. Several densities,… |
 | [Q-0005](../questions/Q-0005.md) | Which observation would tell galaxies seeded by first stars apart from the standard account? | proposed | data | A search of the literature, recorded as source records with their reading levels. - One observable or more is named, with what each account predicts and the measurement that exists or is planned: the idea is testable, a… |
-| [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | proposed | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
+| [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | open | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
 
 ## Iterations under way
 
@@ -69,6 +70,6 @@ None.
 
 ## Latest released changes
 
-**0.10.0 (2026-12-07)**
+**0.11.0 (2026-12-07)**
 
-- [neutral] **Four sources are added, and one of Q-0005's candidate observables gains a measurement but not a verdict.** [I-0010](iterations/I-0010.md) reads [S-0013](sources/S-0013.md) to [S-0016](sources/S-0016.md) against [Q-0005](questions/Q-0005.md). [S-0014](sources/S-0014.md) measures how many local galaxies hold a central black hole (above 93% at the massive end, about 66% and 33% toward dwarfs), but neither the standard account's nor the author's prediction for that fraction is recorded, so no discriminating observable is named; the question stays `open`. [C-0016](claims/C-0016.md) gains a second source for its `known` novelty, with the nuance that its abstract does not name "tired light" itself. [T-0006](tasks/T-0006.md) records statements 3, 6 and 12 as sourced and 1 and 2 as searched for and not found. [T-0012](tasks/T-0012.md) closes as well: a model cooling law, with a first reading that a cooled collapse forms a bound core, not recorded as evidence.
+- [neutral] **The cooled collapse's correlation structure is matched by a null with the same radial profile.** [I-0011](iterations/I-0011.md) measures the correlation dimension of [T-0012](tasks/T-0012.md)'s cooled collapse against an isotropic null with the same radial density profile, after testing the measure on a line, a plane and a ball. At N = 600 the two agree within 0.12 in every scale window over 0.03 to 1.0 ([C-0028](claims/C-0028.md)); the gap is up to 0.36 at N = 150. Two of the four pre-registered predictions were wrong: the model has a straight stretch of about a decade (slope 2.5 to 2.8), and it is not lower than the null by more than 0.3. [Q-0006](questions/Q-0006.md) stays open: the null's own scaling range was not measured.

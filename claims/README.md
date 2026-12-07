@@ -33,3 +33,4 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 | [C-0025](../claims/C-0025.md) | A cold, pressureless, uniform sphere shows no stable size-dependent fragmentation under gravity alone | computation | computed | unknown | not compared |
 | [C-0026](../claims/C-0026.md) | A first-generation star's remnant accretes continuously at the full Eddington rate, once it exists | assumption | assumed | known | not compared |
 | [C-0027](../claims/C-0027.md) | Eddington-limited growth is taken at a radiative efficiency of 0.1, the conventional value, rather than this project's own measured 0.16 | assumption | assumed | known | not compared |
+| [C-0028](../claims/C-0028.md) | The cooled collapse's correlation structure over 0.03 to 1.0 is, at N = 600, within about 0.1 of an isotropic null with the same radial profile | computation | computed | unknown | not compared |
