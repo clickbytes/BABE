@@ -28,6 +28,12 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 **What would close it.** 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and the same density profile. 3. The range of scales is stated, with several seeds and resolutions. - The model differs from the null model over a stated range, and the difference holds under refinement: a finite-range similarity is a result. - It does not: the patterns are what random data of that size gives. Either way no claim is made about scales outside the range measured.
 
+## Q-0008 · At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0008.md)
+
+**What would close it.** The first rung only: a spherical-shell (1D) cold collapse compared with the analytic free-fall solution of a uniform sphere, and with the existing 3D cold sphere, on one observable (the radii that enclose fixed mass fractions) over time in free-fall units. The comparison is made against the spread between 3D seeds, not against zero. - The 3D cloud follows the shell model to within its own seed spread up to some time: the 1D rung is usable up to that time, and the time is the result. - It departs earlier or by more than that spread: the 3D structure (clumping from the Poisson noise of the parcels) matters before collapse, and the 1D rung is not a substitute. Matching measurement uncertainties from sources comes after, once a quantity the model produces has one. None is chosen here.
+
 ## Settled
 
 - [Q-0001](questions/Q-0001.md) · What is the hypothesis, stated so that an observation could refute it? · answered by D-0006
