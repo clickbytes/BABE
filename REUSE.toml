@@ -1,0 +1,15 @@
+version = 1
+
+# Everything written for this project is CC0 1.0 (see LICENSE).
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Third-party material keeps its own licence. One block per file or folder, e.g.:
+# [[annotations]]
+# path = "data/example/**"
+# precedence = "override"
+# SPDX-FileCopyrightText = "Authors of the source (year)"
+# SPDX-License-Identifier = "CC-BY-4.0"

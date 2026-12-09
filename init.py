@@ -33,7 +33,7 @@ NAME, SLUG, AUTHOR, REPO = "Research Boilerplate", "research-boilerplate", "AUTH
 
 # The files that state the project's name, its author or its address.
 NAMED = ["tools/readme-template.md", "pyproject.toml", "CITATION.cff", "HYPOTHESIS.md",
-         "LICENSES/MIT.txt", "manuscript/00-front.md"]
+         "manuscript/00-front.md"]
 
 # The worked example: these files, every record marked `example: yes`, and every
 # block between `example:start` and `example:end` in a Markdown or BibTeX file.
