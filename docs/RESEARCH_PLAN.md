@@ -105,6 +105,10 @@ Primordial Reservoir, Intergalactic Pond, Multicentric Cosmogenesis, matter–an
 
 The author's primordial-field family belongs here, and is now recorded claim by claim rather than described. Its shared premise, only subatomic matter at first (C-0011), is the standard sequence and separates the family from nothing. The variants the simulator can reach are C-0007, C-0008, C-0009 and C-0013. The variants about the whole Universe are outside the formulation until Q-0007 says whether each can state a prediction: a field with no beginning (C-0012), the Big Bang as a local event (C-0014), expansion as local motion (C-0015), a redshift with another cause (C-0016), and the observed Universe as one region among many (C-0010). Which are carried is the author's choice (T-0007). The last two are the most exposed to measurement, and that is their value: they can be ended quickly. Do not assume cold isolated free quarks or faster-than-light signaling as standard physics. Require independently specified dynamics, causal structure and observational discriminants before promoting any variant.
 
+## Materials atlas track
+
+The [materials plan](MATERIALS_PLAN.md) uses the atlas to compare composition, structure and conditions, starting with a proposed magnetic stacking benchmark. Its retrospective references, reserved predictions and feasibility checks use the same record workflow as the wider project.
+
 ## Agent workflow
 
 Read AGENTS.md and build/BRIEF.md first; run research.py work; open one version branch; reserve IDs before parallel work; separate literature, formal modeling, numerical implementation and independent review. Append evidence, never rewrite a claim to match the result. A failed experiment is a result, not a reason to tune toward the expected picture. Run the official build checks before commits and releases. Keep author approval for formulation changes and merging a version. Record every outstanding task before opening a new research thread.

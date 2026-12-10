@@ -51,6 +51,8 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 
 The [local HTML atlas](atlas/README.md) compares ionization energies and nuclear binding energies with model predictions. Start with sulfur or deuterium, then explore the underlying observations and residuals.
 
+The [materials research plan](docs/MATERIALS_PLAN.md) extends the same workflow to changes of behaviour across material configurations. The first proposed benchmark asks whether layer stacking predicts the sign of magnetic coupling in bilayer chromium triiodide.
+
 For a quick look, open the [two-example HTML preview](docs/atlas-preview.html) from a local checkout. It opens offline with the recorded comparisons already included.
 
 [![Chart comparing the evaluated deuterium binding energy with the BABE model](docs/assets/atlas-deuterium.svg)](atlas/README.md)

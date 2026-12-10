@@ -4,6 +4,8 @@ The atlas should let a reader ask why an atom or a nucleus departs from a chosen
 
 ## Handoff
 
+The [materials research plan](MATERIALS_PLAN.md) sets the next atlas application. Its first proposed question studies interlayer magnetic coupling as a function of stacking. The existing atlas and the nuclear acquisition protocol supply tools and methodological checks for this track.
+
 - **Current position:** the atlas now imports the three pinned sources, serves locally and exports to `dist/atlas.html`. The two worked examples reproduce from the inputs and remain retrospective. The acquisition experiment has a [draft protocol](ATLAS_ACQUISITION_PROTOCOL.md). It has yet to run.
 - **Starting evidence:** [the data policy](../data/README.md) distinguishes committed tables from checksum-pinned external inputs. [S-0021](../sources/S-0021.md) records the AME2020 table and its reading level. [C-0031](../claims/C-0031.md) and its [calculation](../analysis/binding_energy.py) establish the deuteron example. The local demonstration is optional when starting from a fresh clone.
 - **Atlas checkpoint:** the source reader delivered `docs/ATLAS_FACTS.md`. Independent review confirmed the source identifiers and flagged the missing per-row NIST bibliography, now recorded there. The data engineer verified the real imports. The interface owner corrected mockup and session issues after review. An independent check exercised the exported atlas with the real dataset, including reveal, pinning, 3D rotation and offline replay. The orchestrator verified the local HTTP endpoint and regenerated the README. The export check used a DOM runtime. Browser rendering has yet to be verified.

@@ -9,11 +9,11 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | | |
 | --- | --- |
 | Claims | 31: 8 assumed, 5 computed, 15 open, 3 refuted |
-| Questions | 6 open or proposed, of 10 |
+| Questions | 7 open or proposed, of 11 |
 | Decisions | 7 in force, 0 superseded |
 | Iterations | 14: 14 closed |
-| Sources | 23: 21 abstract, 2 extract |
-| Open tasks | 8, of which 2 wait for a decision or for someone outside |
+| Sources | 25: 23 abstract, 2 extract |
+| Open tasks | 9, of which 2 wait for a decision or for someone outside |
 | Changes, by the way each cut | 2 against, 1 for, 29 neutral |
 
 ## What has been overturned
@@ -63,6 +63,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | [Q-0006](../questions/Q-0006.md) | Is the similarity between levels in the model more than a null model gives? | open | data | 1. The measure is fixed first (for example the correlation dimension), and tested on synthetic structures whose answer is known. 2. It is applied to model output and to a null model with the same number of parcels and t… |
 | [Q-0008](../questions/Q-0008.md) | At what level of simplification does a spherical shell model stop matching the 3D collapse, and is the gap below the seed-to-seed spread? | proposed | data | The first rung only: a spherical-shell (1D) cold collapse compared with the analytic free-fall solution of a uniform sphere, and with the existing 3D cold sphere, on one observable (the radii that enclose fixed mass fra… |
 | [Q-0010](../questions/Q-0010.md) | Does selecting the most uncertain binding energy improve a liquid-drop fit at a fixed acquisition budget? | proposed | data | Run the development comparison in the atlas acquisition protocol on the pinned AME2020 input. Compare chain-balanced mean absolute error across the budget curve with paired seeds. Record the sign of the difference, cond… |
+| [Q-0011](../questions/Q-0011.md) | Can stacking predict the sign of interlayer magnetic coupling in bilayer chromium triiodide? | proposed | data | Reproduce the two literature anchors under a documented method, fix the prediction and an unresolved class before revealing reserved regions, and compare the sign rule with a majority-sign baseline. Report balanced accu… |
 
 ## Iterations under way
 

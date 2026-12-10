@@ -40,6 +40,12 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 **What would close it.** Run the development comparison in the atlas acquisition protocol on the pinned AME2020 input. Compare chain-balanced mean absolute error across the budget curve with paired seeds. Record the sign of the difference, conditional interval, seed agreement and hidden-label checks. A resolved difference opens consideration of a learned strategy. An unresolved comparison or integrity failure closes this comparison without training.
 
+## Q-0011 · Can stacking predict the sign of interlayer magnetic coupling in bilayer chromium triiodide?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0011.md)
+
+**What would close it.** Reproduce the two literature anchors under a documented method, fix the prediction and an unresolved class before revealing reserved regions, and compare the sign rule with a majority-sign baseline. Report balanced accuracy and coverage, uncertainty, numerical sensitivity and whether layer separation changes the conclusion. Missing references, unstable orderings and insufficient representation of either sign yield an inconclusive comparison. The materials work plan specifies the handoffs.
+
 ## Settled
 
 - [Q-0001](questions/Q-0001.md) · What is the hypothesis, stated so that an observation could refute it? · answered by D-0006

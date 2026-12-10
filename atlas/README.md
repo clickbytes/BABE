@@ -1,5 +1,7 @@
 # Element and isotope atlas
 
+The [materials work plan](../docs/MATERIALS_PLAN.md) describes the next atlas extension and its proposed first magnetic benchmark. This application currently contains the atomic and nuclear reference examples.
+
 Open [the two-example preview](../docs/atlas-preview.html) from a local checkout to try the sulfur and deuteron cases without downloading the reference tables. Run `python -m atlas preview` to recreate it from the tracked worked examples. Run `python -m atlas preview --check` to verify it.
 
 From the repository root, run:
