@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BABE · Two worked comparisons</title>
+<style>
+:root{background:#f4f4eb;color:#172922;font-family:system-ui,sans-serif;line-height:1.55;--line:#c8d3c7;--green:#146047}
+*{box-sizing:border-box}body{margin:0}main{max-width:68rem;margin:auto;padding:clamp(1rem,5vw,4rem)}
+h1,h2{font-family:Georgia,serif;line-height:1.12;margin:.2rem 0 .7rem}h1{font-size:clamp(2rem,7vw,4.4rem);max-width:15ch}h2{font-size:clamp(1.45rem,4vw,2.1rem)}p{margin:.5rem 0}
+header{padding-bottom:1.5rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem}header>p:first-child{color:var(--green);font-weight:700;letter-spacing:.08em}header p:last-child{max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}article{min-width:0;background:#fff;border:1px solid var(--line);border-radius:1rem;padding:clamp(.85rem,3vw,1.5rem)}
+a{color:var(--green);text-underline-offset:.2em}button{font:inherit;background:var(--green);color:white;border:0;border-radius:.5rem;padding:.55rem .8rem;cursor:pointer}
+:focus-visible{outline:2px solid #a3542c;outline-offset:3px}.scale{display:grid;gap:.45rem;margin:1rem 0}.scale div{padding:.5rem .65rem;background:#edf3ec;border-radius:.4rem;font-variant-numeric:tabular-nums}.divider{padding-top:.7rem;border-top:1px solid var(--line);margin-top:.7rem}
+dl{margin:.6rem 0;display:grid;grid-template-columns:1fr max-content;gap:.2rem .55rem}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.status{color:#4d6257;font-size:.92em}.number{font-weight:700}footer{margin-top:1.5rem}code{overflow-wrap:anywhere}
+@media(max-width:680px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p>BABE · Element and isotope atlas</p>
+<h1>Where a physical model misses</h1>
+<p>Two retrospective comparisons show how the choice of baseline changes the answer, and how extrapolation can reverse a physical conclusion.</p>
+</header>
+<div class="cards">
+<article aria-labelledby="sulfur-title">
+<h2 id="sulfur-title">First ionization of sulfur</h2>
+<p>Predict the energy needed to remove the first electron from a neutral sulfur atom. Transfer the nitrogen-to-oxygen step to phosphorus, or use the phosphorus value as a forecast by itself.</p>
+<div class="scale" id="sulfur-forecasts"></div>
+<button id="sulfur-reveal" type="button" aria-controls="sulfur-result" aria-expanded="false">Reveal the sulfur reference</button>
+<div id="sulfur-result" class="divider" hidden></div>
+<p class="status divider">Atomic reference from <a href="https://doi.org/10.18434/T4W30F">NIST Atomic Spectra Database v5.12</a>.</p>
+</article>
+<article aria-labelledby="nuclear-title">
+<h2 id="nuclear-title">Total binding of hydrogen-2</h2>
+<p>A positive binding energy places the deuteron below the energy of its separated nucleons. Both fits return a negative value for this nucleus.</p>
+<div class="scale" id="nuclear-values"></div>
+<p>Hydrogen-2 has mass number 2. That puts it outside both fitted mass ranges.</p>
+<p class="status divider">Nuclear reference from <a href="https://doi.org/10.1088/1674-1137/abddaf">AME2020, part II</a>. Predictions use the BABE liquid-drop formula and the two fits in iteration I-0014.</p>
+</article>
+</div>
+<footer>
+<p><a href="__ATLAS_GUIDE__">Full atlas instructions</a>. From the repository root, run <code>python -m atlas fetch</code> and then <code>python -m atlas serve</code>.</p>
+</footer>
+</main>
+<script id="preview-data" type="application/json">__ATLAS_PREVIEW__</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const records = JSON.parse(get("preview-data").textContent);
+const sulfur = records.examples.find(example => example.object === "S");
+const deuteron = records.examples.find(example => example.object === "H-2");
+const plain = new Intl.NumberFormat("en",{maximumFractionDigits:3});
+const signed = new Intl.NumberFormat("en",{maximumFractionDigits:3,signDisplay:"exceptZero"});
+function node(tag,text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+function reading(container,label,value,unit) {
+  const row = node("div",label+" · ");
+  const number = node("span",plain.format(value)+" "+unit);
+  number.className = "number";
+  row.append(number);
+  container.append(row);
+}
+function pair(list,label,value) {
+  list.append(node("dt",label),node("dd",value));
+}
+reading(get("sulfur-forecasts"),"Transfer forecast",sulfur.prediction,sulfur.unit);
+reading(get("sulfur-forecasts"),"Phosphorus-only forecast",sulfur.alternative_prediction,sulfur.unit);
+reading(get("nuclear-values"),"AME2020 reference",deuteron.reference,deuteron.unit);
+reading(get("nuclear-values"),"Model fitted at A ≥ 16",deuteron.prediction,deuteron.unit);
+reading(get("nuclear-values"),"Same formula fitted at A ≥ 60",deuteron.alternative_prediction,deuteron.unit);
+get("sulfur-reveal").addEventListener("click",event => {
+  const panel = get("sulfur-result");
+  if (!panel.hidden) {
+    panel.hidden = true;
+    event.target.textContent = "Reveal the sulfur reference";
+    event.target.setAttribute("aria-expanded","false");
+    return;
+  }
+  const values = node("dl","");
+  const unit = " "+sulfur.unit;
+  pair(values,"NIST reference",plain.format(sulfur.reference)+unit);
+  pair(values,"Reference minus transfer",signed.format(sulfur.reference_minus_prediction)+unit);
+  pair(values,"Reference minus phosphorus-only",signed.format(sulfur.reference_minus_alternative)+unit);
+  const cohort = node("p","Across all "+sulfur.cohort_count+" paired targets, the mean absolute errors are "+
+    plain.format(sulfur.cohort_mean_absolute_residual)+unit+" for transfer and "+
+    plain.format(sulfur.cohort_mean_absolute_alternative_residual)+unit+" for the same-period predecessor.");
+  panel.replaceChildren(values,node("p","Phosphorus-only comes closer for sulfur. Transfer comes closer on average across the paired cohort."),cohort);
+  panel.hidden = false;
+  event.target.textContent = "Hide the sulfur reference";
+  event.target.setAttribute("aria-expanded","true");
+});
+</script>
+</body>
+</html>

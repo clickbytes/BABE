@@ -34,6 +34,12 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 **What would close it.** The first rung only: a spherical-shell (1D) cold collapse compared with the analytic free-fall solution of a uniform sphere, and with the existing 3D cold sphere, on one observable (the radii that enclose fixed mass fractions) over time in free-fall units. The comparison is made against the spread between 3D seeds, not against zero. - The 3D cloud follows the shell model to within its own seed spread up to some time: the 1D rung is usable up to that time, and the time is the result. - It departs earlier or by more than that spread: the 3D structure (clumping from the Poisson noise of the parcels) matters before collapse, and the 1D rung is not a substitute. Matching measurement uncertainties from sources comes after, once a quantity the model produces has one. None is chosen here.
 
+## Q-0010 · Does selecting the most uncertain binding energy improve a liquid-drop fit at a fixed acquisition budget?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0010.md)
+
+**What would close it.** Run the development comparison in the atlas acquisition protocol on the pinned AME2020 input. Compare chain-balanced mean absolute error across the budget curve with paired seeds. Record the sign of the difference, conditional interval, seed agreement and hidden-label checks. A resolved difference opens consideration of a learned strategy. An unresolved comparison or integrity failure closes this comparison without training.
+
 ## Settled
 
 - [Q-0001](questions/Q-0001.md) · What is the hypothesis, stated so that an observation could refute it? · answered by D-0006

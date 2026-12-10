@@ -12,6 +12,7 @@ dependencies = []
 [dependency-groups]
 # pytest is optional: the tests are plain unittest and `python build.py --test` runs them without it.
 dev = ["pytest>=8"]
+atlas-benchmark = ["numpy==2.5.4; python_version >= '3.12'"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

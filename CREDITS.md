@@ -31,3 +31,5 @@ This project is in the public domain (CC0 1.0, see [`LICENSE`](LICENSE)). It sta
 - Wang et al. (2025), "JWST/MIRI reveals the true number density of massive galaxies in the early Universe", arXiv:2403.02399.
 - Trussler et al. (2024), "On the observability and identification of Population III galaxies with JWST", arXiv:2211.02038.
 - Wang et al. (2021), "The AME 2020 atomic mass evaluation (II). Tables, graphs and references", Chinese Physics C, doi:10.1088/1674-1137/abddaf. Its mass table is not committed; it is fetched into `external/` (listed in `data/inputs.tsv`).
+- Kramida, Ralchenko, Reader and the NIST ASD Team (2024), *NIST Atomic Spectra Database*, version 5.12. [Atlas source record](sources/S-0022.md)
+- National Library of Medicine, *PubChem Periodic Table*. [Atlas source record](sources/S-0023.md)

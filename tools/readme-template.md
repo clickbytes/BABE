@@ -47,6 +47,14 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 | [`VERSIONS.md`](VERSIONS.md) | every released version, with its iteration and decision |
 | [`CHANGELOG.md`](CHANGELOG.md) | what changed by version, and which way each change cut |
 
+## Explore the element and isotope atlas
+
+The [local HTML atlas](atlas/README.md) compares ionization energies and nuclear binding energies with model predictions. Start with sulfur or deuterium, then explore the underlying observations and residuals.
+
+For a quick look, open the [two-example HTML preview](docs/atlas-preview.html) from a local checkout. It opens offline with the recorded comparisons already included.
+
+[![Chart comparing the evaluated deuterium binding energy with the BABE model](docs/assets/atlas-deuterium.svg)](atlas/README.md)
+
 ## Reproducing the numbers
 
 Each number is produced by a command listed in the [analysis guide](analysis/README.md). `python research.py context ID` prints one record and what it rests on; `python research.py check ID` runs the tests a claim names as its evidence.

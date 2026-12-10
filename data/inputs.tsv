@@ -1,3 +1,5 @@
 # Inputs that are not committed: where each comes from and how to know it is the same file.
 # path	source	version_or_access_date	bytes	sha256
 external/ame2020/mass_1.mas20.txt	https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt (AME2020, Wang et al. 2021, S-0021)	accessed 2026-12-07	472648	e8599c6d7f724fac91934e59f1b9de8fb8f63e820f4b39456b790665ed2a3307
+external/atlas/elements.json	https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON	accessed 2026-12-10	44490	6abc1932a117fccc4c61bf9cdbcf96a0355beac82cddba82bd436e6ce4aee72a
+external/atlas/ionization.tsv	https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=H-Ds+i&units=1&format=3&order=0&at_num_out=on&ion_charge_out=on&sp_name_out=on&unc_out=on&e_out=0	NIST ASD 5.12, accessed 2026-12-10	4950	d6a6e98a3a5f22fac45ef0b0bcf0a4b8fb2c3fb1d76197736087cf7067da5719
