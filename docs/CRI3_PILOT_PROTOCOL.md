@@ -1,0 +1,70 @@
+# CrI3 pilot protocol for review
+
+This draft is not the fixed prediction. It contains no production SCF result and no reserved label. Before comparison, resolve [T-0018](../tasks/T-0018.md), open the iteration for [Q-0011](../questions/Q-0011.md), and commit its prediction and acceptance criteria before any production calculation is inspected.
+
+## What this pilot can test
+
+On the same rigid bilayer geometry, test which of two independently initialized and verified collinear magnetic states has lower calculated energy. Then repeat at the second stacking registry, changing only the upper-layer translation. A successful two-anchor replay would calibrate the setup. It would not show that the classifier generalizes, that pressure acts only on stacking, or that either sample is a permanent magnet.
+
+The registered quantity is `ΔE = E(antiparallel) − E(parallel)`, per Cr atom. The sign of ΔE is a statement about this calculation and these two states. Positive favours parallel alignment. The expected contrast from literature is AB positive and AB′ negative in this convention. The AB′ target is fragile: [Sivadas et al.](../sources/S-0024.md) report that changing U from 3 eV to 2 eV reverses its preference. A near-zero result or a controlled sign reversal is useful evidence of where a one-dimensional rule would need an extra input.
+
+The [Akram et al. supplement](../sources/S-0030.md), Table III, prints −11.77 meV for AB and +0.61 meV for AB′ at U = 3 eV and JH = 0 eV, in the opposite `E(FM) − E(AFM)` convention. The table does not state whether the values are per cell, formula unit or Cr. Use the signs, not these magnitudes as per-Cr acceptance thresholds. The supplements use comparable k meshes but not a common structural convention. Sivadas supplement Table 1 gives relaxed PBEsol Cr-plane distances of 6.68 Å and 6.73 Å for AB and AB′, respectively. Akram supplement Table II gives a PBEsol bilayer distance of 6.59 Å. Neither fixes the common-distance comparison by itself.
+
+## Before opening any production output
+
+- Fix the code build and lock, pseudopotentials, XC functional, Hubbard projector and convention, smearing, symmetry, cell, cutoff ladder, distance cases, magnetic seeds and process budget. Keep a safe numerical fallback schedule and the condition for using it. An input discovered after a failed run must go into an amended protocol or an explicit exploratory run, not the frozen comparison.
+- Use the rigid Wu monolayer and Wang translations only for the common-distance comparison. A separately reconstructed relaxed literature geometry is a different benchmark. Do not copy the dry-run 6.8 Å, 15 Å or Gamma-only k-point settings into production simply because the executable accepted them.
+- Separate numerical checks (basis cutoff, k mesh, smearing, vacuum, SCF residual) from model sensitivity (U, spacing, spin–orbit and relaxation). A discrepancy that arises under changed model assumptions is not a mesh convergence error. A QE PAW dataset and orthogonalized atomic projectors do not exactly reproduce VASP PAW projectors, even if the XC functional and numerical U agree.
+- Generate matched inputs at each anchor. For a fixed variant, the only physical initialization difference between the two decks is the sign of the upper Cr seed. Use fresh scratch spaces with no saved charge. Capture UTC time, exit code, binary and file hashes, full input, stdout, stderr and the complete dependency lock. Pair inputs by geometry hash and numerical settings, never by file ordering or name alone.
+
+## Eligibility and the numerical ladder
+
+Start with four jobs at a development setting to estimate real SCF runtime and validate the expected output structure. Dry initialization measured neither SCF runtime nor accuracy. Keep this commissioning pass distinct from the numerical reference rung. The finite ladder must include independent checks of cutoff, k-point density, periodic image gap and smearing width on both anchors and both spin assignments, plus a final combined confirmation. Never import a VASP energy cutoff as a supposedly equivalent QE accuracy threshold.
+
+For review, the primary model is PBEsol, the installed scalar-relativistic PSlibrary PAWs, QE `ortho-atomic` projectors with the U-only Dudarev form (U = 3 eV, no separate J), and no SOC or ionic relaxation. Use zero shifts on the QE automatic k grid, explicitly set `occupations='smearing'` and `smearing='gaussian'`, and use fresh unconstrained collinear runs. Propose the same explicit symmetry treatment for both seeds (`nosym=.true.`) so the k-point reduction does not change between them. The common distance between the mean Cr planes is 6.70 Å and the fixed in-plane cell uses the Wu monolayer. These are engineering choices, not source-reported common settings. The proposed finite ladder is as follows. Each row has four jobs.
+
+| Rung | Change relative to the preceding row | Settings covered |
+|---|---|---|
+| A | Commissioning baseline | 8×8×1 grid, 50/460 Ry wavefunction/density cutoffs, 18 Å empty periodic gap, 0.005 Ry Gaussian width, `conv_thr=1e-8` Ry per cell |
+| K | k mesh | 12×12×1 |
+| W | Wavefunction cutoff | 60 Ry |
+| R | Charge-density cutoff | 552 Ry |
+| V | Outside periodic gap | 24 Å |
+| S | Smearing width | 0.0025 Ry |
+| C | Combined confirmation | 14×14×1, 70/644 Ry, 28 Å gap and 0.00125 Ry width, `conv_thr=1e-10` Ry per cell |
+
+This design costs up to 28 jobs before method sensitivity. Do not start the full ladder if the commissioning runtime or memory makes it impractical. Record the measured cost and justify a smaller scope before another run. A proposed fixed engineering resolution is 0.025 meV/Cr (0.10 meV for the four-Cr cell) and a local Cr floor of 1 μB per site, neither inferred from a literature magnitude. The comparison remains unresolved if the sign is unstable across eligible rungs or the combined confirmation is not resolved at the precommitted precision.
+
+An eligible order needs converged, finite energies from both jobs, and a finite Cr site-moment block at the last converged iteration. The inspection must tie atom indices to layers and distinguish the final block from the starting guess. Require two same-sign Cr sites per layer above a predeclared moment floor. If either job loses its layer moment, develops a mixed intralayer order, converges to the same order as the other job, or is missing local moments, mark the pair ineligible and retain the reason. Net or absolute cell moment alone is not adequate.
+
+Under smearing, QE prints a tagged total that is `F = E − TS` and also a separate internal energy `E = F + TS`. The proposed registered target compares internal energies, with both quantities retained. Report also the free-energy result at the two smallest tested widths. If the sign is unstable with width or choice of quantity, do not call what is effectively a numerical or definition-dependent change a class label.
+
+Report the numerical sensitivity envelope in meV/Cr. A conservative proposal for precommit review is to sum the two final reported SCF accuracy estimates, convert them to the same per-Cr units, and add the absolute sequential changes in ΔE along the tested ladder. This deliberately penalizes movement even when successive changes cancel. It is not a confidence interval, an extrapolation beyond the final rung, or a guaranteed bound. If a checked sign flips, if the envelope reaches zero, or if the two final estimates disagree beyond the precommitted resolution, return `unresolved` rather than assigning a sign. Any extension is a separately documented prospective ladder. Timeouts and missing results are separate statuses. Log the unsuccessful jobs rather than silently replacing them.
+
+## Interpretation and release gates
+
+| What the pilot sees | What it permits |
+|---|---|
+| Both AB and AB′ resolve with the expected contrast under the fixed primary method | Calibrate the setup. Allow design-stage sampling subject to the sensitivity gate. |
+| AB resolves and AB′ is numerically unresolved | No two-class benchmark yet. Tighten only preplanned tolerances or stop with incomplete resolution. |
+| Both anchors resolve to the same sign under the fixed method | The published contrast was not reproduced in this construction. Inspect geometry/projectors/U and report it as a cross-method discrepancy. Do not open the holdout. |
+| Sign changes under a declared spacing or U perturbation after numerical convergence | Keep the restricted result, but treat the perturbation as a domain boundary or a competing explanation. Do not generalize a stacking-only scalar beyond the primary slice. |
+| Different final magnetic order, incomplete output or unverifiable provenance | No score. Fix the method or stop with an ineligible pair. |
+
+For method sensitivity, plan both anchors at 6.60 Å and 6.80 Å and U = 3 eV, followed by both anchors at the primary spacing and U = 2 eV. This adds 12 jobs at the confirmatory numerical tier. Change one model factor at a time. Avoid inferring a continuous boundary across spacing from three scans that may include unresolved points. A SOC, fully relaxed, remanence or temperature claim is a separate question.
+
+## Strength of the prediction test
+
+The strongest next question after the two-class gate is whether a frozen, simple periodic rule predicts signs outside the regions used to choose it. A 6×6 toroidal grid in the Wang fractional frame includes AB at `(4/6,2/6)` and AB′ at `(2/6,0)` exactly. Split whole periodic patches and keep the one-grid-step guard ring around every test orbit member out of all development, preprocessing and acquisition. Grid neighborhoods wrap modulo 6 on both axes, including across both zero seams. Before allocation, audit prospective symmetry equivalences against the decorated monolayer (element identities, site permutation, unwrapped z, basis and numerical grid). The hexagonal lattice metric alone is not proof of atomic symmetry. Reserve complete verified orbits together. If the grouped and buffered design cannot support both benchmark anchors in development, or sufficient groups on test, reduce the claim or stop rather than partitioning after labels are seen.
+
+`python -m analysis.cri3_grid_design` is a no-label capacity check. The reviewed source coordinates admit two candidate non-identity rotation maps within the specified geometric tolerances. These are exploratory matching tolerances, not exact symmetries implied by the digits printed in the source. The tool reports the maximum mapped residuals. Treating both as solver symmetries merges all nine regular tiles into one connected orbit group and blocks the proposed split. Using identity only produces one feasible allocation but does not demonstrate that the two rotations may be ignored.
+
+Closing freely translated patches under the two candidate rotations also finds no guarded two-patch allocation on the 6×6 grid. The same geometry-only check on a 9×9 grid finds an example with two seven-site test patches, nine eligible development orbits and eight sampled development sites (including both anchors). The example requires 44 SCFs before repeats if every point is explicitly computed. If solver equivalence is independently verified, it needs only three test orbit representatives per patch, reducing the cost to 28 SCFs. This does not turn the two held-out patches into six or fourteen independent groups. The result is a design check, not a frozen split or a statistically strong test. Verify equivalence for the actual solver and confirm the physical and computational budget before choosing the allocation. Do not open held-out outcomes to choose the redesign.
+
+A descriptive first pass uses eight development registries (including the two calibration anchors) and eight untouched test registries, up to 32 individual SCFs before any convergence repeats. Freeze the coordinate list, seed (proposal 11012), feature map, model, uncertainty/abstention criteria and prediction output before the independent evaluator obtains test labels. The evaluator keeps outcomes sealed and never uses literature heatmap pixels or either anchor orbit as independent labels. Start with a low-complexity periodic geometry rule and a baseline that predicts the resolved development majority (abstain on a tie); both see equal development labels.
+
+Report resolved reference coverage, model prediction coverage, the class counts by independent group, and both balanced accuracy among predictions and conservative balanced accuracy with model abstentions counted as misses. Referenced numerical unresolved, ineligible jobs and uncomputed points are separate categories. Do not call a two-patch pilot an interval estimate or a transferable discovery. Only a separate, adequately powered grouped test can support improvement, with entire groups resampled and a predeclared lower confidence bound on the paired improvement. As an initial design gate, consider at least eight independent test groups, each class represented in at least four, and at least 80% target and model coverage; evaluate power before committing compute.
+
+If labels are expensive, first compare space filling, random selection and uncertainty acquisition at equal unique-registry budget, only in development. A separate three-policy pilot can start with four common labelled sites and four extra acquisitions per policy, giving at most 16 distinct development registries plus eight shared test registries (48 SCFs before repeats). This design needs a larger eligible development set than the buffered eight-site pilot. Do not reuse the latter to declare an acquisition winner. Reinforcement learning is a follow-up only if adaptation produces repeatable savings relative to these controls and independent tasks supply enough learning episodes and test families.
+
+The atlas should label a point by method, evidence class and uncertainty. One fixed-spacing slice cannot justify a temperature phase diagram, a stability claim for a hypothetical phase, or an experimental prediction outside its checked domain.
