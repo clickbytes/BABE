@@ -107,6 +107,36 @@
       "actor": "compute",
       "action": "start",
       "note": "Implement the independent pair-checking layer and adversarial synthetic tests after review."
+    },
+    {
+      "node": "pair-validator",
+      "actor": "compute",
+      "action": "submit",
+      "note": "Matched-pair checker and adversarial tests delivered. Input-only and completed-packet paths share the same validation."
+    },
+    {
+      "node": "pair-validator",
+      "actor": "method-review",
+      "action": "approve",
+      "note": "Accepted for synthetic preparation. Independent review identified the boundary of self-consistency; fresh input, geometry freeze and stderr checks now distinguish that boundary from production attestation."
+    },
+    {
+      "node": "numerical-ladder",
+      "actor": "orchestrator",
+      "action": "start",
+      "note": "Prepare input-only freezes and replay the numerical ladder on artificial pairs; do not launch QE."
+    },
+    {
+      "node": "numerical-ladder",
+      "actor": "orchestrator",
+      "action": "submit",
+      "note": "Synthetic CLI and unit tests reproduced explicit rung settings, stable and unresolved decisions, data-binding failures and exact envelope equality. Awaiting independent final review."
+    },
+    {
+      "node": "numerical-ladder",
+      "actor": "method-review",
+      "action": "approve",
+      "note": "Approved independently for artificial inputs and logs. Freeze validates the declared schedule and reviewed inputs. Chronology and launch receipts remain a trusted-runner gate; no CrI3 result was computed."
     }
   ]
 }

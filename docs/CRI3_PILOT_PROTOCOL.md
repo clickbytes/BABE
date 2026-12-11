@@ -2,6 +2,8 @@
 
 This draft is not the fixed prediction. It contains no production SCF result and no reserved label. Before comparison, resolve [T-0018](../tasks/T-0018.md), open the iteration for [Q-0011](../questions/Q-0011.md), and commit its prediction and acceptance criteria before any production calculation is inspected.
 
+The [matched-pair and ladder tooling](CRI3_PAIRED_PACKET.md) is covered by artificial outcomes. The [live plan](../build/graph-plans/T-0017.html) separates this preparation from an author-approved production run.
+
 ## What this pilot can test
 
 On the same rigid bilayer geometry, test which of two independently initialized and verified collinear magnetic states has lower calculated energy. Then repeat at the second stacking registry, changing only the upper-layer translation. A successful two-anchor replay would calibrate the setup. It would not show that the classifier generalizes, that pressure acts only on stacking, or that either sample is a permanent magnet.
@@ -25,7 +27,7 @@ For review, the primary model is PBEsol, the installed scalar-relativistic PSlib
 
 | Rung | Change relative to the preceding row | Settings covered |
 |---|---|---|
-| A | Commissioning baseline | 8×8×1 grid, 50/460 Ry wavefunction/density cutoffs, 18 Å empty periodic gap, 0.005 Ry Gaussian width, `conv_thr=1e-8` Ry per cell |
+| A | First formal numerical baseline | 8×8×1 grid, 50/460 Ry wavefunction/density cutoffs, 18 Å empty periodic gap, 0.005 Ry Gaussian width, `conv_thr=1e-8` Ry per cell |
 | K | k mesh | 12×12×1 |
 | W | Wavefunction cutoff | 60 Ry |
 | R | Charge-density cutoff | 552 Ry |
@@ -33,7 +35,7 @@ For review, the primary model is PBEsol, the installed scalar-relativistic PSlib
 | S | Smearing width | 0.0025 Ry |
 | C | Combined confirmation | 14×14×1, 70/644 Ry, 28 Å gap and 0.00125 Ry width, `conv_thr=1e-10` Ry per cell |
 
-This design costs up to 28 jobs before method sensitivity. Do not start the full ladder if the commissioning runtime or memory makes it impractical. Record the measured cost and justify a smaller scope before another run. A proposed fixed engineering resolution is 0.025 meV/Cr (0.10 meV for the four-Cr cell) and a local Cr floor of 1 μB per site, neither inferred from a literature magnitude. The comparison remains unresolved if the sign is unstable across eligible rungs or the combined confirmation is not resolved at the precommitted precision.
+This ladder costs up to 28 jobs before method sensitivity. The four non-scoring commissioning jobs are separate. A is run fresh under the frozen protocol even if its settings match commissioning. Do not start the full ladder if the commissioning runtime or memory makes it impractical. Record the measured cost and justify a smaller scope before another run. A proposed fixed engineering resolution is 0.025 meV/Cr (0.10 meV for the four-Cr cell) and a local Cr floor of 1 μB per site, neither inferred from a literature magnitude. The comparison remains unresolved if the sign is unstable across eligible rungs or the combined confirmation is not resolved at the precommitted precision.
 
 An eligible order needs converged, finite energies from both jobs, and a finite Cr site-moment block at the last converged iteration. The inspection must tie atom indices to layers and distinguish the final block from the starting guess. Require two same-sign Cr sites per layer above a predeclared moment floor. If either job loses its layer moment, develops a mixed intralayer order, converges to the same order as the other job, or is missing local moments, mark the pair ineligible and retain the reason. Net or absolute cell moment alone is not adequate.
 

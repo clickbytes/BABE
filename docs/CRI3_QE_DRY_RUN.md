@@ -42,4 +42,6 @@ Two failures affected the handoff. On this WSL host, GPU-probe processes could h
 
 Do not use the setup check as a label for a holdout or as evidence for an atlas heatmap.
 
+The matched-pair checks prepared for the later SCF stage are documented in [the packet contract](CRI3_PAIRED_PACKET.md). Those tests use synthetic paired outputs, not the dry-run logs.
+
 The [strict, unscored SCF reader](../analysis/cri3_qe_result.py) is tested on artificial 16-site logs and an [excerpt from a real hydrogen SCF](../tests/fixtures/qe76-h16-format.txt) on the pinned QE 7.6 binary. The hydrogen [input](../tests/fixtures/qe76-h16-format.in) used the [PBE hydrogen PAW](https://pseudopotentials.quantum-espresso.org/upf_files/H.pbe-kjpaw_psl.1.0.0.UPF) with SHA-256 `dd48be99c7a91c4163ed123cdac938af189a9f62f382c41e3f664d00a586839d`, the same CPU launch settings as the initialization verifier, and `pw.x -in input.in` in a fresh directory. The raw output hash is `5c317815f93e593a4fc4d793709085ef799de5749a0c58a207b85bfbf95a9950`. The excerpt keeps the parser-relevant lines with trailing whitespace removed. It verifies the real log format only. The hydrogen sites are not a Cr layer assignment and supply no materials score. Full end-to-end parsing and pairing with eligible CrI3 production logs remain a formal pilot gate.
