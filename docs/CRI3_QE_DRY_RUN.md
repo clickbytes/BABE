@@ -28,6 +28,8 @@ The verifier requires a new output directory. It verifies the executable digest,
 
 On 2026-12-11, all four decks initialized successfully in the lock-recreated prefix. The [run report](../data/materials/qe76-initialization-20261211.json) records the six checks and both log hashes for each job. Matching a future report means the checks and relevant inputs agree, not that wall-time or timestamp-dependent stdout hashes repeat. The original logs emitted an IEEE underflow/denormal note on stderr and still exited normally. This setup check does not establish SCF or magnetic convergence.
 
+A second run that day used a clean checkout of the published research branch and a fresh micromamba package cache. The exact locked solver passed the four initialization checks again.
+
 Two failures affected the handoff. On this WSL host, GPU-probe processes could hang inside the driver before either micromamba or PWSCF proceeded. The command above disables the package manager's CUDA autodetection. The verifier uses one process and an empty UCX plugin directory for the CPU-only setup check. QE also rejected its default fixed occupations for these unrestricted spin seeds. The dry inputs now specify Gaussian smearing without a total magnetization constraint. These workarounds are not settings recommendations for an energy comparison.
 
 ## Gate for any later magnetic score

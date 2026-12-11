@@ -48,6 +48,8 @@ class GridDesignTest(unittest.TestCase):
         dev = {tuple(p) for p in example["development"]}
         self.assertEqual(len(dev), 8)
         self.assertTrue({(3, 0), (6, 3)} <= dev)
+        self.assertEqual([len(g) for g in example["held_out_groups"]], [7, 7])
+        self.assertEqual(example["distinct_development_orbit_capacity"], 9)
         self.assertEqual(example["single_point_scf_jobs_before_repeats"], 44)
         self.assertEqual(example["representative_scf_jobs_if_solver_equivalence_verified"], 28)
         self.assertEqual([len(g) for g in example["held_out_representatives_if_solver_equivalence_verified"]],

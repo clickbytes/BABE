@@ -40,8 +40,12 @@ const harness = `<script>
         const [p0, p1] = snapshot();
         const points = [p0, p1].flat();
         const elevation = 26 * Math.PI / 180;
+        const [a1, a2] = geometry.common_cell_angstrom;
         const physical = geometry.anchors.flatMap(v => v.atoms.map(atom => {
-          const [x,y,z] = atom.cartesian_angstrom;
+          const [u,v] = atom.fractional.map(t => t - Math.floor(t));
+          const x = u * a1[0] + v * a2[0];
+          const y = u * a1[1] + v * a2[1];
+          const z = atom.cartesian_angstrom[2];
           if (value === 'top') return [x, -y];
           if (value === 'side') return [x, -z];
           const horizontal = Math.sqrt(3) / 2 * x - y / 2;
