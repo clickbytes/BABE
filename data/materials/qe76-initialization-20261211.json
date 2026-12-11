@@ -1,0 +1,76 @@
+{
+  "jobs": [
+    {
+      "checks": {
+        "expected_hubbard_projector": true,
+        "initialization_written": true,
+        "job_done": true,
+        "qe_7_6": true,
+        "scf_result_absent": true,
+        "sixteen_atoms": true
+      },
+      "deck_sha256": "4288e4ff9ecf70b6f15b31a768a1efcc24801ac801cded98fceafc8f156aa0cb",
+      "exit_code": 0,
+      "name": "AB_parallel",
+      "passed": true,
+      "status": "completed",
+      "stderr_sha256": "cde5e7d17e64813704a51a756095eaf585d28601c664fa68a1f27038b6399fcc",
+      "stdout_sha256": "42d193e5f887b13d63372eb3cedefed10fd585e9086960d757f3e311bbcf2a60"
+    },
+    {
+      "checks": {
+        "expected_hubbard_projector": true,
+        "initialization_written": true,
+        "job_done": true,
+        "qe_7_6": true,
+        "scf_result_absent": true,
+        "sixteen_atoms": true
+      },
+      "deck_sha256": "50c2f7172f0384623b4665d9055783c4c70f6e43cf7198ec2103e7fdfd777ca8",
+      "exit_code": 0,
+      "name": "AB_antiparallel",
+      "passed": true,
+      "status": "completed",
+      "stderr_sha256": "cde5e7d17e64813704a51a756095eaf585d28601c664fa68a1f27038b6399fcc",
+      "stdout_sha256": "3a545201dcbb76ed707fc806b466ba808f5a9425913fa9b36cce327a1a7731e8"
+    },
+    {
+      "checks": {
+        "expected_hubbard_projector": true,
+        "initialization_written": true,
+        "job_done": true,
+        "qe_7_6": true,
+        "scf_result_absent": true,
+        "sixteen_atoms": true
+      },
+      "deck_sha256": "fa5de7575051ae520d1940884e7429c101ba31affc369c48c44d2538a11e7f4f",
+      "exit_code": 0,
+      "name": "ABprime_parallel",
+      "passed": true,
+      "status": "completed",
+      "stderr_sha256": "cde5e7d17e64813704a51a756095eaf585d28601c664fa68a1f27038b6399fcc",
+      "stdout_sha256": "78d0021e6452db74d05acf4861115b315c00e957a6c39076a4f5c76b0d245e36"
+    },
+    {
+      "checks": {
+        "expected_hubbard_projector": true,
+        "initialization_written": true,
+        "job_done": true,
+        "qe_7_6": true,
+        "scf_result_absent": true,
+        "sixteen_atoms": true
+      },
+      "deck_sha256": "3a07f59e4df3173b4682d178dafdf34dcb838c1aede47c576ac81e3c71ffd342",
+      "exit_code": 0,
+      "name": "ABprime_antiparallel",
+      "passed": true,
+      "status": "completed",
+      "stderr_sha256": "cde5e7d17e64813704a51a756095eaf585d28601c664fa68a1f27038b6399fcc",
+      "stdout_sha256": "36fb98157894c8d55e671ab5d5706995bde4e4b3e2cbb93932652a66582b7cf0"
+    }
+  ],
+  "manifest_sha256": "7ebbc6ed96ce7ca48ee411406a05bdea43370d0e213c2099448779e0029f472d",
+  "passed": true,
+  "qe_executable_sha256": "38f0204a405f25f7b6375439380ba2dc44f3436d0ee066fe37161a50971f975b",
+  "schema": "babe-cri3-qe-initialization-check/1"
+}

@@ -50,6 +50,7 @@ The first calculation takes no seed and no random number, so it needs no seed va
 
 - `python analysis/cri3_replay.py` validates the curated CrI3 labels and registry crosswalk for the literature replay. It does not compute a magnetic observable.
 - `python analysis/cri3_geometry.py --spacing 6.8 --vacuum 15` builds deterministic 16-atom geometries from [S-0028](../sources/S-0028.md) coordinates and [S-0026](../sources/S-0026.md) translations. The spacing and vacuum are smoke-test inputs. The geometry tests verify periodic unwrapping, composition, vertical separation and registry. See the [materials plan](../docs/MATERIALS_PLAN.md).
+- The [QE initialization check](../docs/CRI3_QE_DRY_RUN.md) specifies how to generate and verify all four inputs with pinned QE and UPFs. It verifies setup only, not a magnetic result.
 
 ## Simulations
 
