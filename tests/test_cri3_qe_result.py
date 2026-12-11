@@ -1,5 +1,6 @@
 import unittest
 from decimal import Decimal
+from pathlib import Path
 
 from analysis.cri3_qe_result import QEParseError, parse_scf
 
@@ -45,6 +46,16 @@ class QEParserTest(unittest.TestCase):
         self.assertEqual(result.tagged_total_energy_ry, Decimal("-1372.81905599"))
         self.assertEqual(result.internal_energy_ry, Decimal("-1372.80360246"))
         self.assertEqual(result.estimated_scf_accuracy_ry, Decimal("3.0e-9"))
+
+    def test_reads_real_qe76_format_without_a_materials_score(self):
+        fixture = Path(__file__).with_name("fixtures") / "qe76-h16-format.txt"
+        result = parse_scf(fixture.read_text(encoding="utf-8"), exit_code=0,
+                           cr_layers=((1, 2), (9, 10)), min_abs_cr_moment=Decimal("1"),
+                           require_internal=True)
+        self.assertEqual(len(result.site_moments_bohr), 16)
+        self.assertIsNotNone(result.internal_energy_ry)
+        self.assertTrue(result.internal_energy_ry.is_finite())
+        self.assertEqual(result.final_order, "unresolved")
 
     def test_final_order_requires_both_sites_in_each_layer(self):
         for upper, label in [
