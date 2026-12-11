@@ -1,6 +1,6 @@
 # Element and isotope atlas
 
-The [materials work plan](../docs/MATERIALS_PLAN.md) describes the proposed magnetic benchmark. The separate [offline materials preview](../docs/materials-preview.html) compares two constructed CrI3 registries in three orthographic views. It contains geometry and source notes, with no magnetic scores. Run `python -m atlas.materials_preview` to recreate it, and `node tests/materials_preview_browser.mjs` to exercise it in Edge on Windows (or set `BABE_CHROMIUM` to a Chromium executable).
+The [materials work plan](../docs/MATERIALS_PLAN.md) describes the proposed magnetic benchmark. The separate [offline materials preview](../docs/materials-preview.html) compares two constructed CrI3 registries in top and side views or with a shared adjustable 3D camera. It contains geometry and source notes, with no magnetic scores. Run `python -m atlas.materials_preview` to recreate it, and `node tests/materials_preview_browser.mjs` to exercise it in Edge on Windows (or set `BABE_CHROMIUM` to a Chromium executable).
 
 Open [the two-example preview](../docs/atlas-preview.html) from a local checkout to try the sulfur and deuteron cases without downloading the reference tables. Run `python -m atlas preview` to recreate it from the tracked worked examples. Run `python -m atlas preview --check` to verify it.
 

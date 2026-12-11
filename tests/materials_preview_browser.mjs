@@ -39,13 +39,14 @@ const harness = `<script>
         projection.dispatchEvent(new Event('change', {bubbles:true}));
         const [p0, p1] = snapshot();
         const points = [p0, p1].flat();
+        const elevation = 26 * Math.PI / 180;
         const physical = geometry.anchors.flatMap(v => v.atoms.map(atom => {
           const [x,y,z] = atom.cartesian_angstrom;
           if (value === 'top') return [x, -y];
           if (value === 'side') return [x, -z];
           const horizontal = Math.sqrt(3) / 2 * x - y / 2;
           const depth = x / 2 + Math.sqrt(3) / 2 * y;
-          return [horizontal, -Math.cos(Math.PI / 7) * z - Math.sin(Math.PI / 7) * depth];
+          return [horizontal, -Math.cos(elevation) * z - Math.sin(elevation) * depth];
         }));
         const comp = physical.findIndex(p => Math.abs(p[0] - physical[0][0]) > 1);
         const scale = (points[comp][0] - points[0][0]) / (physical[comp][0] - physical[0][0]);
@@ -55,6 +56,20 @@ const harness = `<script>
         return JSON.stringify([p0,p1]);
       });
       if (new Set(projections).size !== 3) throw Error('Projection did not change the rendered points');
+      const azimuth = document.querySelector('#azimuth');
+      const elevation = document.querySelector('#elevation');
+      const orbit = document.querySelector('#orbit');
+      if (orbit.hidden) throw Error('Orbit controls not available in 3D');
+      azimuth.value = '71';
+      azimuth.dispatchEvent(new Event('input', {bubbles:true}));
+      if (JSON.stringify(snapshot()) === projections[2]) throw Error('Orbit does not move atoms');
+      elevation.value = '42';
+      elevation.dispatchEvent(new Event('input', {bubbles:true}));
+      document.querySelector('#reset-camera').click();
+      if (JSON.stringify(snapshot()) !== projections[2]) throw Error('Reset does not restore the shared view');
+      projection.value = 'top';
+      projection.dispatchEvent(new Event('change', {bubbles:true}));
+      if (!orbit.hidden) throw Error('Orbit controls must be hidden in top view');
       if (document.querySelectorAll('#references a[href^="https://doi.org/"]').length !== 4)
         throw Error('Missing source links');
       if (document.documentElement.scrollWidth > window.innerWidth + 1)

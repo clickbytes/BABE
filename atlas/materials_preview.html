@@ -53,6 +53,12 @@
     label { display: block; font-size: .78rem; color: #c9d6e4; margin-bottom: 8px; font-weight: 650; }
     select { width: 100%; padding: 12px 40px 12px 12px; border-radius: 10px; border: 1px solid #4d6278; color: var(--text); background: #0e1722; font: inherit; outline: none; }
     select:focus-visible { outline: 3px solid rgba(102, 217, 232, .55); outline-offset: 2px; border-color: var(--cyan); }
+    .orbit { min-width: 0; margin: 15px 0 0; padding: 11px; border: 1px solid var(--line); border-radius: 10px; }
+    .orbit legend { color: var(--muted); font-size: .73rem; }
+    .orbit label { display: flex; justify-content: space-between; margin: 6px 0; }
+    .orbit input { width: 100%; accent-color: var(--cyan); }
+    .orbit button { border: 1px solid #4d6278; border-radius: 7px; color: var(--text); background: #0e1722; padding: 5px 9px; margin-top: 6px; cursor: pointer; }
+    .orbit :is(input, button):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
     .legend { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 17px; display: grid; gap: 12px; }
     .legend-item { display: flex; align-items: center; gap: 10px; color: #c5d0dc; font-size: .81rem; }
     .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
@@ -168,8 +174,16 @@
           <select id="projection" name="projection">
             <option value="top">Top view · in-plane</option>
             <option value="side">Side view · a₁ vs z</option>
-            <option value="oblique">Oblique orthographic</option>
+            <option value="oblique">3D orbit · orthographic</option>
           </select>
+          <fieldset id="orbit" class="orbit" hidden>
+            <legend>Shared camera angles</legend>
+            <label for="azimuth">Azimuth <output id="azimuth-value" aria-hidden="true">30°</output></label>
+            <input id="azimuth" type="range" min="-180" max="180" step="1" value="30">
+            <label for="elevation">Elevation <output id="elevation-value" aria-hidden="true">26°</output></label>
+            <input id="elevation" type="range" min="-89" max="89" step="1" value="26">
+            <button type="button" id="reset-camera">Reset camera</button>
+          </fieldset>
         </div>
         <div class="legend" aria-label="Atom and layer legend">
           <div class="legend-item"><span class="dot cr" aria-hidden="true"></span> Chromium (Cr)</div>
@@ -238,6 +252,9 @@
       const refsTarget = document.getElementById("references");
       const selector = document.getElementById("projection");
       const projectionStatus = document.getElementById("projection-status");
+      const orbit = document.getElementById("orbit");
+      const azimuthControl = document.getElementById("azimuth");
+      const elevationControl = document.getElementById("elevation");
       const NS = "http://www.w3.org/2000/svg";
       const elementColors = { Cr: "#66d9e8", I: "#ffb85c" };
       const titles = { AB: "AB", ABprime: "AB′" };
@@ -266,7 +283,8 @@
         if (mode === "top") return [x, y];
         if (mode === "side") return [x, z];
         // Rotate about z and then tilt about the screen horizontal axis.
-        const azimuth = Math.PI / 6, elevation = Math.PI / 7;
+        const azimuth = azimuthControl.valueAsNumber * Math.PI / 180;
+        const elevation = elevationControl.valueAsNumber * Math.PI / 180;
         const horizontal = Math.cos(azimuth) * x - Math.sin(azimuth) * y;
         const depth = Math.sin(azimuth) * x + Math.cos(azimuth) * y;
         return [horizontal, Math.cos(elevation) * z + Math.sin(elevation) * depth];
@@ -368,6 +386,12 @@
         const geometry = data.geometry;
         const variants = geometry.anchors;
         const mode = selector.value;
+        orbit.hidden = mode !== "oblique";
+        for (const control of [azimuthControl, elevationControl]) {
+          const angle = control.value + "°";
+          document.getElementById(control.id + "-value").value = angle;
+          control.setAttribute("aria-valuetext", angle);
+        }
         target.replaceChildren();
         if (!Array.isArray(variants) || variants.length !== 2 || variants.some(item => !Array.isArray(item.atoms) || item.atoms.length !== 16)) {
           target.appendChild(node("p", "error", "Geometry manifest unavailable or incomplete: expected two variants with 16 atoms each."));
@@ -437,6 +461,15 @@
         selector.addEventListener("change", () => {
           renderVariants(data);
           projectionStatus.textContent = selector.selectedOptions[0].textContent + " applied to both variants.";
+        });
+        for (const control of [azimuthControl, elevationControl]) {
+          control.addEventListener("input", () => renderVariants(data));
+        }
+        document.getElementById("reset-camera").addEventListener("click", () => {
+          azimuthControl.value = 30;
+          elevationControl.value = 26;
+          renderVariants(data);
+          projectionStatus.textContent = "Camera reset for both variants.";
         });
       } catch (error) {
         target.replaceChildren(node("p", "error", "Preview data is missing or invalid. Replace the materials data marker with the generated geometry manifest."));
