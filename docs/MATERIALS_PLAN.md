@@ -1,5 +1,7 @@
 # Finding material configurations with unusual behaviour
 
+For the comparison of the two preparation rounds, their evidence and the next open gate, see the [CrI3 research handoff](CRI3_HANDOFF.md).
+
 ## Research direction
 
 Use the BABE atlas to look for configurations where composition, structure and conditions together produce behaviour that a simple reference rule misses. A configuration is a specified material in a specified state. Record composition, atomic arrangement, dimensionality, environment and measurement or calculation protocol. Multiple states of one composition are distinct atlas entries.
