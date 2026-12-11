@@ -41,6 +41,16 @@
       "reviewer": "method-review"
     },
     {
+      "id": "numerical-ladder",
+      "title": "Exercise frozen ladder replay and sign abstention on synthetic pairs",
+      "kind": "work",
+      "requires": [
+        "pair-validator"
+      ],
+      "owner": "orchestrator",
+      "reviewer": "method-review"
+    },
+    {
       "id": "commission",
       "title": "Collect a matched CrI3 SCF pair on the approved version",
       "kind": "work",
@@ -56,7 +66,8 @@
       "title": "Check the paired sign at tighter numerical settings",
       "kind": "work",
       "requires": [
-        "commission"
+        "commission",
+        "numerical-ladder"
       ],
       "owner": "compute",
       "reviewer": "method-review"

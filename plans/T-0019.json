@@ -137,6 +137,12 @@
       "actor": "orchestrator",
       "action": "submit",
       "note": "Prepared browser checks, release self-test, task graphs and the repository handoff. Awaiting independent final check."
+    },
+    {
+      "node": "handoff",
+      "actor": "final-review",
+      "action": "approve",
+      "note": "Independent reviewer confirmed release accounting, identity checks and live updates; pushed commit 218b160 passed the full GitHub CI matrix with the Edge test."
     }
   ]
 }

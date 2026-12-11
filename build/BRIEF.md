@@ -13,7 +13,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Decisions | 7 in force, 0 superseded |
 | Iterations | 14: 14 closed |
 | Sources | 30: 3 fulltext, 21 abstract, 6 extract |
-| Open tasks | 11, of which 3 wait for a decision or for someone outside |
+| Open tasks | 10, of which 3 wait for a decision or for someone outside |
 | Changes, by the way each cut | 2 against, 1 for, 29 neutral |
 
 ## What has been overturned
@@ -72,7 +72,7 @@ None.
 ## Dynamic dependency graphs
 
 - [T-0017](graph-plans/T-0017.html) · CrI3 commissioning and formal pilot · 1 ready, 0 in review, 0 explicitly blocked
-- [T-0019](graph-plans/T-0019.html) · Make the dynamic plan part of every new iteration · 0 ready, 1 in review, 0 explicitly blocked
+- [T-0019](graph-plans/T-0019.html) · Make the dynamic plan part of every new iteration · 0 ready, 0 in review, 0 explicitly blocked
 
 ## What waits for a decision or for someone outside
 
