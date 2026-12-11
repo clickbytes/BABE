@@ -39,3 +39,5 @@ Two failures affected the handoff. On this WSL host, GPU-probe processes could h
 5. Normalize the paired energy difference `E_AFM − E_FM` per Cr, with both energies in the record. Check numerical sensitivity to the specified cutoff, sampling and other convergence controls. A sign within uncertainty is unresolved. Report method sensitivity separately, especially choices of Hubbard projector and U, interlayer spacing, and spin–orbit treatment.
 
 Do not use the setup check as a label for a holdout or as evidence for an atlas heatmap.
+
+The [strict, unscored SCF reader](../analysis/cri3_qe_result.py) is tested on artificial 16-site logs. A separate one-iodine format probe on the pinned QE 7.6 executable confirmed the sequence of the real output markers, including the final site block, tagged F, estimated SCF accuracy, separate E, convergence message and closing footer. This probe was not CrI3 and verifies format only. Full end-to-end parsing and pairing with an eligible CrI3 production log remain a formal pilot gate.
