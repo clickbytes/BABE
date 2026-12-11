@@ -7,6 +7,7 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 ## Needs a decision
 
 - [T-0001](tasks/T-0001.md) · Write the first formulation of the hypothesis and choose the question of the first iteration · needs author · raised in 0.1.0
+- [T-0018](tasks/T-0018.md) · Choose the version branch for a preregistered CrI3 pilot · needs author · raised in 0.14.0
 
 ## Work the project can do unaided
 

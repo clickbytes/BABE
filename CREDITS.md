@@ -6,7 +6,7 @@ This project is in the public domain (CC0 1.0, see [`LICENSE`](LICENSE)). It sta
 
 | Who | What | Where in this repository | Licence |
 |---|---|---|---|
-| Meng Wu, Zhenglu Li, Ting Cao and Steven G. Louie (2019) | Monolayer CrI3 coordinates, supplementary information section L, [doi:10.1038/s41467-019-10325-7](https://doi.org/10.1038/s41467-019-10325-7), converted from the published table to JSON | `data/materials/cri3_monolayer.json` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Meng Wu, Zhenglu Li, Ting Cao and Steven G. Louie (2019) | Monolayer CrI3 coordinates, supplementary information section L, [doi:10.1038/s41467-019-10325-7](https://doi.org/10.1038/s41467-019-10325-7), converted from the published table to JSON and adapted into bilayers for the offline preview | `data/materials/cri3_monolayer.json`, data embedded in `docs/materials-preview.html` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Works this project builds on (cited, not copied)
 

@@ -55,6 +55,8 @@ The [materials research plan](docs/MATERIALS_PLAN.md) extends the same workflow 
 
 For a quick look, open the [two-example HTML preview](docs/atlas-preview.html) from a local checkout. It opens offline with the recorded comparisons already included.
 
+The [materials geometry preview](docs/materials-preview.html) compares two chromium triiodide layer registries offline. It shows the constructed structures and sources, not a magnetic prediction.
+
 [![Chart comparing the evaluated deuterium binding energy with the BABE model](docs/assets/atlas-deuterium.svg)](atlas/README.md)
 
 ## Reproducing the numbers

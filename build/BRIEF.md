@@ -13,7 +13,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Decisions | 7 in force, 0 superseded |
 | Iterations | 14: 14 closed |
 | Sources | 29: 3 fulltext, 21 abstract, 5 extract |
-| Open tasks | 9, of which 2 wait for a decision or for someone outside |
+| Open tasks | 10, of which 3 wait for a decision or for someone outside |
 | Changes, by the way each cut | 2 against, 1 for, 29 neutral |
 
 ## What has been overturned
@@ -73,6 +73,7 @@ None.
 
 - [T-0001](../tasks/T-0001.md) · decide · needs author · Write the first formulation of the hypothesis and choose the question of the first iteration
 - [T-0002](../tasks/T-0002.md) · work · needs access · Import and checksum the historical GENESIS source, checkpoints and reports
+- [T-0018](../tasks/T-0018.md) · decide · needs author · Choose the version branch for a preregistered CrI3 pilot
 
 ## Latest released changes
 

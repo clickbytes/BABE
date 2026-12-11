@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>CrI₃ bilayer structures · BABE materials preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a1018;
+      --panel: #111b27;
+      --panel-raised: #152231;
+      --line: #2b3b4e;
+      --muted: #9eafc2;
+      --text: #edf4fb;
+      --cyan: #66d9e8;
+      --amber: #ffb85c;
+      --green: #84d9b2;
+      --warning: #f2c879;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 68% -12%, rgba(68, 128, 172, .17), transparent 42rem),
+        linear-gradient(160deg, #0b121c, var(--bg) 62%);
+    }
+    .shell { max-width: 1540px; margin: 0 auto; padding: 28px clamp(18px, 3vw, 46px) 44px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
+    .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #3c6171; border-radius: 9px; color: var(--cyan); font-weight: 800; letter-spacing: 0; }
+    .status { display: inline-flex; align-items: center; gap: 9px; border: 1px solid #3d5a50; color: #b7ebd2; background: rgba(91, 159, 126, .11); border-radius: 999px; padding: 8px 12px; font-size: .78rem; white-space: nowrap; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 11px rgba(132, 217, 178, .6); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 400px); gap: 34px; align-items: end; margin-bottom: 28px; }
+    h1 { margin: 0; max-width: 860px; font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: .98; letter-spacing: -.055em; font-weight: 730; }
+    h1 span { color: var(--cyan); }
+    .lede { color: var(--muted); max-width: 760px; margin: 18px 0 0; line-height: 1.65; font-size: 1rem; }
+    .evidence-box { border: 1px solid #5a4d36; border-radius: var(--radius); padding: 16px 18px; background: linear-gradient(145deg, rgba(86, 66, 35, .24), rgba(17, 27, 39, .85)); }
+    .eyebrow { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; }
+    .evidence-box strong { display: block; color: var(--warning); margin-top: 9px; font-size: 1.02rem; }
+    .evidence-box p { color: #c1bdaf; line-height: 1.5; margin: 7px 0 0; font-size: .86rem; }
+    .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .controls, .content-card, .reference-panel { border: 1px solid var(--line); background: rgba(17, 27, 39, .88); border-radius: var(--radius); box-shadow: 0 16px 44px rgba(0, 0, 0, .18); }
+    .controls { padding: 20px; position: sticky; top: 16px; }
+    h2, h3, p { margin-top: 0; }
+    .controls h2 { font-size: 1rem; margin-bottom: 7px; }
+    .controls > p { font-size: .84rem; line-height: 1.5; color: var(--muted); margin-bottom: 18px; }
+    label { display: block; font-size: .78rem; color: #c9d6e4; margin-bottom: 8px; font-weight: 650; }
+    select { width: 100%; padding: 12px 40px 12px 12px; border-radius: 10px; border: 1px solid #4d6278; color: var(--text); background: #0e1722; font: inherit; outline: none; }
+    select:focus-visible { outline: 3px solid rgba(102, 217, 232, .55); outline-offset: 2px; border-color: var(--cyan); }
+    .legend { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 17px; display: grid; gap: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 10px; color: #c5d0dc; font-size: .81rem; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+    .dot.cr { background: var(--cyan); border: 2px solid #e8fbff; }
+    .dot.i { background: var(--amber); border: 2px solid #fff0d9; }
+    .layer-sample { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #dce8f4; display: inline-block; flex: 0 0 auto; }
+    .layer-sample.upper { border-style: dashed; }
+    .control-note { border-left: 2px solid #4c7887; padding-left: 11px; color: var(--muted); font-size: .76rem; line-height: 1.5; margin: 18px 0 0; }
+    .main { min-width: 0; display: grid; gap: 18px; }
+    .content-card { padding: 19px 21px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
+    .section-head h2 { font-size: 1.12rem; margin: 0; }
+    .section-head p { color: var(--muted); font-size: .79rem; margin: 5px 0 0; }
+    .small-tag { border: 1px solid #34495c; color: #acc2d6; border-radius: 999px; padding: 6px 9px; font-size: .7rem; white-space: nowrap; }
+    #variants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .variant { border: 1px solid #324254; background: linear-gradient(160deg, #142131, #101923); border-radius: 15px; padding: 15px 15px 13px; min-width: 0; }
+    .variant-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .variant h3 { margin: 0; font-size: 1.1rem; letter-spacing: -.02em; }
+    .variant .motif { margin: 4px 0 0; color: var(--muted); font-size: .79rem; }
+    .atoms-count { color: #b8c6d5; border: 1px solid #394d60; border-radius: 999px; padding: 5px 8px; font-size: .69rem; white-space: nowrap; }
+    .plot-wrap { margin-top: 14px; border-radius: 11px; overflow: hidden; background: radial-gradient(ellipse at center, #101a26, #0a1119); border: 1px solid #243545; }
+    .plot { width: 100%; display: block; height: auto; min-height: 230px; }
+    .plot .cell { fill: rgba(104, 151, 181, .035); stroke: #42586c; stroke-width: 1; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+    .plot .atom { vector-effect: non-scaling-stroke; }
+    .plot .atom.lower { stroke: #f1f7fd; stroke-width: 1.4; }
+    .plot .atom.upper { stroke: #f1f7fd; stroke-width: 1.7; stroke-dasharray: 2.6 2.2; }
+    .plot .axis { stroke: #6b8195; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .plot .axis-label { fill: #9bacbe; font: 10px ui-sans-serif, system-ui, sans-serif; }
+    .plot-caption { color: #9eafc2; font-size: .73rem; line-height: 1.45; margin: 9px 2px 0; min-height: 2.1em; }
+    .variant .metric { border-top: 1px solid #2c3b4b; padding-top: 11px; margin-top: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #b7c5d3; font-size: .76rem; }
+    .metric strong { color: var(--text); font-weight: 620; }
+    .summary-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(250px, .8fr); gap: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; text-align: left; font-size: .79rem; }
+    th { color: #91a4b8; font-size: .69rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 650; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #263645; }
+    td { color: #d3deea; }
+    td code { color: var(--cyan); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; }
+    .scope-note { border-radius: 12px; background: #0d1721; border: 1px solid #2a3a4b; padding: 14px; color: var(--muted); font-size: .79rem; line-height: 1.5; }
+    .scope-note strong { color: #d5e0eb; display: block; margin-bottom: 7px; }
+    .missing { border: 1px dashed #665a41; border-radius: 12px; background: rgba(106, 83, 39, .09); color: #e6d5b3; padding: 13px 15px; line-height: 1.5; font-size: .82rem; }
+    .missing b { color: var(--warning); }
+    .reference-panel { padding: 20px 21px; }
+    .reference-panel h2 { font-size: 1.05rem; margin-bottom: 13px; }
+    #references { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .reference { border: 1px solid #2b3b4c; border-radius: 12px; padding: 13px 14px; background: #101923; }
+    .reference a { color: #bfeef5; text-decoration-color: #52717c; text-underline-offset: 3px; font-size: .83rem; font-weight: 650; }
+    .reference a:hover { color: #fff; text-decoration-color: var(--cyan); }
+    .reference p { color: var(--muted); font-size: .76rem; line-height: 1.45; margin: 7px 0 0; }
+    .footer-note { color: #728397; text-align: center; font-size: .73rem; margin: 22px 0 0; }
+    .error { color: #ffd1c9; border: 1px solid #7d4942; background: #261614; border-radius: 10px; padding: 12px; }
+    @media (max-width: 1000px) {
+      .hero { grid-template-columns: 1fr; gap: 20px; align-items: start; }
+      .evidence-box { max-width: 620px; }
+      .layout { grid-template-columns: 1fr; }
+      .controls { position: static; display: grid; grid-template-columns: minmax(180px, .8fr) minmax(240px, 1fr); gap: 18px 24px; align-items: start; }
+      .controls > p { grid-column: 1; }
+      .controls .selector { grid-column: 1; grid-row: 2; }
+      .legend { grid-column: 2; grid-row: 1 / span 2; border-top: 0; border-left: 1px solid var(--line); margin: 0; padding: 2px 0 0 20px; }
+      .control-note { grid-column: 1 / -1; margin: 0; }
+    }
+    @media (max-width: 700px) {
+      .shell { padding: 20px 14px 32px; }
+      .topline { margin-bottom: 22px; }
+      .hero { margin-bottom: 22px; }
+      #variants, #references, .summary-grid { grid-template-columns: 1fr; }
+      .controls { display: block; }
+      .controls .selector { margin-top: 16px; }
+      .legend { border-top: 1px solid var(--line); border-left: 0; margin-top: 18px; padding: 16px 0 0; }
+      .control-note { margin-top: 16px; }
+      .content-card, .reference-panel { padding: 16px 14px; }
+      .section-head { align-items: start; }
+      .small-tag { white-space: normal; text-align: center; }
+      .status { font-size: .68rem; padding: 7px 9px; }
+      .brand { font-size: .72rem; }
+      .variant { padding: 13px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .variant, .content-card, .reference { transition: border-color .2s ease, transform .2s ease; }
+      .variant:hover, .reference:hover { border-color: #547086; transform: translateY(-1px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">B</span> BABE · Materials preview</div>
+      <div class="status">Geometry only · Offline view</div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">First benchmark · layered magnet</p>
+        <h1 id="page-title">Two registries.<br><span>One bilayer CrI₃.</span></h1>
+        <p class="lede">A structural comparison of two literature-motivated bilayer registries built from the same monolayer coordinates. The preview shows atoms and geometry only; it does not calculate or predict magnetic behavior.</p>
+      </div>
+      <aside class="evidence-box" aria-label="Evidence status">
+        <span class="eyebrow">Evidence status</span>
+        <strong>Missing calculated evidence, not zero</strong>
+        <p>No BABE energy comparison is available in this preview. Literature references motivate the structures, while their measurements and calculations remain distinct evidence.</p>
+      </aside>
+    </section>
+
+    <div class="layout">
+      <aside class="controls" aria-labelledby="view-heading">
+        <div>
+          <span class="eyebrow">View controls</span>
+          <h2 id="view-heading">Inspect the same pair</h2>
+          <p>Choose an orthographic projection. Both registry cards update together and keep a shared scale for direct visual comparison.</p>
+        </div>
+        <div class="selector">
+          <label for="projection">Projection</label>
+          <select id="projection" name="projection">
+            <option value="top">Top view · in-plane</option>
+            <option value="side">Side view · a₁ vs z</option>
+            <option value="oblique">Oblique orthographic</option>
+          </select>
+        </div>
+        <div class="legend" aria-label="Atom and layer legend">
+          <div class="legend-item"><span class="dot cr" aria-hidden="true"></span> Chromium (Cr)</div>
+          <div class="legend-item"><span class="dot i" aria-hidden="true"></span> Iodine (I)</div>
+          <div class="legend-item"><span class="layer-sample" aria-hidden="true"></span> Lower layer · solid outline</div>
+          <div class="legend-item"><span class="layer-sample upper" aria-hidden="true"></span> Upper layer · dashed outline</div>
+        </div>
+        <p class="control-note">Top view can place atoms exactly on top of one another. Side and oblique projections also collapse one or more dimensions, so projected overlap does not mean atoms share a 3D position.</p>
+      </aside>
+
+      <div class="main">
+        <section class="content-card" aria-labelledby="variants-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="variants-heading">Registry structures</h2>
+              <p>Rigidly stacked monolayers · identical atom count and cell convention</p>
+            </div>
+            <span class="small-tag">16 atoms per bilayer</span>
+          </div>
+          <p id="projection-status" class="control-note" role="status"></p>
+          <div id="variants" aria-busy="true">
+            <p class="eyebrow">Loading embedded geometry…</p>
+          </div>
+        </section>
+
+        <section class="content-card" aria-labelledby="construction-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="construction-heading">Construction settings</h2>
+              <p>Spacing and vacuum are chosen setup-test inputs, not measured or relaxed bilayer dimensions.</p>
+            </div>
+            <span class="small-tag">Source monolayer coordinates</span>
+          </div>
+          <div class="summary-grid">
+            <div class="table-wrap">
+              <table>
+                <caption class="eyebrow" style="text-align:left; padding:0 12px 8px">Shared cell and registry shifts</caption>
+                <thead><tr><th scope="col">Registry</th><th scope="col">Motif</th><th scope="col">Upper-layer shift</th><th scope="col">Cr-plane spacing</th></tr></thead>
+                <tbody id="geometry-table"></tbody>
+              </table>
+            </div>
+            <div class="scope-note">
+              <strong>How to read these drawings</strong>
+              Both structures use the same source monolayer, lattice vectors, vertical coordinates, spacing and vacuum. The upper layer is translated in-plane. The Wang construction frame is shown here. Sivadas et al. use a separate reference frame that is not mixed into these coordinates.
+            </div>
+          </div>
+        </section>
+
+        <div class="missing" role="note"><b>Calculated evidence is missing.</b> This geometry preview contains no total energies, sign labels, magnetic forecasts or heatmap. Missing values are not interpreted as zero.</div>
+
+        <section class="reference-panel" aria-labelledby="references-heading">
+          <h2 id="references-heading">Reference trail</h2>
+          <div id="references"></div>
+        </section>
+      </div>
+    </div>
+    <p class="footer-note">Monolayer coordinates by Meng Wu, Zhenglu Li, Ting Cao and Steven G. Louie, adapted into bilayer inputs under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The page loads no external data or libraries.</p>
+  </main>
+
+  <script type="application/json" id="materials-data">__BABE_MATERIALS_DATA__</script>
+  <script>
+    (() => {
+      "use strict";
+      const target = document.getElementById("variants");
+      const tableBody = document.getElementById("geometry-table");
+      const refsTarget = document.getElementById("references");
+      const selector = document.getElementById("projection");
+      const projectionStatus = document.getElementById("projection-status");
+      const NS = "http://www.w3.org/2000/svg";
+      const elementColors = { Cr: "#66d9e8", I: "#ffb85c" };
+      const titles = { AB: "AB", ABprime: "AB′" };
+      const descriptions = {
+        top: "Top view projected onto the in-plane cell. Periodically equivalent atoms are wrapped into one cell for display.",
+        side: "Side view along Cartesian y, with x horizontal and z vertical. Periodically equivalent in-plane positions are wrapped for display.",
+        oblique: "Oblique orthographic projection of the in-plane coordinates and layer height. Periodically equivalent positions are wrapped for display."
+      };
+
+      function node(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+      function svgNode(tag, attrs = {}) {
+        const element = document.createElementNS(NS, tag);
+        for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, String(value));
+        return element;
+      }
+      function moduloOne(value) {
+        const wrapped = value - Math.floor(value);
+        return Math.abs(wrapped - 1) < 1e-10 ? 0 : wrapped;
+      }
+      function project(x, y, z, mode) {
+        if (mode === "top") return [x, y];
+        if (mode === "side") return [x, z];
+        // Rotate about z and then tilt about the screen horizontal axis.
+        const azimuth = Math.PI / 6, elevation = Math.PI / 7;
+        const horizontal = Math.cos(azimuth) * x - Math.sin(azimuth) * y;
+        const depth = Math.sin(azimuth) * x + Math.cos(azimuth) * y;
+        return [horizontal, Math.cos(elevation) * z + Math.sin(elevation) * depth];
+      }
+      function convexHull(points) {
+        const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        const half = sequence => {
+          const result = [];
+          for (const point of sequence) {
+            while (result.length >= 2 && cross(result.at(-2), result.at(-1), point) <= 0) result.pop();
+            result.push(point);
+          }
+          return result.slice(0, -1);
+        };
+        return [...half(sorted), ...half(sorted.reverse())];
+      }
+      function cardPoints(variant, mode, geometry) {
+        const a1 = geometry.common_cell_angstrom[0];
+        const a2 = geometry.common_cell_angstrom[1];
+        const atoms = variant.atoms.map(atom => {
+          const x = moduloOne(atom.fractional[0]);
+          const y = moduloOne(atom.fractional[1]);
+          const z = atom.cartesian_angstrom[2];
+          const cartX = x * a1[0] + y * a2[0];
+          const cartY = x * a1[1] + y * a2[1];
+          const point = project(cartX, cartY, z, mode);
+          return { ...atom, point, wrappedFractional: [x, y] };
+        });
+        const heights = mode === "top" ? [0] : [0, geometry.common_cell_angstrom[2][2]];
+        const corners = convexHull(heights.flatMap(z =>
+          [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) =>
+            project(u * a1[0] + v * a2[0], u * a1[1] + v * a2[1], z, mode))));
+        return { atoms, corners };
+      }
+      function renderSvg(variant, allVariants, mode, geometry) {
+        const width = 480;
+        const height = 280;
+        const pad = 32;
+        const projected = allVariants.map(item => cardPoints(item, mode, geometry));
+        const allCoords = projected.flatMap(item => [...item.atoms.map(atom => atom.point), ...item.corners]);
+        const xs = allCoords.map(point => point[0]);
+        const ys = allCoords.map(point => point[1]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const spanX = Math.max(maxX - minX, 1e-6);
+        const spanY = Math.max(maxY - minY, 1e-6);
+        const scale = Math.min((width - 2 * pad) / spanX, (height - 2 * pad) / spanY);
+        const offsetX = (width - spanX * scale) / 2;
+        const offsetY = (height - spanY * scale) / 2;
+        const screen = ([x, y]) => [offsetX + (x - minX) * scale, height - offsetY - (y - minY) * scale];
+        const geometryForVariant = cardPoints(variant, mode, geometry);
+        const svg = svgNode("svg", {
+          class: "plot", viewBox: `0 0 ${width} ${height}`, role: "img",
+          "aria-labelledby": `svg-title-${variant.id} svg-desc-${variant.id}`,
+          focusable: "false"
+        });
+        const title = svgNode("title", { id: `svg-title-${variant.id}` });
+        title.textContent = `${titles[variant.id] || variant.id} bilayer CrI₃, ${mode} projection`;
+        const desc = svgNode("desc", { id: `svg-desc-${variant.id}` });
+        desc.textContent = `${descriptions[mode]} ${variant.atoms.length} atom markers, with element color and layer outline style.`;
+        svg.append(title, desc);
+        const cellPoints = geometryForVariant.corners.map(screen);
+        const polygon = svgNode("polygon", { class: "cell", points: cellPoints.map(point => point.join(",")).join(" ") });
+        svg.appendChild(polygon);
+        if (mode !== "top") {
+          const axisX = mode === "side" ? 28 : width - 18;
+          const axisY1 = height - 23;
+          const axisY2 = 20;
+          svg.appendChild(svgNode("line", { class: "axis", x1: axisX, y1: axisY1, x2: axisX, y2: axisY2 }));
+          const label = svgNode("text", { class: "axis-label", x: axisX - 4, y: 15, "text-anchor": "end" });
+          label.textContent = "z";
+          svg.appendChild(label);
+        }
+        for (const atom of geometryForVariant.atoms) {
+          const [cx, cy] = screen(atom.point);
+          const circle = svgNode("circle", {
+            class: `atom ${atom.layer}`,
+            cx, cy,
+            r: atom.element === "Cr" ? 7.2 : 5.3,
+            fill: elementColors[atom.element],
+            "fill-opacity": atom.layer === "lower" ? 0.94 : 0.68,
+            "data-element": atom.element,
+            "data-layer": atom.layer
+          });
+          const atomTitle = svgNode("title");
+          atomTitle.textContent = `${atom.element} · ${atom.layer} layer · atom ${atom.layer_index === 0 ? "lower" : "upper"}`;
+          circle.appendChild(atomTitle);
+          svg.appendChild(circle);
+        }
+        return svg;
+      }
+      function displayShift(variant) {
+        const provenance = variant.provenance || {};
+        const shift = provenance.registry_shift_fractional || [];
+        return shift.length === 2 ? `(${shift[0]}, ${shift[1]})` : "Not supplied";
+      }
+      function renderVariants(data) {
+        const geometry = data.geometry;
+        const variants = geometry.anchors;
+        const mode = selector.value;
+        target.replaceChildren();
+        if (!Array.isArray(variants) || variants.length !== 2 || variants.some(item => !Array.isArray(item.atoms) || item.atoms.length !== 16)) {
+          target.appendChild(node("p", "error", "Geometry manifest unavailable or incomplete: expected two variants with 16 atoms each."));
+          target.setAttribute("aria-busy", "false");
+          return;
+        }
+        for (const variant of variants) {
+          const card = node("article", "variant");
+          card.setAttribute("aria-labelledby", `variant-heading-${variant.id}`);
+          const head = node("div", "variant-top");
+          const titleBox = document.createElement("div");
+          const heading = node("h3", "", titles[variant.id] || variant.id);
+          heading.id = `variant-heading-${variant.id}`;
+          titleBox.append(heading, node("p", "motif", variant.motif || "bilayer registry"));
+          head.append(titleBox, node("span", "atoms-count", `${variant.atoms.length} atom points`));
+          card.appendChild(head);
+          const plotWrap = node("div", "plot-wrap");
+          plotWrap.appendChild(renderSvg(variant, variants, mode, geometry));
+          card.appendChild(plotWrap);
+          card.appendChild(node("p", "plot-caption", descriptions[mode]));
+          const metrics = node("div", "metric");
+          metrics.append(node("span", "", "Registry shift · upper layer"), node("strong", "", displayShift(variant)));
+          card.appendChild(metrics);
+          target.appendChild(card);
+        }
+        target.setAttribute("aria-busy", "false");
+      }
+      function renderTable(data) {
+        const geometry = data.geometry;
+        tableBody.replaceChildren();
+        const spacing = geometry.spacing_angstrom;
+        for (const variant of geometry.anchors) {
+          const row = document.createElement("tr");
+          const values = [titles[variant.id] || variant.id, variant.motif || "—", displayShift(variant), `${spacing} Å`];
+          values.forEach((value, index) => {
+            const cell = document.createElement("td");
+            if (index === 2) cell.appendChild(node("code", "", value));
+            else cell.textContent = value;
+            row.appendChild(cell);
+          });
+          tableBody.appendChild(row);
+        }
+        const caption = document.querySelector("table caption");
+        caption.textContent = `Shared cell · ${geometry.vacuum_angstrom} Å periodic z vacuum`;
+      }
+      function renderReferences(data) {
+        refsTarget.replaceChildren();
+        for (const reference of data.references) {
+          const article = node("article", "reference");
+          const link = node("a", "", reference.title);
+          link.href = reference.url;
+          link.rel = "noreferrer";
+          const scope = node("p", "", reference.scope);
+          article.append(link, scope);
+          refsTarget.appendChild(article);
+        }
+      }
+      try {
+        const raw = document.getElementById("materials-data").textContent.trim();
+        const data = JSON.parse(raw);
+        if (data.schema !== "babe-cri3-preview/1" || !data.geometry || !Array.isArray(data.references)) {
+          throw new Error("Embedded materials data has an unexpected schema.");
+        }
+        renderReferences(data);
+        renderTable(data);
+        renderVariants(data);
+        selector.addEventListener("change", () => {
+          renderVariants(data);
+          projectionStatus.textContent = selector.selectedOptions[0].textContent + " applied to both variants.";
+        });
+      } catch (error) {
+        target.replaceChildren(node("p", "error", "Preview data is missing or invalid. Replace the materials data marker with the generated geometry manifest."));
+        target.setAttribute("aria-busy", "false");
+        console.error(error);
+      }
+    })();
+  </script>
+</body>
+</html>

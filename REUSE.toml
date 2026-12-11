@@ -14,6 +14,12 @@ precedence = "override"
 SPDX-FileCopyrightText = "2019 Meng Wu, Zhenglu Li, Ting Cao and Steven G. Louie"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+[[annotations]]
+path = "docs/materials-preview.html"
+precedence = "override"
+SPDX-FileCopyrightText = ["NOASSERTION", "2019 Meng Wu, Zhenglu Li, Ting Cao and Steven G. Louie (embedded structural data)"]
+SPDX-License-Identifier = "CC0-1.0 AND CC-BY-4.0"
+
 # [[annotations]]
 # path = "data/example/**"
 # precedence = "override"
