@@ -1,0 +1,55 @@
+{
+  "schema": "babe-cri3-anchors/1",
+  "material": "CrI3",
+  "layer_count": 2,
+  "anchor_context": {
+    "evidence": "literature-calculation",
+    "source": "S-0024",
+    "locator": "Figure 2 and its discussion",
+    "source_energy": "E_FM-E_AFM",
+    "babe_energy": "E_AFM-E_FM",
+    "author_hubbard_u_ev": 3
+  },
+  "anchors": [
+    {
+      "id": "AB",
+      "motif": "rhombohedral-like",
+      "preference": "parallel",
+      "babe_sign": 1,
+      "sensitivity": "resolved-in-source",
+      "geometry_ready": false,
+      "registries": [
+        {
+          "source": "S-0026",
+          "frame": "upper-from-unshifted",
+          "shift": ["2/3", "1/3"]
+        },
+        {
+          "source": "S-0024",
+          "frame": "bottom-from-AB",
+          "shift": ["0", "0"]
+        }
+      ]
+    },
+    {
+      "id": "ABprime",
+      "motif": "monoclinic-like",
+      "preference": "antiparallel",
+      "babe_sign": -1,
+      "sensitivity": "changes-with-U-in-source",
+      "geometry_ready": false,
+      "registries": [
+        {
+          "source": "S-0026",
+          "frame": "upper-from-unshifted",
+          "shift": ["1/3", "0"]
+        },
+        {
+          "source": "S-0024",
+          "frame": "bottom-from-AB",
+          "shift": ["1/3", "0"]
+        }
+      ]
+    }
+  ]
+}
