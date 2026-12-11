@@ -46,6 +46,11 @@ One table row per calculation, with these columns: the claim, the script, its in
 The first calculation takes no seed and no random number, so it needs no seed value. It works backwards from the measured mass to the seed required, which is why it cannot be tuned to a wanted answer.
 
 
+## Materials benchmark inputs
+
+- `python analysis/cri3_replay.py` validates the curated CrI3 labels and registry crosswalk for the literature replay. It does not compute a magnetic observable.
+- `python analysis/cri3_geometry.py --spacing 6.8 --vacuum 15` builds deterministic 16-atom geometries from [S-0028](../sources/S-0028.md) coordinates and [S-0026](../sources/S-0026.md) translations. The spacing and vacuum are smoke-test inputs. The geometry tests verify periodic unwrapping, composition, vertical separation and registry. See the [materials plan](../docs/MATERIALS_PLAN.md).
+
 ## Simulations
 
 A simulation lives in `simulations/<model>/` with a README that states the question it answers, its parameters, the command and the check. Report what the model shows and how sensitive that is to its parameters separately from empirical support: a simulation changes the status of no observation.
