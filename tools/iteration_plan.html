@@ -346,7 +346,8 @@
       }
       function prepareHeader() {
         document.title = `${data.title || data.name} · Iteration plan`;
-        document.getElementById("plan-record-label").textContent = data.record ? `Iteration · ${data.record}` : "Iteration plan";
+        const recordType = data.record?.startsWith("T-") ? "Task" : "Iteration";
+        document.getElementById("plan-record-label").textContent = data.record ? `${recordType} · ${data.record}` : "Iteration plan";
         document.getElementById("page-title").textContent = data.title || data.name;
         document.getElementById("plan-subtitle").textContent = data.name;
         document.getElementById("record-id").textContent = safeText(data.record);

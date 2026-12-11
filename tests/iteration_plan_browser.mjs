@@ -81,6 +81,8 @@ function harness(check) {
 
 const mainCheck = `
   const model = JSON.parse(document.querySelector('#plan-data').textContent);
+  const recordType = model.record.startsWith('T-') ? 'Task' : 'Iteration';
+  if (!document.querySelector('#plan-record-label').textContent.startsWith(recordType)) throw Error('Wrong source record type');
   const node = model.nodes.find(n => n.requires.length);
   const buttons = document.querySelectorAll('.node-button');
   if (buttons.length !== model.nodes.length) throw Error('Node count differs from replay');
