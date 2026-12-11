@@ -1,18 +1,34 @@
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 
 const browser = process.env.BABE_CHROMIUM || (process.platform === 'win32'
   ? join(process.env['ProgramFiles(x86)'] || 'C:/Program Files (x86)', 'Microsoft/Edge/Application/msedge.exe')
   : 'chromium');
 const source = readFileSync(process.argv[2] || 'build/graph-plans/T-0017.html', 'utf8');
-const marker = /(<script type="application\/json" id="plan-data">)([^]*?)(<\/script>)/;
-const data = JSON.parse(source.match(marker)[2]);
+const python = process.env.BABE_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+const run = promisify(execFile);
 const tempRoot = realpathSync(tmpdir());
 const temp = mkdtempSync(join(tempRoot, 'babe-plan-ui-'));
+let safeToRemove = true;
+
+async function waitClosed(closed, label) {
+  let deadline;
+  try {
+    await Promise.race([closed, new Promise((_, reject) => {
+      deadline = setTimeout(() => {
+        safeToRemove = false;
+        reject(Error(label + ' did not close; retained test directory ' + temp));
+      }, 5000);
+    })]);
+  } finally {
+    clearTimeout(deadline);
+  }
+}
 
 function chrome(url, label, width, budget) {
   return new Promise((resolve, reject) => {
@@ -22,16 +38,25 @@ function chrome(url, label, width, budget) {
       `--user-data-dir=${join(temp, label)}`, `--virtual-time-budget=${budget}`, url,
     ], { windowsHide: true });
     let output = '', failures = '';
+    let timedOut = false;
+    let killDeadline;
     const deadline = setTimeout(() => {
+      timedOut = true;
       process.kill();
-      reject(Error('Browser timed out: '+label));
+      killDeadline = setTimeout(() => {
+        safeToRemove = false;
+        reject(Error('Browser did not close; retained test directory ' + temp));
+      }, 5000);
     }, 25000);
     process.stdout.on('data', chunk => { output += chunk; });
     process.stderr.on('data', chunk => { failures += chunk; });
     process.on('error', error => { clearTimeout(deadline); reject(error); });
     process.on('close', code => {
       clearTimeout(deadline);
-      if (code !== 0 || !output.includes('data-plan-smoke="pass"')) {
+      clearTimeout(killDeadline);
+      if (timedOut) {
+        reject(Error('Browser timed out: '+label));
+      } else if (code !== 0 || !output.includes('data-plan-smoke="pass"')) {
         reject(Error(label + ': ' + (output.match(/data-plan-error="[^"]+"/)?.[0] || failures)));
       } else {
         console.log('Iteration graph browser check passed: '+label);
@@ -76,9 +101,8 @@ const mainCheck = `
   report(window.__offlineFetch ? 'Offline page called fetch' : null);
 `;
 
-const liveNode = data.nodes.find(n => n.requires.length);
 const liveCheck = `
-  const key = ${JSON.stringify(liveNode.id)};
+  const key = 'measure';
   selectNode(key).click();
   const q = document.querySelector('#search');
   q.value = key;
@@ -89,7 +113,7 @@ const liveCheck = `
     if (!selectNode(key).classList.contains('status-review') ||
         Number(document.querySelector('#summary .count-chip.review strong').textContent) !== expected)
       report('Live refresh did not recompute node status and review count');
-    else if (q.value !== key || selectNode(key).getAttribute('aria-pressed') !== 'true') report('Live refresh lost focus context');
+    else if (q.value !== key || selectNode(key).getAttribute('aria-pressed') !== 'true') report('Live refresh lost filter or selection');
     else report(null);
     observer.disconnect();
   };
@@ -107,31 +131,71 @@ try {
   await chrome(pathToFileURL(file).href, 'offline-desktop', 1360, 1000);
   await chrome(pathToFileURL(file).href, 'offline-narrow', 620, 1000);
 
-  const initial = {...structuredClone(data), live: true};
-  initial.nodes.find(n => n.id === liveNode.id).status = 'active';
-  const next = structuredClone(initial);
-  Object.assign(next.nodes.find(n => n.id === liveNode.id), {
-    status: 'review', note: 'New live evidence from the test server',
-  });
-  const live = source.replace(marker, (_, open, _raw, close) =>
-    open + JSON.stringify(initial).replaceAll('<', '\\u003c') + close
-  ).replace('</body>', harness(liveCheck) + '</body>');
-  let polls = 0;
-  const server = createServer((request, response) => {
-    if (request.url === '/') response.writeHead(200, {'Content-Type': 'text/html'}).end(live);
-    else if (request.url === '/state') response.writeHead(200, {'Content-Type': 'application/json'})
-      .end(JSON.stringify(++polls === 1 ? initial : next));
-    else response.writeHead(404).end();
-  });
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  // Proxy only to add the test harness and advance the actual plan after its
+  // first state read. The page and all state are produced by the real CLI.
+  const packet = join(temp, 'T-9998.json');
+  writeFileSync(packet, JSON.stringify({
+    schema: 'babe-iteration-plan/1', name: 'browser-fixture', record: 'T-9998',
+    title: 'Disposable browser fixture',
+    nodes: [{id: 'measure', title: 'Exercise a live transition', kind: 'work', requires: [],
+             owner: 'operator', reviewer: 'reviewer'}],
+    events: [{node: 'measure', actor: 'operator', action: 'start', note: 'Before review'}],
+  }));
+  const tool = 'tools/iteration_plan.py';
+  const backend = spawn(python, [tool, packet, 'serve'], {windowsHide: true});
+  const backendClosed = new Promise(resolve => backend.once('close', resolve));
   try {
-    await chrome(`http://127.0.0.1:${server.address().port}/`, 'loopback-refresh', 1360, 7200);
-    if (polls < 2) throw Error('Expected at least two live requests');
+    const url = await new Promise((resolve, reject) => {
+      let output = '';
+      const deadline = setTimeout(() => reject(Error('Python live server did not start')), 8000);
+      backend.stdout.on('data', chunk => {
+        output += chunk;
+        const address = output.match(/^http:\/\/127\.0\.0\.1:\d+\/\r?\n/);
+        if (address) { clearTimeout(deadline); resolve(address[0].trim()); }
+      });
+      backend.on('error', error => { clearTimeout(deadline); reject(error); });
+      backend.on('close', code => { clearTimeout(deadline); reject(Error('Live server exited '+code)); });
+    });
+    const response = await fetch(url);
+    if (!response.ok) throw Error('Python live page could not be loaded');
+    const live = (await response.text()).replace('</body>', harness(liveCheck) + '</body>');
+    let polls = 0, transition;
+    const proxy = createServer(async (request, res) => {
+      try {
+        if (request.url === '/') {
+          res.writeHead(200, {'Content-Type': 'text/html'}).end(live);
+        } else if (request.url === '/state') {
+          if (transition) await transition;
+          const current = await fetch(url + 'state');
+          res.writeHead(current.status, {'Content-Type': 'application/json'}).end(await current.text());
+          if (++polls === 1) {
+            transition = run(python, [tool, packet, 'event', 'measure', 'operator', 'submit',
+                                      'New live evidence from the test server']);
+            // Report the error on the next request without an unhandled rejection.
+            void transition.catch(() => {});
+          }
+        } else res.writeHead(404).end();
+      } catch {
+        if (!res.headersSent) res.writeHead(502);
+        res.end();
+      }
+    });
+    await new Promise(resolve => proxy.listen(0, '127.0.0.1', resolve));
+    try {
+      await chrome(`http://127.0.0.1:${proxy.address().port}/`, 'real-loopback-refresh', 1360, 10000);
+      if (polls < 2) throw Error('Expected at least two live requests');
+      await transition;
+    } finally {
+      const proxyClosed = new Promise(resolve => proxy.close(resolve));
+      proxy.closeAllConnections();
+      await waitClosed(proxyClosed, 'Browser test proxy');
+    }
   } finally {
-    server.close();
+    backend.kill();
+    await waitClosed(backendClosed, 'Python live server');
   }
 } finally {
   const resolved = realpathSync(temp);
   if (dirname(resolved) !== tempRoot || !basename(resolved).startsWith('babe-plan-ui-')) throw Error('Unsafe test cleanup');
-  rmSync(resolved, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  if (safeToRemove) rmSync(resolved, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }
