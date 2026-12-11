@@ -49,6 +49,8 @@ Whoever you are, a person or an agent, read this before changing anything. Why e
 
 One iteration takes one question to a decision, lives on one branch `version/0.Y` and ends with one release, `0.Y.Z`.
 
+For each new iteration, maintain its [dynamic dependency graph](docs/ITERATION_GRAPH.md). Put work, review and author decisions on separate gates where they can proceed independently. Append evidence and real review outcomes as work changes state. The graph does not replace the prediction commit or give authority to make an author decision.
+
 1. Open it from `main`: `python tools/release.py --open 0.Y --question Q-NNNN`. It makes the branch, sets the version to `0.Y.0` and makes the iteration record. Write the **prediction before the result**, with what each outcome would mean, and commit it on its own.
 2. Do the work on the branch, or on `research/<topic>` branches that enter it. Record the method: entities, inputs with version or checksum, the command, the seed.
 3. Close it: fill *Result*, *Decision* and *What it opens*; record the claims; set the question's status; add the changelog entry with the way it cut. Recommend one next question and say why it has priority.

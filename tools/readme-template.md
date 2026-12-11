@@ -57,6 +57,8 @@ For a quick look, open the [two-example HTML preview](docs/atlas-preview.html) f
 
 The [materials geometry preview](docs/materials-preview.html) compares two chromium triiodide layer registries offline. It shows the constructed structures and sources, not a magnetic prediction.
 
+The [dynamic iteration plans](docs/ITERATION_GRAPH.md) show dependencies, independent review and author decisions from the tracked plan history.
+
 [![Chart comparing the evaluated deuterium binding energy with the BABE model](docs/assets/atlas-deuterium.svg)](atlas/README.md)
 
 ## Reproducing the numbers

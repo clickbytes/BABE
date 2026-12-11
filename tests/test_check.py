@@ -176,6 +176,7 @@ CASES = {
     "branch": (released, "pyproject.toml", {"RESEARCH_BRANCH": "version/0.98"}),
     "readme": (lambda r: write(r, "tools/readme-template.md", read(r, "tools/readme-template.md") + "\nIt has 37 claims.\n"),
                "tools/readme-template.md"),
+    "iteration_plans": (lambda r: add(r, "iterations/I-9001.md", ITERATION, "I-9001"), "plans/I-9001.json"),
 }
 
 # Rules inside a check that the table above does not reach, each seen to fail too.

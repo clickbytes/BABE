@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import records as R  # noqa: E402
@@ -97,6 +98,11 @@ def cmd_new(args):
         sys.exit('usage: python research.py new %s "TITLE" [--field value ...]' % "|".join(R.KINDS))
     kind, title, extra = args[0], args[1].replace('"', "'"), args[2:]
     ident = R.next_id(kind)
+    if kind == "iteration":
+        import iteration_plan
+        plan = Path(R.path("plans", ident + ".json"))
+        if plan.exists():
+            sys.exit(f"refusing to overwrite an existing plan: {plan}")
     text = R.read_text(R.path("templates", kind + ".md"))
     values = {"id": ident, "title": title, "version": R.version(), "minor": R.minor_of(R.version()),
               "date": datetime.date.today().isoformat()}
@@ -108,6 +114,8 @@ def cmd_new(args):
         _set_field(rel, extra[i].lstrip("-"), extra[i + 1], kind)
     ledger = R.read_text(R.path(R.LEDGER)) if os.path.isfile(R.path(R.LEDGER)) else ""
     R.write_text(R.path(R.LEDGER), ledger.rstrip("\n") + "\n" + ident + "\n")
+    if kind == "iteration":
+        iteration_plan.write(plan, iteration_plan.initial_iteration(ident, title))
     print("made %s" % rel)
     print("Fill its sections, then run `python build.py`. Until then `python build.py --check` refuses it.")
     return 0

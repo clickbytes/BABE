@@ -1,0 +1,142 @@
+{
+  "schema": "babe-iteration-plan/1",
+  "name": "graph-rollout",
+  "record": "T-0019",
+  "title": "Make the dynamic plan part of every new iteration",
+  "nodes": [
+    {
+      "id": "contract",
+      "title": "Define plan events and readiness rules",
+      "kind": "work",
+      "requires": [],
+      "owner": "orchestrator",
+      "reviewer": "method-review"
+    },
+    {
+      "id": "viewer",
+      "title": "Render and exercise the offline graph",
+      "kind": "work",
+      "requires": [],
+      "owner": "interface",
+      "reviewer": "browser-review"
+    },
+    {
+      "id": "gates",
+      "title": "Require plans at version open and close",
+      "kind": "work",
+      "requires": [
+        "contract"
+      ],
+      "owner": "orchestrator",
+      "reviewer": "method-review"
+    },
+    {
+      "id": "live-example",
+      "title": "Verify the CrI3 plan changes readiness when evidence arrives",
+      "kind": "work",
+      "requires": [
+        "contract",
+        "viewer"
+      ],
+      "owner": "orchestrator",
+      "reviewer": "method-review"
+    },
+    {
+      "id": "handoff",
+      "title": "Verify and publish the reviewed workflow",
+      "kind": "work",
+      "requires": [
+        "gates",
+        "live-example"
+      ],
+      "owner": "orchestrator",
+      "reviewer": "final-review"
+    }
+  ],
+  "events": [
+    {
+      "node": "contract",
+      "actor": "orchestrator",
+      "action": "start",
+      "note": "The project brief shows no formal iteration open; build the workflow on the research branch."
+    },
+    {
+      "node": "viewer",
+      "actor": "interface",
+      "action": "start",
+      "note": "Offline HTML packet assigned with the graph payload contract."
+    },
+    {
+      "node": "contract",
+      "actor": "orchestrator",
+      "action": "submit",
+      "note": "Replay and validator implemented. Unit tests cover rejection, independent review, path-bound live refresh and closure."
+    },
+    {
+      "node": "viewer",
+      "actor": "interface",
+      "action": "submit",
+      "note": "Offline node/edge view, filters and live reconciliation delivered in tools/iteration_plan.html."
+    },
+    {
+      "node": "viewer",
+      "actor": "browser-review",
+      "action": "approve",
+      "note": "Edge independently verified graph, filters and selection at desktop and narrow widths, plus live refresh retaining the selected node."
+    },
+    {
+      "node": "contract",
+      "actor": "method-review",
+      "action": "approve",
+      "note": "Independent review confirmed the replay gates and identified live path identity and release accounting issues, now corrected and retested."
+    },
+    {
+      "node": "gates",
+      "actor": "orchestrator",
+      "action": "start",
+      "note": "Wire the reviewed graph contract into iteration creation, validation and release closure."
+    },
+    {
+      "node": "gates",
+      "actor": "orchestrator",
+      "action": "submit",
+      "note": "New iterations scaffold plans; release self-test checks unfinished closure and a formal graph edit after tagging."
+    },
+    {
+      "node": "gates",
+      "actor": "method-review",
+      "action": "approve",
+      "note": "Applied the release pathspec correction requested in independent review; release self-test passes both refusal cases."
+    },
+    {
+      "node": "live-example",
+      "actor": "orchestrator",
+      "action": "start",
+      "note": "Use the actual CrI3 plan as the reusable offline and loopback example."
+    },
+    {
+      "node": "live-example",
+      "actor": "orchestrator",
+      "action": "submit",
+      "note": "Rendered the generated CrI3 graph and validated live refresh, selection and filters in Edge."
+    },
+    {
+      "node": "live-example",
+      "actor": "method-review",
+      "action": "approve",
+      "note": "Independent review requested a live status change assertion, now verified together with the review count. Python loopback tests also verify record identity and rejects foreign hosts."
+    },
+    {
+      "node": "handoff",
+      "actor": "orchestrator",
+      "action": "start",
+      "note": "Publish the verified graph workflow without opening a formal CrI3 run."
+    },
+    {
+      "node": "handoff",
+      "actor": "orchestrator",
+      "action": "submit",
+      "note": "Prepared browser checks, release self-test, task graphs and the repository handoff. Awaiting independent final check."
+    }
+  ]
+}

@@ -29,13 +29,16 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import records as R  # noqa: E402
 
 # What a reader is given: the formulation, the manuscript and every record that shows in it.
-# Tasks are in no part of the paper, and neither are tools.
-READER = ["HYPOTHESIS.md", "manuscript", "claims", "questions", "decisions", "sources", "iterations"]
+# Task plans and tooling do not take a version number. Formal plans preserve
+# the evidence and approvals included in an iteration's release.
+READER = ["HYPOTHESIS.md", "manuscript", "claims", "questions", "decisions", "sources",
+          "iterations", ":(glob)plans/I-*.json"]
 
 
 def _git(root, *args):
@@ -65,8 +68,8 @@ def decide(root):
     tag = "v" + _version_of(root)
     if tag not in _git(root, "tag", "--list").stdout.split():
         return "release " + tag if _is_released(root) else "refuse"
-    present = [p for p in READER if os.path.exists(os.path.join(root, p))]
-    changed = _git(root, "diff", "--quiet", tag, "HEAD", "--", *present).returncode != 0
+    # Git pathspecs are valid even if empty or deleted in the working tree.
+    changed = _git(root, "diff", "--quiet", tag, "HEAD", "--", *READER).returncode != 0
     return "refuse" if changed else "nothing"
 
 
@@ -157,6 +160,11 @@ def close_version(today=None):
             and r["fields"].get("status") == "closed"]
     if not done:
         sys.exit("no iteration of version %s is closed: close the iteration first" % minor)
+    import iteration_plan
+    plan_errors = iteration_plan.record_errors(R.ROOT, R.load_all())
+    if plan_errors:
+        where, reason = plan_errors[0]
+        sys.exit(f"iteration plan {where}: {reason}")
     today = today or datetime.date.today().isoformat()
     R.write_text(R.path("CHANGELOG.md"),
                  log.replace("## Unreleased", "## Unreleased\n\n## %s (%s)" % (R.version(), today), 1))
@@ -269,6 +277,18 @@ def self_test():
         # The records the cycle needs are written here, so that the test holds in a project whose example is removed.
         R.write_text(os.path.join(copy, "questions", "Q-9001.md"), QUESTION_RECORD)
         R.write_text(os.path.join(copy, "iterations", "I-9001.md"), ITERATION_RECORD)
+        import iteration_plan
+
+        def finish_test_plan(plan):
+            for node in plan["nodes"]:
+                for action, actor in (("start", node["owner"]), ("submit", node["owner"]),
+                                      ("approve", node["reviewer"])):
+                    plan["events"].append({"node": node["id"], "actor": actor,
+                                           "action": action, "note": "Recorded by the release self-test."})
+            return plan
+
+        iteration_plan.write(Path(copy, "plans", "I-9001.json"), finish_test_plan(
+            iteration_plan.initial_iteration("I-9001", "Release self-test")))
         ids = os.path.join(copy, "IDS.txt")
         R.write_text(ids, R.read_text(ids).rstrip("\n") + "\nQ-9001\nI-9001\n")
         # Start from a version in progress, whatever state this repository is in.
@@ -326,6 +346,10 @@ def self_test():
         R.write_text(p, fill(text, ["Result", "Decision"]))
         log = os.path.join(copy, "CHANGELOG.md")
         R.write_text(log, R.read_text(log).replace("## Unreleased", "## Unreleased\n\n- [neutral] A change made by the self-test.", 1))
+        incomplete = rel("--close", **on("version/" + b))
+        assert incomplete.returncode != 0 and "unfinished nodes" in incomplete.stderr
+        plan = Path(copy, "plans", iteration.removesuffix(".md") + ".json")
+        iteration_plan.write(plan, finish_test_plan(iteration_plan.load(plan)))
         assert rel("--close", **on("version/" + b)).returncode == 0, "0.2 was not closed"
         git("add", "-A")
         git("commit", "-q", "-m", "close 0.2")
@@ -342,6 +366,11 @@ def self_test():
         git("add", "-A")
         git("commit", "-q", "-m", "tooling")
         assert rel("--decide", **on("main")).stdout.strip() == "nothing", "tooling took a version number"
+        changed_plan = iteration_plan.load(plan)
+        changed_plan["title"] += " (edited after tagging)"
+        iteration_plan.write(plan, changed_plan)
+        git("commit", "-q", "-am", "change the released formal plan")
+        assert rel("--decide", **on("main")).stdout.strip() == "refuse", "released graph revision escaped the version guard"
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("release: self-test passed")

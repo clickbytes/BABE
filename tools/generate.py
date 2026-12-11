@@ -473,6 +473,17 @@ def brief(k):
                                           R.one_line(i["fields"].get("title", "")), i["fields"].get("question", ""))
                for i in k["iteration"] if i["fields"].get("status") in ("planned", "running")]
     out += running or ["None."]
+    from iteration_plan import plan_paths, read_plan_file
+    plans = []
+    for path in plan_paths(R.ROOT):
+        view = read_plan_file(path)
+        counts = {state: sum(n["status"] == state for n in view["nodes"])
+                  for state in ("ready", "review", "blocked")}
+        plans.append("- [%s](graph-plans/%s.html) · %s · %d ready, %d in review, %d explicitly blocked"
+                     % (view["record"], view["record"], R.one_line(view["title"]),
+                        counts["ready"], counts["review"], counts["blocked"]))
+    if plans:
+        out += ["", "## Dynamic dependency graphs", "", *plans]
     out += ["", "## What waits for a decision or for someone outside", ""]
     waiting = ["- %s · %s · needs %s · %s" % (_link(t, base), t["fields"].get("sort"),
                                              ", ".join(R.aslist(t, "needs")), R.one_line(t["fields"].get("title", "")))
@@ -485,7 +496,8 @@ def brief(k):
 
 def outputs():
     k = _by_kind()
-    return {
+    import iteration_plan
+    result = {
         "README.md": readme(k),
         "VERSIONS.md": versions_index(k),
         "TODO.md": todo(k),
@@ -494,6 +506,10 @@ def outputs():
         "build/paper.md": paper(k),
         "build/BRIEF.md": brief(k),
     }
+    for path in iteration_plan.plan_paths(R.ROOT):
+        view = iteration_plan.read_plan_file(path)
+        result[f"build/graph-plans/{view['record']}.html"] = iteration_plan.render(view)
+    return result
 
 
 def write():

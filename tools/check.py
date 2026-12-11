@@ -394,6 +394,13 @@ def check_generated(s):
                   "and never edit it by hand")
 
 
+def check_iteration_plans(s):
+    """New iterations have valid plans, and closed iterations have no unfinished work."""
+    import iteration_plan
+    for where, message in iteration_plan.record_errors(R.ROOT, s.by_id):
+        s.err("iteration_plans", where, message)
+
+
 CHECKS = [
     ("frontmatter", check_frontmatter),
     ("fields", check_fields),
@@ -409,6 +416,7 @@ CHECKS = [
     ("changelog", check_changelog),
     ("manuscript", check_manuscript),
     ("readme", check_readme),
+    ("iteration_plans", check_iteration_plans),
     ("generated", check_generated),
 ]
 

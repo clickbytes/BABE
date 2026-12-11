@@ -1,0 +1,101 @@
+{
+  "schema": "babe-iteration-plan/1",
+  "name": "cri3-pilot",
+  "record": "T-0017",
+  "title": "CrI3 commissioning and formal pilot",
+  "nodes": [
+    {
+      "id": "branch-choice",
+      "title": "Choose the version branch (T-0018)",
+      "kind": "decision",
+      "requires": [],
+      "owner": "author",
+      "reviewer": null
+    },
+    {
+      "id": "fixtures",
+      "title": "Define paired-run provenance and abstention tests",
+      "kind": "work",
+      "requires": [],
+      "owner": "test-designer",
+      "reviewer": "method-review"
+    },
+    {
+      "id": "pair-validator",
+      "title": "Verify a matched pair and numerical abstention without production data",
+      "kind": "work",
+      "requires": [
+        "fixtures"
+      ],
+      "owner": "compute",
+      "reviewer": "method-review"
+    },
+    {
+      "id": "prediction",
+      "title": "Open the formal iteration and commit its prediction",
+      "kind": "work",
+      "requires": [
+        "branch-choice"
+      ],
+      "owner": "orchestrator",
+      "reviewer": "method-review"
+    },
+    {
+      "id": "commission",
+      "title": "Collect a matched CrI3 SCF pair on the approved version",
+      "kind": "work",
+      "requires": [
+        "prediction",
+        "pair-validator"
+      ],
+      "owner": "compute",
+      "reviewer": "method-review"
+    },
+    {
+      "id": "convergence",
+      "title": "Check the paired sign at tighter numerical settings",
+      "kind": "work",
+      "requires": [
+        "commission"
+      ],
+      "owner": "compute",
+      "reviewer": "method-review"
+    },
+    {
+      "id": "interpret",
+      "title": "Record an eligible result, an unresolved sign, or a failed pair",
+      "kind": "work",
+      "requires": [
+        "convergence"
+      ],
+      "owner": "orchestrator",
+      "reviewer": "method-review"
+    }
+  ],
+  "events": [
+    {
+      "node": "fixtures",
+      "actor": "test-designer",
+      "action": "start",
+      "note": "Read-only design of the next wave: hashes, matched inputs, real final states and a numerical abstention margin."
+    },
+    {
+      "node": "fixtures",
+      "actor": "test-designer",
+      "action": "submit",
+      "note": "Contract proposed using the existing QE parser: verify a pair's input and raw outputs, then test threshold, state-collapse and mismatch cases on synthetic data."
+    },
+    {
+      "node": "fixtures",
+      "actor": "method-review",
+      "action": "approve",
+      "note": "Approved for synthetic contracts only. Check matched provenance, final order and strict near-zero abstention. No production CrI3 data or labels."
+    },
+    {
+      "node": "pair-validator",
+      "actor": "compute",
+      "action": "start",
+      "note": "Implement the independent pair-checking layer and adversarial synthetic tests after review."
+    }
+  ]
+}

@@ -40,6 +40,10 @@ jobs:
       - name: Every test suite
         run: python build.py --test
 
+      - name: Offline and live iteration graph in Edge
+        if: matrix.os == 'windows-latest' && matrix.python == '3.13'
+        run: node tests/iteration_plan_browser.mjs
+
   # Typesetting is not part of the validated build. This job prints the paper and a hello-world page
   # with Pandoc and the browser of the runner, stamped as a draft with the commit; it fails nothing but itself.
   docs:
@@ -70,3 +74,4 @@ jobs:
             build/paper.html
             build/paper.md
             build/BRIEF.md
+            build/graph-plans/*.html

@@ -18,6 +18,7 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 - [T-0015](tasks/T-0015.md) · Rung 6 checks: shock-tube, point-explosion and free-fall tests of the gas plugin on the GPU, and the memory budget as a scenario field · needs data · raised in 0.14.0
 - [T-0016](tasks/T-0016.md) · Rung 1 follow-up: reaction energies (Q-values) from the mass table, and the table as the input of the reaction network · needs data · raised in 0.14.0
 - [T-0017](tasks/T-0017.md) · Audit source geometries and reproduce the bilayer CrI3 stacking anchors · needs data · raised in 0.14.0
+- [T-0019](tasks/T-0019.md) · Maintain a dynamic dependency graph for new research iterations · needs data · raised in 0.14.0
 
 ## Work that needs someone or something outside
 
