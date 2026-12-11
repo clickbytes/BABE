@@ -51,12 +51,23 @@
       "reviewer": "method-review"
     },
     {
+      "id": "runner-proof",
+      "title": "Bind fresh launches and captured logs to the pre-run freeze",
+      "kind": "work",
+      "requires": [
+        "pair-validator",
+        "numerical-ladder"
+      ],
+      "owner": "compute",
+      "reviewer": "method-review"
+    },
+    {
       "id": "commission",
       "title": "Collect a matched CrI3 SCF pair on the approved version",
       "kind": "work",
       "requires": [
         "prediction",
-        "pair-validator"
+        "runner-proof"
       ],
       "owner": "compute",
       "reviewer": "method-review"

@@ -71,7 +71,7 @@ None.
 
 ## Dynamic dependency graphs
 
-- [T-0017](graph-plans/T-0017.html) · CrI3 commissioning and formal pilot · 1 ready, 0 in review, 0 explicitly blocked
+- [T-0017](graph-plans/T-0017.html) · CrI3 commissioning and formal pilot · 2 ready, 0 in review, 0 explicitly blocked
 - [T-0019](graph-plans/T-0019.html) · Make the dynamic plan part of every new iteration · 0 ready, 0 in review, 0 explicitly blocked
 
 ## What waits for a decision or for someone outside
