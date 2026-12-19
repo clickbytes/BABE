@@ -1,3 +1,5 @@
+OK BOOMER.
+
 This project is completely useless, living in constant denial of his own incompetence and most likely is well... RETARDED.
 After 16 years, his only achievement is gatekeeping a project nobody gives a damn about.
 He clings to a dead project, mostly playing against AI bots, while pretending he's still relevant.
